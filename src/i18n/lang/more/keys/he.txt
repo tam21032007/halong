@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	של האי, תחנת העגינה והחלון הזה
+Small	קטן
+Large	גדול
+Larger	גדול יותר
+In place of the Windows key	במקום מקש Windows
+If yours is broken: for Start and every shortcut	אם המקש שלך מקולקל: להתחל ולכל הקיצורים
+Right Alt	Alt ימני
+Left Alt	Alt שמאלי
+Right Ctrl	Ctrl ימני

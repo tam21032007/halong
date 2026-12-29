@@ -1,0 +1,18 @@
+Good morning	सुप्रभात
+Good afternoon	नमस्ते
+Good evening	शुभ संध्या
+Good night	शुभ रात्रि
+{} agents wait for you	{} एजेंट आपका इंतज़ार कर रहे हैं
+Nothing planned	कुछ तय नहीं
+Add to today: lunch 13:00	आज में जोड़ें: लंच 13:00
+Add to this day: lunch 13:00	इस दिन में जोड़ें: लंच 13:00
+Later	बाद में
+Earlier	पहले
+Whole month	पूरा महीना
+Nothing here yet	यहाँ अभी कुछ नहीं
+What you copy waits here for you	आप जो कॉपी करेंगे, वह यहाँ मिलेगा
+Show everything	सब दिखाएँ
+Stash	कॉपी
+All done	सब हो गया
+Write down what you must not forget	वह लिखें जो भूलना नहीं है
+Timer: 1h 30…	टाइमर: 1h 30…

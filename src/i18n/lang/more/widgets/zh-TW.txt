@@ -1,0 +1,20 @@
+Focus	專注
+Focus is over	專注時間結束
+Focus length	專注時長
+Quiet while you focus	專注時保持安靜
+No notifications meanwhile, and Windows' Do Not Disturb is on	期間不顯示通知，並開啟 Windows 的「請勿打擾」
+Weather on the closed island	收起的靈動島上顯示天氣
+GitHub activity	GitHub 活動
+Hours	依小時
+Days	依日
+Wind {} km/h, humidity {}%	風速 {} 公里/時，濕度 {}%
+Wind {} mph, humidity {}%	風速 {} 英里/時，濕度 {}%
+Streak	連續天數
+Whose contributions?	查看誰的貢獻？
+Asking GitHub…	正在詢問 GitHub…
+GitHub has nobody by that name	GitHub 上沒有這個使用者
+GitHub didn't answer	GitHub 沒有回應
+Nothing to show yet	尚無內容
+Name on GitHub	GitHub 使用者名稱
+Instead of the one with {} left	取代了還剩 {} 的計時器
+Stopped	已停止

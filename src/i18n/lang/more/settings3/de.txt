@@ -1,0 +1,157 @@
+12 h	12 h
+24 h	24 h
+A JSON file or an https:// address	Eine JSON-Datei oder https://-Adresse
+The picture on the desktop; a click shows others	Das Bild auf dem Desktop; ein Klick zeigt andere
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Ein Dock aus Glas anstelle der Taskleiste und oben eine Insel, die zu dem wird, was du brauchst: Musik, Notizen, ein Timer, Kopiertes.
+A second page in the Widgets tab	Eine zweite Seite im Tab „Widgets“
+Add a calendar	Kalender hinzufügen
+All on main	Haupt: alle
+All shortcuts	Alle Tastenkürzel
+Along the edge of the glass, while the pointer is on it	Am Rand des Glases entlang, solange der Zeiger darauf ist
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Animationseffekte sind in Windows ausgeschaltet: Lange Titel stehen still, und mit „Wie Windows“ erscheint alles sofort.
+Another copy of this program is connected.	Eine andere Kopie dieses Programms ist verbunden.
+Any program or script can write one	Jedes Programm oder Skript kann sie erzeugen
+App with several windows	App mit mehreren Fenstern
+Apps in the background	Hintergrund-Apps
+Arrow for the other icons	Pfeil für die übrigen Symbole
+Basics	Grundlagen
+Be there right after signing in	Direkt nach der Anmeldung bereit
+Beside the clock	Neben der Uhr
+Beside the clock; asked for every half hour	Neben der Uhr; jede halbe Stunde abgefragt
+Beside the time; Windows means your short date	Neben der Uhrzeit; „Windows“ steht für dein kurzes Datum
+Calendars	Kalender
+Colour from the album cover	Farbe aus dem Albumcover
+Continue	Weiter
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	Kopien aus Passwortmanagern sind verdeckt und verschlüsselt; auf der Seite „Zwischenablage“ lassen sie sich weglassen
+Disks	Laufwerke
+Down and up, every second	Herunter und hinauf, jede Sekunde
+Drag islands along the dock to arrange them.	Zieh Inseln am Dock entlang, um sie anzuordnen.
+Drop down from the island	Aus der Insel herunterklappen
+Everything here can be undone with one click.	Alles lässt sich mit einem Klick rückgängig machen.
+Find files	Dateien suchen
+Floating panels	Schwebende Bereiche
+For the name under Weather and accounts	Für den Namen unter „Wetter und Konten“
+For the town under Weather and accounts	Für den Ort unter „Wetter und Konten“
+For the wave, the line and the card of the music	Für die Welle, die Linie und die Karte der Musik
+Four drops	Vier Tropfen
+From other programs	Von anderen Programmen
+From this PC	Von diesem PC
+Go on with its settings, and end it	Mit seinen Einstellungen weitermachen und es beenden
+Good to know	Gut zu wissen
+Greeting	Begrüßung
+Hide by itself	Automatisch ausblenden
+Home panel	Übersicht
+How busy it is, with its last minute	Wie ausgelastet er ist, mit der letzten Minute
+How deep should it go?	Was soll übernommen werden?
+How much to show	Detailgrad
+How should it look?	Wie soll es aussehen?
+In the greeting; empty: as your account is called	In der Begrüßung; leer: wie dein Konto heißt
+Its own	Eigenes
+Its own is one panel for both, with your pins, all apps and power	Das eigene ist ein Feld für beides, mit deinen Apps und dem Ausschalten
+Its settings are here now, and it ends	Seine Einstellungen sind jetzt hier, und es beendet sich
+Keys of its own	Eigene Tasten
+Let me choose	Auswählen lassen
+Let's go	Los geht's
+Live	Live
+Live blurs what is behind; wallpaper costs less	Das Hintergrundbild kostet weniger
+Live window switcher; type to filter, Del closes	Live-Fensterwechsler; tippen filtert, Entf schließt
+Lyrics	Liedtext
+Maximised windows fill the screen	Maximierte Fenster füllen den ganzen Bildschirm
+Monday	Montag
+Motion	Bewegung
+Name of an installed font; empty for the system one	Name einer installierten Schriftart; leer für Systemstandard
+Network speed	Netzwerktempo
+New window of that app	Neues Fenster dieser App
+Next one	Das nächste
+No account, no tracking, everything stays on this PC	Kein Konto, kein Tracking, alles bleibt auf diesem PC
+Not saved. This program can't write to its folder: {}	Nicht gespeichert. Das Programm kann nicht in seinen Ordner schreiben: {}
+Off: a thin line	Aus: eine dünne Linie
+On every screen	Auf jedem Bildschirm
+On the dock of each screen	Auf dem Dock jedes Bildschirms
+Only its own	Nur die eigenen
+Only read: your calendar is never changed.	Nur gelesen: Dein Kalender wird nie geändert.
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	Nur was du einschaltest oder selbst hinzufügst: Wetter (Open-Meteo), Liedtexte (LRCLIB), Kalender und Limits von deinen Adressen, öffentliche Beiträge auf GitHub und Hintergrundbilder von Wallhaven, Picsum und Bing, während du sie ansiehst. Websuchen öffnen sich in deinem Browser.
+Open Start and the window switcher from here	Öffnen Start und den Fensterwechsler von hier
+Open a result as administrator	Ergebnis als Administrator öffnen
+Open apps	Offene Apps
+Open folder	Ordner öffnen
+Open or switch to an app on the dock	Eine App auf dem Dock öffnen oder zu ihr wechseln
+Open panels without moving the icons on the dock	Felder öffnen, ohne die Symbole auf dem Dock zu verschieben
+Open settings	Einstellungen öffnen
+Opening and closing	Öffnen und Schließen
+Opens Start and search from here, and so does Win+S	Öffnet Start und Suche von hier, Win+S ebenso
+Place on the screen	Position auf dem Bildschirm
+Position	Position
+Privacy	Datenschutz
+Private .ics address from Google, Outlook or Apple	Private .ics-Adresse von Google, Outlook oder Apple
+Quit at any time and your taskbar comes back	Jederzeit beendbar; die Taskleiste kehrt sofort zurück
+Remember what I copy	Kopiertes merken
+Remembers what you copied	Merkt sich Kopiertes
+Replace the taskbar	Taskleiste ersetzen
+Replace the taskbar to choose them here.	Ersetze die Taskleiste, um sie hier auszuwählen.
+Screenshots	Screenshots
+Scroll long titles	Lange Titel scrollen
+Search for a town	Ort suchen
+Shape and size	Form und Größe
+Shortcuts	Tastenkürzel
+Show all apps	Alle Apps anzeigen
+Show names while pointing	Namen beim Zeigen einblenden
+Show recent files	Letzte Dateien anzeigen
+Shows public contributions of this user	Zeigt öffentliche Beiträge dieses Nutzers
+Smooth is on this PC	Smooth ist auf diesem PC
+Solid	Einfarbig
+Something else	Eigene Quelle
+Start and Search open	Start und Suche öffnen
+Start and search	Start & Suche
+Start's mark	Zeichen von Start
+Starts from here, Quick Controls or Search	Startet von hier, aus der Schnellsteuerung oder der Suche
+Sunday	Sonntag
+Switch windows	Fenster wechseln
+Taken over from Windows	Von Windows übernommen
+The AI tab	Der Tab „KI“
+The Windows key opens Start and search	Die Windows-Taste öffnet Start und Suche
+The Windows taskbar comes back at once	Die Windows-Taskleiste erscheint sofort wieder
+The Windows taskbar hides while this runs	Die Windows-Taskleiste wird ausgeblendet
+The ^ beside the clock; without it they are under Quick Controls	Das ^ neben der Uhr; ohne es sind sie in der Schnellsteuerung
+The clock opens	Die Uhr öffnet
+The island opens on	Die Insel öffnet mit
+The island shows the volume instead of the Windows bubble	Die Insel zeigt die Lautstärke statt der Anzeige von Windows
+The last tab	Dem letzten Tab
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	Kein Konto, kein Tracking. Notizen, Zwischenablage und Bildschirmzeit liegen in einem Ordner auf diesem PC und werden nie irgendwohin gesendet.
+Timer and focus	Timer und Fokus
+To do	Aufgaben
+Town	Ort
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	Gib eine Rechnung ein, „timer 10“ für einen Timer oder „yt“, „gh“, „wiki“, „maps“ mit Suchbegriffen.
+Typeface	Schriftart
+User name	Benutzername
+Uses the index Windows already keeps	Nutzt den vorhandenen Windows-Suchindex
+Volume keys	Lautstärketasten
+Weather and accounts	Wetter & Konten
+Weather comes from Open-Meteo once you choose one	Wetterdaten stammen von Open-Meteo, sobald ein Ort gewählt ist
+Week starts on	Woche beginnt am
+Welcome	Willkommen
+What a click does	Was ein Klick bewirkt
+What goes online	Was online geht
+What is on it	Was darauf steht
+What stays here	Was lokal bleibt
+What they do	Was sie tun
+What to call you	Dein Name
+What you copied	Zwischenablage-Verlauf
+What you copied, with pictures and a search	Kopierte Inhalte mit Bildern und Suche
+When it shows	Wann sie zu sehen ist
+Where the numbers come from	Datenquelle
+Which limit	Welches Limit
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	Ist ein Administrator-Fenster aktiv, behält Windows diese Tasten für sich.
+While an app has an unread notification or flashes	Solange eine App eine ungelesene Benachrichtigung hat oder blinkt
+While it is closed	Solange sie geschlossen ist
+Windows key	Windows-Taste
+Windows key and Alt+Tab	Windows-Taste und Alt+Tab
+Windows logo	Windows-Logo
+Windows shows its own banners too	Windows zeigt auch eigene Banner an
+Windows' own	Von Windows
+Windows' own switch: new ones wait quietly	Der Schalter von Windows: Neue warten still
+Without them only the pinned ones; search still finds everything	Sonst nur angeheftete Apps; die Suche findet weiterhin alles
+You can change all of this later in settings.	Alles lässt sich später in den Einstellungen ändern.
+You can switch them off there	Dort kannst du sie abschalten
+Your data	Deine Daten
+Apps	Apps

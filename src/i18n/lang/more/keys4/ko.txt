@@ -1,0 +1,2 @@
+Win+Comma	Win+쉼표
+Opens and closes these settings	이 설정을 열고 닫습니다

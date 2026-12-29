@@ -1,0 +1,18 @@
+Good morning	Buenos días
+Good afternoon	Buenas tardes
+Good evening	Buenas noches
+Good night	Buenas noches
+{} agents wait for you	{} agentes te esperan
+Nothing planned	Nada planeado
+Add to today: lunch 13:00	Añadir a hoy: comida 13:00
+Add to this day: lunch 13:00	Añadir a este día: comida 13:00
+Later	Más tarde
+Earlier	Antes
+Whole month	Mes entero
+Nothing here yet	Todavía no hay nada aquí
+What you copy waits here for you	Lo que copies te espera aquí
+Show everything	Mostrar todo
+Stash	Recortes
+All done	Todo hecho
+Write down what you must not forget	Anota lo que no debas olvidar
+Timer: 1h 30…	Tiempo: 1h 30…

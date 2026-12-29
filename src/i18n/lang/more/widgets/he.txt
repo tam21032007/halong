@@ -1,0 +1,20 @@
+Focus	מיקוד
+Focus is over	זמן המיקוד הסתיים
+Focus length	משך המיקוד
+Quiet while you focus	שקט בזמן מיקוד
+No notifications meanwhile, and Windows' Do Not Disturb is on	בינתיים אין התראות, ו'נא לא להפריע' של Windows פועל
+Weather on the closed island	מזג האוויר באי הסגור
+GitHub activity	פעילות ב-GitHub
+Hours	שעות
+Days	ימים
+Wind {} km/h, humidity {}%	רוח {} קמ"ש, לחות {}%
+Wind {} mph, humidity {}%	רוח {} מייל לשעה, לחות {}%
+Streak	רצף
+Whose contributions?	התרומות של מי?
+Asking GitHub…	שואל את GitHub…
+GitHub has nobody by that name	אין ב-GitHub אף אחד בשם הזה
+GitHub didn't answer	GitHub לא ענה
+Nothing to show yet	אין עדיין מה להציג
+Name on GitHub	שם ב-GitHub
+Instead of the one with {} left	במקום הקודם, שנותרו בו {}
+Stopped	נעצר

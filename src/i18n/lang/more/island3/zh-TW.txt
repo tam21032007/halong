@@ -1,0 +1,18 @@
+Good morning	早安
+Good afternoon	午安
+Good evening	晚安
+Good night	夜深了
+{} agents wait for you	{} 個代理在等你
+Nothing planned	沒有行程
+Add to today: lunch 13:00	加入今天：午餐 13:00
+Add to this day: lunch 13:00	加入這一天：午餐 13:00
+Later	往後
+Earlier	往前
+Whole month	整個月
+Nothing here yet	這裡還沒有內容
+What you copy waits here for you	你複製的內容會放在這裡
+Show everything	顯示全部
+Stash	已複製
+All done	全部完成
+Write down what you must not forget	把不能忘的事記下來
+Timer: 1h 30…	計時：1h 30…

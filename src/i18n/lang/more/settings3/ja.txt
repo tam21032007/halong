@@ -1,0 +1,157 @@
+12 h	12 時間
+24 h	24 時間
+A JSON file or an https:// address	JSONファイル、またはhttps://のアドレス
+The picture on the desktop; a click shows others	デスクトップの画像。クリックするとほかの画像を表示します
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	タスクバーの代わりにガラスのドック、画面の上には必要なものに変わるアイランド。音楽、メモ、タイマー、コピーした内容など。
+A second page in the Widgets tab	ウィジェットのタブの 2 ページ目
+Add a calendar	カレンダーを追加
+All on main	すべてメインに表示
+All shortcuts	ショートカット一覧
+Along the edge of the glass, while the pointer is on it	ポインターが上にある間、ガラスの縁に沿って
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Windows のアニメーション効果がオフのため、長いタイトルは動かず、「Windows と同じ」ではすべてがすぐに表示されます。
+Another copy of this program is connected.	このプログラムの別のコピーが接続されています。
+Any program or script can write one	どのプログラムやスクリプトからでも作成できます
+App with several windows	ウィンドウが複数あるアプリ
+Apps in the background	バックグラウンドのアプリ
+Arrow for the other icons	残りのアイコンの矢印
+Basics	基本
+Be there right after signing in	サインイン後すぐに使えます
+Beside the clock	時計の横
+Beside the clock; asked for every half hour	時計の横に。30 分ごとに取得します
+Beside the time; Windows means your short date	時刻の横に。「Windows」は短い形式の日付です
+Calendars	カレンダー
+Colour from the album cover	ジャケットの色を反映する
+Continue	次へ
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	パスワード管理ソフトからのコピーは隠して暗号化します。「クリップボード」のページで除外できます
+Disks	ディスク
+Down and up, every second	下りと上り、1 秒ごと
+Drag islands along the dock to arrange them.	アイランドはドックの上でドラッグして並べ替えられます。
+Drop down from the island	アイランドから下に表示
+Everything here can be undone with one click.	どれもワンクリックで元に戻せます。
+Find files	ファイルを検索する
+Floating panels	フローティングパネル
+For the name under Weather and accounts	「天気とアカウント」で入力した名前の分
+For the town under Weather and accounts	「天気とアカウント」で選んだ町の天気
+For the wave, the line and the card of the music	音楽の波形、再生位置の線、カードに使います
+Four drops	4 つのしずく
+From other programs	ほかのアプリから
+From this PC	この PC から
+Go on with its settings, and end it	その設定を引き継いで終了させます
+Good to know	使い方のヒント
+Greeting	あいさつ
+Hide by itself	自動的に隠す
+Home panel	ホームパネル
+How busy it is, with its last minute	使用率と直近 1 分間のグラフ
+How deep should it go?	どこまで置き換えますか？
+How much to show	表示する内容
+How should it look?	見た目を選んでください
+In the greeting; empty: as your account is called	あいさつで使います。空欄ならアカウント名です
+Its own	このプログラムのもの
+Its own is one panel for both, with your pins, all apps and power	このプログラムのものは両方が 1 つのパネルで、ピン留め、すべてのアプリ、電源があります
+Its settings are here now, and it ends	設定を引き継ぎました。まもなく終了します
+Keys of its own	独自のキー
+Let me choose	選ばせる
+Let's go	はじめる
+Live	ライブ
+Live blurs what is behind; wallpaper costs less	ライブは背後をぼかします。壁紙のほうが軽量です
+Live window switcher; type to filter, Del closes	ウィンドウの切り替え。入力で絞り込み、Delで閉じます
+Lyrics	歌詞
+Maximised windows fill the screen	最大化したウィンドウが画面全体に広がります
+Monday	月曜日
+Motion	動き
+Name of an installed font; empty for the system one	インストール済みのフォント名。空欄ならシステムのフォント
+Network speed	ネットワークの速度
+New window of that app	そのアプリの新しいウィンドウ
+Next one	次のウィンドウ
+No account, no tracking, everything stays on this PC	アカウント登録も追跡もなし。すべてこのPCの中だけです
+Not saved. This program can't write to its folder: {}	保存されませんでした。プログラムのフォルダーに書き込めません: {}
+Off: a thin line	オフ: 細い線
+On every screen	すべての画面に表示
+On the dock of each screen	各画面のドックに
+Only its own	その画面のものだけ
+Only read: your calendar is never changed.	読み取りだけで、カレンダーが変更されることはありません。
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	自分でオンにしたもの、追加したものだけです。天気 (Open-Meteo)、歌詞 (LRCLIB)、追加したアドレスのカレンダーと上限、GitHub の公開コントリビューション、そして見ている間の Wallhaven、Picsum、Bing の壁紙。ウェブ検索はブラウザーで開きます。
+Open Start and the window switcher from here	スタートとウィンドウの切り替えをここから開きます
+Open a result as administrator	検索結果を管理者として開く
+Open apps	開いているアプリ
+Open folder	フォルダーを開く
+Open or switch to an app on the dock	ドックのアプリを開く、または切り替える
+Open panels without moving the icons on the dock	ドックのアイコンを動かさずにパネルを開きます
+Open settings	設定を開く
+Opening and closing	開く、閉じる
+Opens Start and search from here, and so does Win+S	このプログラムのスタートと検索を開きます。Win+S も同じです
+Place on the screen	画面での位置
+Position	位置
+Privacy	プライバシー
+Private .ics address from Google, Outlook or Apple	Google、Outlook、Appleの非公開.icsアドレス
+Quit at any time and your taskbar comes back	いつ終了しても元のタスク バーに戻ります
+Remember what I copy	コピーしたものを覚えておく
+Remembers what you copied	コピーしたものを覚えておきます
+Replace the taskbar	タスク バーを置き換える
+Replace the taskbar to choose them here.	タスクバーを置き換えると、ここで選べます。
+Screenshots	スクリーンショット
+Scroll long titles	長いタイトルをスクロールする
+Search for a town	地域を検索
+Shape and size	形と大きさ
+Shortcuts	ショートカット
+Show all apps	すべてのアプリを表示
+Show names while pointing	ポイントしたときに名前を表示
+Show recent files	最近使ったファイルを表示
+Shows public contributions of this user	このユーザーの公開コントリビューションを表示します
+Smooth is on this PC	この PC に Smooth があります
+Solid	単色
+Something else	その他
+Start and Search open	スタートと検索で開くもの
+Start and search	スタートと検索
+Start's mark	スタートのマーク
+Starts from here, Quick Controls or Search	ここ、クイック コントロール、検索から始められます
+Sunday	日曜日
+Switch windows	ウィンドウを切り替える
+Taken over from Windows	Windowsから引き継ぐ操作
+The AI tab	AI のタブ
+The Windows key opens Start and search	Windowsキーでスタートと検索を開きます
+The Windows taskbar comes back at once	Windowsのタスク バーがすぐに戻ります
+The Windows taskbar hides while this runs	このプログラムの実行中は Windows のタスク バーを隠します
+The ^ beside the clock; without it they are under Quick Controls	時計の横の ^。なければクイック コントロールの中にあります
+The clock opens	時計で開くもの
+The island opens on	アイランドで最初に開くもの
+The island shows the volume instead of the Windows bubble	Windows の表示の代わりにアイランドが音量を示します
+The last tab	最後のタブ
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	アカウントもトラッキングもありません。メモ、クリップボード、使用時間はこの PC の 1 つのフォルダーに保存され、外部に送信されることはありません。
+Timer and focus	タイマーと集中
+To do	やること
+Town	地域
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	数式を入力すると計算、「タイマー 10」でタイマーを開始します。「yt」「gh」「wiki」「maps」に続けて言葉を入力すると、それぞれのサイトで検索します。
+Typeface	フォント
+User name	ユーザー名
+Uses the index Windows already keeps	Windowsの検索インデックスを使います
+Volume keys	音量キー
+Weather and accounts	天気とアカウント
+Weather comes from Open-Meteo once you choose one	地域を選ぶとOpen-Meteoから天気を取得します
+Week starts on	週の始まり
+Welcome	ようこそ
+What a click does	クリックしたとき
+What goes online	通信するもの
+What is on it	表示するもの
+What stays here	このPCに残るもの
+What they do	動作
+What to call you	あなたの呼び名
+What you copied	コピーしたもの
+What you copied, with pictures and a search	コピーしたもの。画像表示と検索に対応
+When it shows	表示するとき
+Where the numbers come from	データの取得元
+Which limit	表示する利用枠
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	管理者として実行中のウィンドウが前面にある間は、これらのキーをWindowsが処理します。
+While an app has an unread notification or flashes	未読の通知があるアプリや点滅中のアプリがある間
+While it is closed	閉じているとき
+Windows key	Windowsキー
+Windows key and Alt+Tab	WindowsキーとAlt+Tab
+Windows logo	Windows ロゴ
+Windows shows its own banners too	Windowsのバナーも表示されます
+Windows' own	Windows のもの
+Windows' own switch: new ones wait quietly	Windows 自身のスイッチです。新しい通知は静かに待ちます
+Without them only the pinned ones; search still finds everything	オフの場合はピン留めだけを表示します。検索ではすべて見つかります
+You can change all of this later in settings.	どれもあとから設定で変更できます。
+You can switch them off there	Windowsの設定でオフにできます
+Your data	あなたのデータ
+Apps	アプリ

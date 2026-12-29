@@ -1,0 +1,14 @@
+This window stays where it is	Esta janela fica onde está
+It runs as administrator, so Windows does not let others move it.	Ela roda como administrador, então o Windows não deixa outros programas movê-la.
+Change icon…	Alterar ícone…
+Original icon	Ícone original
+Hide from the dock	Ocultar do dock
+Put under ^	Colocar em ^
+Keep on the dock	Manter no dock
+Choose an icon	Escolher um ícone
+Pictures and programs	Imagens e programas
+Today's total, while the Screen time tab counts it	O total de hoje, enquanto a guia Tempo de tela estiver contando
+Hidden from the dock	Ocultos do dock
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	Clique direito em um aplicativo do dock para ocultá-lo. Se ele chamar, aparece até você ver.
+No app is hidden.	Nenhum aplicativo está oculto.
+Click to show it	Clique para mostrar

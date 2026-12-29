@@ -1,0 +1,14 @@
+This window stays where it is	此窗口留在原处
+It runs as administrator, so Windows does not let others move it.	它以管理员身份运行，Windows 不允许其他程序移动它。
+Change icon…	更换图标…
+Original icon	原始图标
+Hide from the dock	从程序坞隐藏
+Put under ^	放到 ^ 下
+Keep on the dock	留在程序坞上
+Choose an icon	选择图标
+Pictures and programs	图片和程序
+Today's total, while the Screen time tab counts it	今天的总时长，需“屏幕使用时间”标签页在计时
+Hidden from the dock	已从程序坞隐藏
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	右键单击程序坞上的应用即可隐藏。应用提醒您时会显示，直到您查看为止。
+No app is hidden.	没有隐藏的应用。
+Click to show it	单击以显示

@@ -1,0 +1,25 @@
+Smooth is still running	Smooth vẫn đang chạy
+The dock starts by itself once Smooth has ended	Dock sẽ tự khởi động ngay khi Smooth kết thúc
+Only one program can take the taskbar's place, so the dock waits	Chỉ một chương trình có thể thay thế thanh tác vụ, nên dock đang chờ
+Quit Smooth	Thoát Smooth
+It starts again when you next sign in, unless you turn that off in its settings	Smooth sẽ chạy lại khi bạn đăng nhập lần sau, trừ khi bạn tắt trong cài đặt của nó
+Waiting for Smooth to end…	Đang chờ Smooth kết thúc…
+Smooth didn't end. Quit it from its own menu.	Smooth chưa kết thúc. Hãy thoát từ menu của chính Smooth.
+Smooth has ended	Smooth đã kết thúc
+Settings from Smooth	Cài đặt từ Smooth
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	Ứng dụng đã ghim, dock, thời tiết và hạn mức AI; tệp của Smooth giữ nguyên
+Take over	Chuyển sang đây
+Nothing could be read from Smooth's settings	Không đọc được gì từ cài đặt của Smooth
+{} settings taken over; the ones before are in the folder before-smooth	Đã chuyển {} cài đặt; các cài đặt trước đó nằm trong thư mục before-smooth
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	Hãy thoát Smooth trước. Smooth đang giữ thanh tác vụ của Windows, và chỉ Halong biết trước đó nó thế nào.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	Hiện chưa thể đưa thanh tác vụ của Windows trở lại nên chưa gỡ gì cả. Hãy thử lại sau một phút.
+Nothing was changed: what your status line was before can't be found any more.	Chưa có gì thay đổi: không còn tìm thấy dòng trạng thái trước đây của bạn.
+A thin line covers no tabs	Đường mỏng không che tab
+New songs briefly	Hiện khi đổi bài
+Music stays	Nhạc ở lại
+Reset settings	Đặt lại về cài đặt gốc
+Your data, pins, name, language and AI accounts stay	Dữ liệu, ứng dụng đã ghim, tên, ngôn ngữ và tài khoản AI của bạn vẫn giữ nguyên
+Reset	Đặt lại
+Reset now	Đặt lại ngay
+Everything else goes back to how it was at first. Go on?	Mọi thứ khác sẽ trở về như lúc mới cài. Tiếp tục chứ?
+Reset. The settings from before are in the folder before-reset	Đã đặt lại. Cài đặt trước đó nằm trong thư mục before-reset

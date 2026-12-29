@@ -1,0 +1,14 @@
+This window stays where it is	Cửa sổ này vẫn ở nguyên chỗ cũ
+It runs as administrator, so Windows does not let others move it.	Cửa sổ chạy với tư cách quản trị viên nên Windows không cho chương trình khác di chuyển nó.
+Change icon…	Đổi biểu tượng…
+Original icon	Dùng lại biểu tượng gốc
+Hide from the dock	Ẩn khỏi dock
+Put under ^	Chuyển xuống dưới ^
+Keep on the dock	Giữ trên dock
+Choose an icon	Chọn biểu tượng
+Pictures and programs	Hình ảnh và chương trình
+Today's total, while the Screen time tab counts it	Tổng thời gian hôm nay, khi tab Thời gian sử dụng đang đếm
+Hidden from the dock	Đã ẩn khỏi dock
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	Nhấp chuột phải vào ứng dụng trên dock để ẩn. Khi cần bạn chú ý, nó vẫn hiện ra cho đến khi bạn xem.
+No app is hidden.	Không có ứng dụng nào bị ẩn.
+Click to show it	Nhấp để hiện lại

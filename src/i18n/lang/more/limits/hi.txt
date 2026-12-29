@@ -1,0 +1,62 @@
+resets in {}	{} में रीसेट
+just reset	अभी रीसेट हुआ
+runs out in {}	{} में खत्म
+1 reset left to use	1 रीसेट बाकी
+{} resets left to use	{} रीसेट बाकी
+No AI limits yet	अभी कोई AI सीमा नहीं
+They show here once Codex, the Claude app or Claude Code was used on this PC.	इस PC पर Codex, Claude ऐप या Claude Code इस्तेमाल होने पर ये यहाँ दिखेंगी।
+Limit	सीमा
+Session	सत्र
+Week	सप्ताह
+{} d	{} दिन
+{} d {} h	{} दिन {} घं.
+{} ago	{} पहले
+{}% left	{}% बाकी
+{}% used	{}% इस्तेमाल
+limit is back	सीमा फिर से उपलब्ध
+limit nearly used up	सीमा लगभग खत्म
+What is left of your plan, from what Codex writes down on this PC	आपके प्लान में क्या बचा है, Codex इस PC पर जो लिखता है उससे
+What is left of your plan, from the Claude app and Claude Code on this PC	आपके प्लान में क्या बचा है, इस PC के Claude ऐप और Claude Code से
+The plans of all accounts you use in it	इसमें इस्तेमाल होने वाले सभी खातों के प्लान
+Its status line also tells when limits start over. It never sees your account.	इसकी स्टेटस लाइन यह भी बताती है कि सीमाएँ कब रीसेट होंगी। आपका खाता कभी नहीं पढ़ा जाता।
+Limits from somewhere else	कहीं और से सीमाएँ
+Accounts	खाते
+Where each one is shown	हर एक कहाँ दिखे
+Numbers and rings show	संख्याएँ और रिंग दिखाएँ
+What is left	जो बचा है
+What is used	जो इस्तेमाल हुआ
+A plan can have several	एक प्लान में कई हो सकती हैं
+The most used	सबसे ज़्यादा इस्तेमाल
+Tell me about my limits	मेरी सीमाओं के बारे में बताएँ
+When one is nearly used up, and when it is back: while the dock shows them	जब कोई लगभग खत्म हो और जब फिर उपलब्ध हो: जब तक डॉक उन्हें दिखाए
+Nothing was changed: its settings couldn't be saved.	कुछ नहीं बदला गया: इसकी सेटिंग्स सहेजी नहीं जा सकीं।
+This copy is only for trying, so it can't be connected.	यह कॉपी केवल आज़माने के लिए है, इसलिए इसे कनेक्ट नहीं किया जा सकता।
+Claude Code was not found on this PC.	इस PC पर Claude Code नहीं मिला।
+Its settings file can't be read, so it is left alone.	इसकी सेटिंग्स फ़ाइल पढ़ी नहीं जा सकती, इसलिए उसे छेड़ा नहीं जाता।
+Not connected. Your own status line would go on, and can be put back at any time.	कनेक्ट नहीं है। आपकी अपनी स्टेटस लाइन चलती रहेगी और कभी भी वापस लाई जा सकती है।
+Connected: limits update while you use it.	कनेक्ट है: इस्तेमाल के दौरान सीमाएँ अपडेट होती हैं।
+Smooth is connected, and what it is told is read here too.	Smooth कनेक्ट है, और उसे जो बताया जाता है वह यहाँ भी पढ़ा जाता है।
+It is connected to a program that isn't there any more.	यह ऐसे प्रोग्राम से जुड़ा है जो अब नहीं है।
+Connected through a command of your own.	आपकी अपनी कमांड के ज़रिए कनेक्ट है।
+No limits in there	उसमें कोई सीमा नहीं
+1 account	1 खाता
+{} accounts	{} खाते
+Copy a path or an address first, then press the button. An address is kept encrypted.	पहले कोई पाथ या पता कॉपी करें, फिर बटन दबाएँ। पता एन्क्रिप्ट करके रखा जाता है।
+Checking the address…	पता जाँचा जा रहा है…
+Found: its limits are in the list now.	मिल गया: इसकी सीमाएँ अब सूची में हैं।
+The clipboard has no path of a file and no address.	क्लिपबोर्ड में न किसी फ़ाइल का पाथ है, न कोई पता।
+Only addresses that start with https:// work.	केवल https:// से शुरू होने वाले पते काम करते हैं।
+There is no such file.	ऐसी कोई फ़ाइल नहीं है।
+There are no limits behind that address.	उस पते पर कोई सीमा नहीं है।
+That address didn't answer.	उस पते ने जवाब नहीं दिया।
+That one is here already.	वह पहले से यहाँ है।
+Up to 8 addresses can be read.	अधिकतम 8 पते पढ़े जा सकते हैं।
+Paste path or address	पाथ या पता पेस्ट करें
+Copy an example	उदाहरण कॉपी करें
+On the dock	डॉक पर
+In the tab	टैब में
+None found yet.	अभी कोई नहीं मिला।
+A click always shows everything	क्लिक करने पर हमेशा सब कुछ दिखता है
+Only rings	केवल रिंग
+Numbers	संख्याएँ
+Names too	नाम भी

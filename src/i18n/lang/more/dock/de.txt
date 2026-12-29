@@ -1,0 +1,14 @@
+This window stays where it is	Dieses Fenster bleibt an seinem Platz
+It runs as administrator, so Windows does not let others move it.	Es läuft als Administrator, deshalb lässt Windows es nicht von anderen verschieben.
+Change icon…	Symbol ändern…
+Original icon	Ursprüngliches Symbol
+Hide from the dock	Aus dem Dock ausblenden
+Put under ^	Unter ^ legen
+Keep on the dock	Im Dock behalten
+Choose an icon	Symbol auswählen
+Pictures and programs	Bilder und Programme
+Today's total, while the Screen time tab counts it	Heute insgesamt, solange der Tab Bildschirmzeit mitzählt
+Hidden from the dock	Aus dem Dock ausgeblendet
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	Rechtsklick auf eine App im Dock blendet sie aus. Meldet sie sich, zeigt sie sich, bis Sie nachsehen.
+No app is hidden.	Keine App ist ausgeblendet.
+Click to show it	Klicken, um sie anzuzeigen

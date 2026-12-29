@@ -1,0 +1,14 @@
+This window stays where it is	Bu pencere olduğu yerde kalıyor
+It runs as administrator, so Windows does not let others move it.	Yönetici olarak çalıştığı için Windows başkalarının onu taşımasına izin vermiyor.
+Change icon…	Simgeyi değiştir…
+Original icon	Özgün simge
+Hide from the dock	Dock'tan gizle
+Put under ^	^ altına koy
+Keep on the dock	Dock'ta tut
+Choose an icon	Simge seç
+Pictures and programs	Resimler ve programlar
+Today's total, while the Screen time tab counts it	Ekran süresi sekmesi saydığı sürece bugünün toplamı
+Hidden from the dock	Dock'tan gizlenenler
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	Gizlemek için dock'taki uygulamaya sağ tıklayın. Sizi çağıran uygulama, siz görene kadar görünür.
+No app is hidden.	Gizli uygulama yok.
+Click to show it	Göstermek için tıklayın

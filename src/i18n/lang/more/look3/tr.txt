@@ -1,0 +1,47 @@
+Home	Ana panel
+Dark colours	Koyu renkler
+Capture	Ekran al
+Pick colour	Renk seç
+Airplane	Uçak
+Hotspot	Etkin nokta
+Nearby share	Yakındakiler
+Captions	Altyazılar
+HDR	HDR
+Show on the dock	Dock'ta göster
+More sound settings	Diğer ses ayarları
+Windows hides the networks	Windows ağları gizliyor
+Windows may ask for your location first	Windows önce konumunuzu sorabilir
+Dark	Koyu
+Quiet	Sessiz
+Refresh	Yenile
+Play through	Ses çıkışı
+Mode	Mod
+Plan	Plan
+Nothing is playing	Şu anda bir şey çalmıyor
+No output	Çıkış yok
+Network	Ağ
+Pin icons	Simgeleri sabitle
+In the background	Arka planda
+App in the background	Arka plan uygulaması
+{} is listening	{} mikrofonu kullanıyor
+Works the hardest	İşlemciyi en çok kullananlar
+Takes the most memory	En çok bellek kullananlar
+in use	kullanımda
+AI limits	Yapay zekâ limitleri
+what is left	kalan
+what is used	kullanılan
+Choose sources	Kaynakları seç
+Last seen {}	Son görülme {}
+at this pace runs out in {}	bu hızla {} sonra biter
+Feels like	Hissedilen
+Wind	Rüzgâr
+Humidity	Nem
+{} mph	{} mil/sa
+{} km/h	{} km/sa
+{0} free of {1}	{1} içinde {0} boş
+Free up space	Yer aç
+Download	İndirme
+Upload	Yükleme
+Nothing recorded that day	O gün için kayıt yok
+There are no pictures yet	Henüz resim yok
+Personalisation	Kişiselleştirme

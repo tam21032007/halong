@@ -1,0 +1,14 @@
+This window stays where it is	Это окно останется на месте
+It runs as administrator, so Windows does not let others move it.	Оно запущено с правами администратора, поэтому Windows не даёт другим его перемещать.
+Change icon…	Изменить значок…
+Original icon	Исходный значок
+Hide from the dock	Скрыть из дока
+Put under ^	Убрать под ^
+Keep on the dock	Оставить в доке
+Choose an icon	Выберите значок
+Pictures and programs	Изображения и программы
+Today's total, while the Screen time tab counts it	Всего за сегодня, пока вкладка «Экранное время» ведёт счёт
+Hidden from the dock	Скрытые из дока
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	Скройте приложение правой кнопкой в доке. Если оно позовёт, то будет видно, пока вы не посмотрите.
+No app is hidden.	Скрытых приложений нет.
+Click to show it	Нажмите, чтобы показать

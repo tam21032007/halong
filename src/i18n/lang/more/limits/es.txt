@@ -1,0 +1,62 @@
+resets in {}	se restablece en {}
+just reset	recién restablecido
+runs out in {}	se agota en {}
+1 reset left to use	1 restablecimiento disponible
+{} resets left to use	{} restablecimientos disponibles
+No AI limits yet	Aún no hay límites de IA
+They show here once Codex, the Claude app or Claude Code was used on this PC.	Aparecen aquí cuando se haya usado Codex, la aplicación Claude o Claude Code en este PC.
+Limit	Límite
+Session	Sesión
+Week	Semana
+{} d	{} d
+{} d {} h	{} d {} h
+{} ago	hace {}
+{}% left	queda {} %
+{}% used	{} % usado
+limit is back	límite restablecido
+limit nearly used up	límite casi agotado
+What is left of your plan, from what Codex writes down on this PC	Lo que queda de tu plan, según lo que Codex guarda en este PC
+What is left of your plan, from the Claude app and Claude Code on this PC	Lo que queda de tu plan, según la aplicación Claude y Claude Code en este PC
+The plans of all accounts you use in it	Los planes de todas las cuentas que usas en él
+Its status line also tells when limits start over. It never sees your account.	Su línea de estado también dice cuándo se restablecen los límites. Nunca accede a tu cuenta.
+Limits from somewhere else	Límites de otra fuente
+Accounts	Cuentas
+Where each one is shown	Dónde se muestra cada una
+Numbers and rings show	Los números y anillos muestran
+What is left	Lo que queda
+What is used	Lo usado
+A plan can have several	Un plan puede tener varios
+The most used	El más usado
+Tell me about my limits	Avisarme de mis límites
+When one is nearly used up, and when it is back: while the dock shows them	Cuando uno casi se agota y cuando se restablece: mientras el dock los muestre
+Nothing was changed: its settings couldn't be saved.	No se cambió nada: no se pudo guardar su configuración.
+This copy is only for trying, so it can't be connected.	Esta copia es solo para probar, así que no se puede conectar.
+Claude Code was not found on this PC.	No se encontró Claude Code en este PC.
+Its settings file can't be read, so it is left alone.	No se puede leer su archivo de configuración, así que no se toca.
+Not connected. Your own status line would go on, and can be put back at any time.	No conectado. Tu propia línea de estado seguiría funcionando y se puede restaurar cuando quieras.
+Connected: limits update while you use it.	Conectado: los límites se actualizan mientras lo usas.
+Smooth is connected, and what it is told is read here too.	Smooth está conectado, y lo que recibe también se lee aquí.
+It is connected to a program that isn't there any more.	Está conectado a un programa que ya no existe.
+Connected through a command of your own.	Conectado mediante un comando tuyo.
+No limits in there	No hay límites ahí
+1 account	1 cuenta
+{} accounts	{} cuentas
+Copy a path or an address first, then press the button. An address is kept encrypted.	Copia primero una ruta o una dirección y luego pulsa el botón. Las direcciones se guardan cifradas.
+Checking the address…	Comprobando la dirección…
+Found: its limits are in the list now.	Encontrado: sus límites ya están en la lista.
+The clipboard has no path of a file and no address.	El portapapeles no tiene la ruta de un archivo ni una dirección.
+Only addresses that start with https:// work.	Solo funcionan las direcciones que empiezan por https://.
+There is no such file.	No existe ese archivo.
+There are no limits behind that address.	No hay límites en esa dirección.
+That address didn't answer.	Esa dirección no respondió.
+That one is here already.	Esa ya está aquí.
+Up to 8 addresses can be read.	Se pueden leer hasta 8 direcciones.
+Paste path or address	Pegar ruta o dirección
+Copy an example	Copiar un ejemplo
+On the dock	En el dock
+In the tab	En la pestaña
+None found yet.	Aún no se ha encontrado ninguna.
+A click always shows everything	Un clic siempre muestra todo
+Only rings	Solo anillos
+Numbers	Números
+Names too	También nombres

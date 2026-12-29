@@ -1,0 +1,6 @@
+Menu	Menü
+Restart Explorer	Explorer’ı yeniden başlat
+Restart Explorer? Open folders will close.	Explorer yeniden başlatılsın mı? Açık klasörler kapanır.
+What is on the dock	Dock’ta neler var
+Windows tools	Windows araçları
+today	bugün

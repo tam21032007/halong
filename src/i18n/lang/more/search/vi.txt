@@ -1,0 +1,19 @@
+Command	Lệnh
+Tab on the island	Tab trên island
+Timer: {}	Hẹn giờ: {}
+{} s	{} giây
+Colour picker	Chọn màu trên màn hình
+Game	Trò chơi
+Open window	Cửa sổ đang mở
+Open in the browser	Mở trong trình duyệt
+Press again to confirm	Nhấn lần nữa để xác nhận
+Open file location	Mở vị trí tệp
+App settings	Cài đặt ứng dụng
+Copy the path	Sao chép đường dẫn
+Uninstall {}?	Gỡ cài đặt {}?
+It goes at once, with everything it has kept	Ứng dụng bị gỡ ngay, cùng mọi dữ liệu nó đã lưu
+Its own uninstaller opens	Trình gỡ cài đặt của ứng dụng sẽ mở ra
+Uninstalling…	Đang gỡ cài đặt…
+Documents	Tài liệu
+Search the web with	Tìm trên web bằng
+Stop the timer	Dừng hẹn giờ

@@ -1,0 +1,29 @@
+Another app is using the clipboard	另一个应用正在使用剪贴板
+Arrow	箭头
+Blur	模糊
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	单击取色  ·  方向键每次移动一个像素  ·  Esc
+Code from {}	来自 {} 的验证码
+Colour	颜色
+Ctrl+V puts it where you want it	按 Ctrl+V 粘贴到目标位置
+Delete	删除
+Drag it anywhere	拖到任意位置
+Draw on it	在图片上标注
+How long they wait	等待多久
+It is no longer there	内容已不存在
+Keep nothing from {}	不保留来自 {} 的内容
+Longer while the pointer is on one	指针停在上面时会更久
+Next kind	下一类
+Not saved yet. Close it once more to leave it.	尚未保存。再关闭一次即可放弃。
+Only copy	仅复制
+Open link	打开链接
+Pen	画笔
+Picture	图片
+Rectangle	矩形
+Redo	重做
+Save	保存
+Screenshots wait on the island	截图在灵动岛上等待
+The file was moved or deleted	文件已移动或删除
+The picture can't be opened	无法打开图片
+Thickness	粗细
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	可拖入聊天、标注或删除；Win+Shift+S 和其他工具的截图也可以
+Undo	撤销

@@ -1,0 +1,47 @@
+Home	होम
+Dark colours	गहरे रंग
+Capture	स्क्रीनशॉट
+Pick colour	रंग चुनें
+Airplane	हवाई जहाज़
+Hotspot	हॉटस्पॉट
+Nearby share	आस-पास
+Captions	कैप्शन
+HDR	HDR
+Show on the dock	डॉक पर दिखाएँ
+More sound settings	अधिक ध्वनि सेटिंग्स
+Windows hides the networks	Windows नेटवर्क छिपा रहा है
+Windows may ask for your location first	Windows पहले आपका स्थान पूछ सकता है
+Dark	गहरा
+Quiet	शांत
+Refresh	रीफ़्रेश
+Play through	इससे चलाएँ
+Mode	मोड
+Plan	योजना
+Nothing is playing	कुछ नहीं चल रहा
+No output	कोई आउटपुट नहीं
+Network	नेटवर्क
+Pin icons	आइकन पिन करें
+In the background	पृष्ठभूमि में
+App in the background	पृष्ठभूमि में ऐप
+{} is listening	{} सुन रहा है
+Works the hardest	सबसे अधिक काम कर रहे
+Takes the most memory	सबसे अधिक मेमोरी लेने वाले
+in use	उपयोग में
+AI limits	AI सीमाएँ
+what is left	जो बचा है
+what is used	जो इस्तेमाल हुआ
+Choose sources	स्रोत चुनें
+Last seen {}	आखिरी बार {} देखा गया
+at this pace runs out in {}	इस गति से {} में खत्म
+Feels like	महसूस
+Wind	हवा
+Humidity	नमी
+{} mph	{} मील/घं
+{} km/h	{} किमी/घं
+{0} free of {1}	{1} में से {0} खाली
+Free up space	जगह खाली करें
+Download	डाउनलोड
+Upload	अपलोड
+Nothing recorded that day	उस दिन कुछ दर्ज नहीं हुआ
+There are no pictures yet	अभी कोई चित्र नहीं
+Personalisation	वैयक्तिकरण

@@ -1,0 +1,29 @@
+Another app is using the clipboard	다른 앱이 클립보드를 사용 중입니다
+Arrow	화살표
+Blur	흐리게
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	색을 클릭하세요  ·  화살표 키로 한 픽셀씩 이동  ·  Esc
+Code from {}	{}에서 보낸 코드
+Colour	색
+Ctrl+V puts it where you want it	Ctrl+V로 원하는 곳에 붙여넣으세요
+Delete	삭제
+Drag it anywhere	원하는 곳으로 끌어다 놓기
+Draw on it	그리기
+How long they wait	기다리는 시간
+It is no longer there	더 이상 존재하지 않습니다
+Keep nothing from {}	{}의 항목 보관 안 함
+Longer while the pointer is on one	포인터가 위에 있는 동안은 더 오래
+Next kind	다음 종류
+Not saved yet. Close it once more to leave it.	아직 저장되지 않았습니다. 한 번 더 닫으면 버립니다.
+Only copy	복사만 하기
+Open link	링크 열기
+Pen	펜
+Picture	그림
+Rectangle	사각형
+Redo	다시 실행
+Save	저장
+Screenshots wait on the island	스크린샷이 아일랜드에서 대기
+The file was moved or deleted	파일이 이동되었거나 삭제되었습니다
+The picture can't be opened	그림을 열 수 없습니다
+Thickness	두께
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	채팅으로 끌거나 그리거나 삭제. Win+Shift+S와 다른 도구의 화면도 포함
+Undo	실행 취소

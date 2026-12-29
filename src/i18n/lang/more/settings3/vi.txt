@@ -1,0 +1,157 @@
+12 h	12 giờ
+24 h	24 giờ
+A JSON file or an https:// address	Tệp JSON hoặc địa chỉ https://
+The picture on the desktop; a click shows others	Hình nền đang dùng; nhấp để chọn hình khác
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Một dock bằng kính thay cho thanh tác vụ, và một island ở đầu màn hình biến thành thứ bạn cần: nhạc, ghi chú, hẹn giờ, những gì đã sao chép.
+A second page in the Widgets tab	Trang thứ hai trong tab Tiện ích
+Add a calendar	Thêm lịch
+All on main	Màn hình chính hiện tất cả
+All shortcuts	Mọi phím tắt
+Along the edge of the glass, while the pointer is on it	Chạy dọc mép kính khi chuột ở trên đó
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Windows đang tắt hiệu ứng động, nên tiêu đề dài đứng yên; nếu chọn "Giống Windows" thì mọi thứ hiện ra ngay.
+Another copy of this program is connected.	Một bản khác của chương trình này đang kết nối.
+Any program or script can write one	Chương trình hay tập lệnh nào cũng tạo được tệp như vậy
+App with several windows	Ứng dụng có nhiều cửa sổ
+Apps in the background	Ứng dụng chạy nền
+Arrow for the other icons	Nút ^ cho các biểu tượng còn lại
+Basics	Cơ bản
+Be there right after signing in	Có mặt ngay sau khi đăng nhập
+Beside the clock	Cạnh đồng hồ
+Beside the clock; asked for every half hour	Cạnh đồng hồ; cập nhật mỗi nửa giờ
+Beside the time; Windows means your short date	Hiện cạnh giờ; "Windows" là kiểu ngày ngắn của máy
+Calendars	Lịch
+Colour from the album cover	Lấy màu từ bìa album
+Continue	Tiếp tục
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	Mật khẩu sao chép từ trình quản lý mật khẩu được che và mã hóa; có thể bỏ hẳn chúng ở trang Bảng nhớ tạm
+Disks	Ổ đĩa
+Down and up, every second	Tải xuống và tải lên, cập nhật mỗi giây
+Drag islands along the dock to arrange them.	Kéo các cụm kính dọc dock để sắp xếp.
+Drop down from the island	Trượt xuống từ island
+Everything here can be undone with one click.	Mọi thứ ở đây đều hoàn tác được bằng một cú nhấp.
+Find files	Tìm cả tệp
+Floating panels	Bảng nổi riêng
+For the name under Weather and accounts	Theo tên đã nhập ở trang Thời tiết và tài khoản
+For the town under Weather and accounts	Theo thành phố đã chọn ở trang Thời tiết và tài khoản
+For the wave, the line and the card of the music	Cho sóng nhạc, thanh tiến độ và thẻ bài hát
+Four drops	Bốn giọt
+From other programs	Từ các chương trình khác
+From this PC	Từ máy này
+Go on with its settings, and end it	Dùng tiếp cài đặt của nó và cho nó thoát
+Good to know	Nên biết
+Greeting	Lời chào
+Hide by itself	Tự ẩn
+Home panel	Trang chính
+How busy it is, with its last minute	Đang bận bao nhiêu, kèm biểu đồ một phút qua
+How deep should it go?	Bạn muốn thay những gì?
+How much to show	Hiện nhiều hay ít
+How should it look?	Bạn thích giao diện nào?
+In the greeting; empty: as your account is called	Trong lời chào; để trống: dùng tên tài khoản
+Its own	Của chương trình
+Its own is one panel for both, with your pins, all apps and power	Của chương trình là một bảng chung cho cả hai: mục đã ghim, mọi ứng dụng và nút nguồn
+Its settings are here now, and it ends	Đã lấy cài đặt của nó, và nó sẽ thoát
+Keys of its own	Phím tắt riêng
+Let me choose	Để tôi chọn
+Let's go	Bắt đầu
+Live	Kính mờ
+Live blurs what is behind; wallpaper costs less	Kính mờ làm nhòe phía sau; hình nền nhẹ máy hơn
+Live window switcher; type to filter, Del closes	Mọi cửa sổ hiện hình thật; gõ để lọc, Del để đóng
+Lyrics	Lời bài hát
+Maximised windows fill the screen	Cửa sổ phóng to chiếm hết màn hình
+Monday	Thứ Hai
+Motion	Chuyển động
+Name of an installed font; empty for the system one	Tên phông chữ đã cài; để trống để dùng phông của Windows
+Network speed	Tốc độ mạng
+New window of that app	Mở thêm cửa sổ của ứng dụng đó
+Next one	Cửa sổ kế tiếp
+No account, no tracking, everything stays on this PC	Không tài khoản, không theo dõi, mọi thứ ở lại trên máy này
+Not saved. This program can't write to its folder: {}	Chưa lưu. Chương trình không ghi được vào thư mục của nó: {}
+Off: a thin line	Tắt: chỉ còn một đường viền mảnh
+On every screen	Trên mọi màn hình
+On the dock of each screen	Trên dock của mỗi màn hình
+Only its own	Chỉ của màn hình đó
+Only read: your calendar is never changed.	Chỉ đọc: lịch của bạn không bao giờ bị thay đổi.
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	Chỉ những gì bạn tự bật hoặc tự thêm: thời tiết (Open-Meteo), lời bài hát (LRCLIB), lịch và hạn mức từ địa chỉ bạn thêm, đóng góp công khai trên GitHub, và hình nền của Wallhaven, Picsum, Bing khi bạn xem chúng. Tìm trên web thì mở trong trình duyệt của bạn.
+Open Start and the window switcher from here	Mở Start và danh sách cửa sổ của chương trình này
+Open a result as administrator	Mở kết quả với quyền quản trị viên
+Open apps	Ứng dụng đang mở
+Open folder	Mở thư mục
+Open or switch to an app on the dock	Mở hoặc chuyển sang ứng dụng trên dock
+Open panels without moving the icons on the dock	Mở bảng mà không xê dịch biểu tượng trên dock
+Open settings	Mở cài đặt
+Opening and closing	Khi mở và đóng
+Opens Start and search from here, and so does Win+S	Mở Start và tìm kiếm của chương trình này, Win+S cũng vậy
+Place on the screen	Vị trí trên màn hình
+Position	Vị trí
+Privacy	Quyền riêng tư
+Private .ics address from Google, Outlook or Apple	Địa chỉ .ics riêng tư của Google, Outlook hoặc Apple
+Quit at any time and your taskbar comes back	Thoát lúc nào cũng được, thanh tác vụ của bạn sẽ trở lại
+Remember what I copy	Nhớ những gì tôi sao chép
+Remembers what you copied	Nhớ những gì bạn đã sao chép
+Replace the taskbar	Thay thanh tác vụ
+Replace the taskbar to choose them here.	Bật "Thay thanh tác vụ" để chọn chúng ở đây.
+Screenshots	Ảnh chụp màn hình
+Scroll long titles	Cho tiêu đề dài chạy ngang
+Search for a town	Tìm thành phố
+Shape and size	Hình dạng và kích thước
+Shortcuts	Phím tắt
+Show all apps	Hiện mọi ứng dụng
+Show names while pointing	Hiện tên khi trỏ chuột vào
+Show recent files	Hiện tệp mở gần đây
+Shows public contributions of this user	Hiện đóng góp công khai của người dùng này
+Smooth is on this PC	Máy này có Smooth
+Solid	Màu đặc
+Something else	Nguồn khác
+Start and Search open	Start và tìm kiếm
+Start and search	Start và tìm kiếm
+Start's mark	Biểu tượng nút Start
+Starts from here, Quick Controls or Search	Bắt đầu từ đây, Điều khiển nhanh hoặc Tìm kiếm
+Sunday	Chủ Nhật
+Switch windows	Chuyển cửa sổ
+Taken over from Windows	Thay phím của Windows
+The AI tab	Tab AI
+The Windows key opens Start and search	Phím Windows mở Start và tìm kiếm
+The Windows taskbar comes back at once	Thanh tác vụ của Windows trở lại ngay
+The Windows taskbar hides while this runs	Thanh tác vụ của Windows ẩn đi khi chương trình này chạy
+The ^ beside the clock; without it they are under Quick Controls	Dấu ^ cạnh đồng hồ; tắt thì chúng nằm trong Điều khiển nhanh
+The clock opens	Nhấp vào đồng hồ để mở
+The island opens on	Island mở ra ở
+The island shows the volume instead of the Windows bubble	Island hiện âm lượng thay cho khung của Windows
+The last tab	Tab dùng lần trước
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	Không có tài khoản và không theo dõi. Ghi chú, bảng nhớ tạm và thời gian sử dụng nằm trong một thư mục trên máy này và không bao giờ được gửi đi đâu.
+Timer and focus	Hẹn giờ và tập trung
+To do	Việc cần làm
+Town	Thành phố
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	Gõ phép tính để tính, “timer 10” để hẹn giờ, hoặc “yt”, “gh”, “wiki”, “maps” kèm vài từ để tìm ở đó.
+Typeface	Phông chữ
+User name	Tên người dùng
+Uses the index Windows already keeps	Dùng chỉ mục có sẵn của Windows
+Volume keys	Phím âm lượng
+Weather and accounts	Thời tiết và tài khoản
+Weather comes from Open-Meteo once you choose one	Chọn thành phố rồi thì lấy thời tiết từ Open-Meteo
+Week starts on	Tuần bắt đầu từ
+Welcome	Chào mừng
+What a click does	Khi nhấp chuột
+What goes online	Những gì cần mạng
+What is on it	Gồm những gì
+What stays here	Những gì ở lại trên máy này
+What they do	Cách hoạt động
+What to call you	Gọi bạn là
+What you copied	Những gì bạn đã sao chép
+What you copied, with pictures and a search	Những gì bạn đã sao chép, có hình và ô tìm kiếm
+When it shows	Khi nào hiện
+Where the numbers come from	Số liệu lấy từ đâu
+Which limit	Hạn mức nào
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	Khi cửa sổ chạy bằng quyền quản trị viên ở phía trước, Windows giữ các phím này cho riêng mình.
+While an app has an unread notification or flashes	Khi có ứng dụng chưa đọc thông báo hoặc đang nhấp nháy
+While it is closed	Khi đang đóng
+Windows key	Phím Windows
+Windows key and Alt+Tab	Phím Windows và Alt+Tab
+Windows logo	Logo Windows
+Windows shows its own banners too	Windows cũng hiện thông báo của nó
+Windows' own	Của Windows
+Windows' own switch: new ones wait quietly	Công tắc của chính Windows: thông báo mới lặng lẽ chờ
+Without them only the pinned ones; search still finds everything	Tắt thì chỉ hiện mục đã ghim; tìm kiếm vẫn thấy mọi thứ
+You can change all of this later in settings.	Sau này đổi lại lúc nào cũng được trong Cài đặt.
+You can switch them off there	Có thể tắt chúng ở đó
+Your data	Dữ liệu của bạn
+Apps	Ứng dụng

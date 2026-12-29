@@ -1,0 +1,157 @@
+12 h	12 ч
+24 h	24 ч
+A JSON file or an https:// address	JSON-файл или адрес https://
+The picture on the desktop; a click shows others	Картинка рабочего стола; щелчок показывает другие
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Стеклянный док вместо панели задач и островок вверху экрана, который становится тем, что нужно: музыкой, заметками, таймером, скопированным.
+A second page in the Widgets tab	Вторая страница на вкладке «Виджеты»
+Add a calendar	Добавить календарь
+All on main	Все на главном
+All shortcuts	Все сочетания клавиш
+Along the edge of the glass, while the pointer is on it	Вдоль края стекла, пока на нём указатель
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Эффекты анимации в Windows выключены: длинные названия стоят на месте, а с «Как в Windows» всё появляется сразу.
+Another copy of this program is connected.	Подключена другая копия этой программы.
+Any program or script can write one	Его может создавать любая программа или скрипт
+App with several windows	Приложение с несколькими окнами
+Apps in the background	Фоновые приложения
+Arrow for the other icons	Стрелка для остальных значков
+Basics	Основное
+Be there right after signing in	Запускать сразу после входа в систему
+Beside the clock	Рядом с часами
+Beside the clock; asked for every half hour	Рядом с часами; запрашивается каждые полчаса
+Beside the time; Windows means your short date	Рядом со временем; «Windows» — ваша краткая дата
+Calendars	Календари
+Colour from the album cover	Цвет обложки альбома
+Continue	Далее
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	Скопированное из менеджеров паролей скрыто и зашифровано; на странице «Буфер обмена» его можно исключить
+Disks	Диски
+Down and up, every second	Приём и отдача, каждую секунду
+Drag islands along the dock to arrange them.	Перетаскивайте островки вдоль дока, чтобы расставить их.
+Drop down from the island	Показывать под островком
+Everything here can be undone with one click.	Любое изменение здесь можно отменить одним нажатием
+Find files	Искать файлы
+Floating panels	Плавающие панели
+For the name under Weather and accounts	Для имени со страницы «Погода и учётные записи»
+For the town under Weather and accounts	Для города со страницы «Погода и учётные записи»
+For the wave, the line and the card of the music	Для волны, полосы и карточки музыки
+Four drops	Четыре капли
+From other programs	От других программ
+From this PC	С этого компьютера
+Go on with its settings, and end it	Продолжить с его настройками и закрыть его
+Good to know	Полезно знать
+Greeting	Приветствие
+Hide by itself	Скрывать автоматически
+Home panel	Главная панель
+How busy it is, with its last minute	Загрузка и её последняя минута
+How deep should it go?	Насколько глубоко?
+How much to show	Что показывать
+How should it look?	Как оформить?
+In the greeting; empty: as your account is called	В приветствии; пусто: имя учётной записи
+Its own	Своё
+Its own is one panel for both, with your pins, all apps and power	Своё — одна панель для обоих: закреплённое, все приложения и питание
+Its settings are here now, and it ends	Его настройки уже здесь, и он закрывается
+Keys of its own	Собственные клавиши
+Let me choose	Дать выбрать
+Let's go	Начать
+Live	Окна позади
+Live blurs what is behind; wallpaper costs less	Обои требуют меньше ресурсов
+Live window switcher; type to filter, Del closes	Превью окон: ввод для фильтрации, Del для закрытия
+Lyrics	Текст песен
+Maximised windows fill the screen	Развёрнутые окна занимают весь экран
+Monday	Понедельник
+Motion	Анимация
+Name of an installed font; empty for the system one	Название установленного шрифта, пустое поле для системного
+Network speed	Скорость сети
+New window of that app	Новое окно этого приложения
+Next one	Следующее
+No account, no tracking, everything stays on this PC	Без аккаунта и отслеживания, всё хранится на этом ПК
+Not saved. This program can't write to its folder: {}	Не сохранено. Программа не может писать в свою папку: {}
+Off: a thin line	Выкл.: тонкая линия
+On every screen	На каждом экране
+On the dock of each screen	На доке каждого экрана
+Only its own	Только свои
+Only read: your calendar is never changed.	Только чтение: ваш календарь никогда не меняется.
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	Только то, что вы включили или добавили сами: погода (Open-Meteo), тексты песен (LRCLIB), календари и лимиты по вашим адресам, открытая активность на GitHub и обои с Wallhaven, Picsum и Bing, пока вы их смотрите. Поиск в интернете открывается в браузере.
+Open Start and the window switcher from here	Открывают «Пуск» и переключатель окон этой программы
+Open a result as administrator	Открыть результат от имени администратора
+Open apps	Открытые приложения
+Open folder	Открыть папку
+Open or switch to an app on the dock	Открыть приложение на доке или перейти к нему
+Open panels without moving the icons on the dock	Открывать панели, не сдвигая значки на доке
+Open settings	Открыть настройки
+Opening and closing	Открытие и закрытие
+Opens Start and search from here, and so does Win+S	Открывает «Пуск» и поиск этой программы, как и Win+S
+Place on the screen	Положение на экране
+Position	Позиция
+Privacy	Конфиденциальность
+Private .ics address from Google, Outlook or Apple	Закрытая ссылка .ics из Google, Outlook или Apple
+Quit at any time and your taskbar comes back	Выйдите в любой момент, и панель задач вернётся
+Remember what I copy	Сохранять скопированное
+Remembers what you copied	Сохраняет скопированное
+Replace the taskbar	Заменять панель задач
+Replace the taskbar to choose them here.	Замените панель задач, чтобы выбирать их здесь.
+Screenshots	Снимки экрана
+Scroll long titles	Прокручивать длинные заголовки
+Search for a town	Найти город
+Shape and size	Форма и размер
+Shortcuts	Горячие клавиши
+Show all apps	Показывать все приложения
+Show names while pointing	Показывать названия при наведении
+Show recent files	Показывать недавние файлы
+Shows public contributions of this user	Показывает публичную активность этого пользователя
+Smooth is on this PC	На этом компьютере есть Smooth
+Solid	Однотонный
+Something else	Другой источник
+Start and Search open	«Пуск» и поиск открывают
+Start and search	Пуск и поиск
+Start's mark	Значок «Пуска»
+Starts from here, Quick Controls or Search	Запускается отсюда, из быстрых настроек или поиска
+Sunday	Воскресенье
+Switch windows	Переключить окна
+Taken over from Windows	Вместо действий Windows
+The AI tab	Вкладка «ИИ»
+The Windows key opens Start and search	Клавиша Windows открывает «Пуск» и поиск
+The Windows taskbar comes back at once	Панель задач Windows сразу вернётся
+The Windows taskbar hides while this runs	Панель задач Windows скрыта, пока работает эта программа
+The ^ beside the clock; without it they are under Quick Controls	Знак ^ рядом с часами; без него они в быстрых настройках
+The clock opens	Часы открывают
+The island opens on	Островок открывается на
+The island shows the volume instead of the Windows bubble	Громкость показывает островок, а не окошко Windows
+The last tab	Последней вкладке
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	Нет аккаунта и отслеживания. Заметки, буфер обмена и экранное время хранятся в одной папке на этом ПК и никуда не отправляются
+Timer and focus	Таймер и фокус
+To do	Задачи
+Town	Город
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	Введите выражение для расчёта, «таймер 10» для таймера, «yt», «gh», «wiki» или «maps» и запрос для поиска
+Typeface	Шрифт
+User name	Имя пользователя
+Uses the index Windows already keeps	Использует существующий индекс Windows
+Volume keys	Клавиши громкости
+Weather and accounts	Погода и аккаунты
+Weather comes from Open-Meteo once you choose one	После выбора города погода загружается с Open-Meteo
+Week starts on	Неделя начинается с
+Welcome	Добро пожаловать
+What a click does	Что делает щелчок
+What goes online	Что выходит в сеть
+What is on it	Что на ней
+What stays here	Что хранится здесь
+What they do	Что они делают
+What to call you	Как к вам обращаться
+What you copied	Скопированное
+What you copied, with pictures and a search	История буфера обмена с изображениями и поиском
+When it shows	Когда он виден
+Where the numbers come from	Источники данных
+Which limit	Какой лимит
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	Когда активно окно с правами администратора, Windows сама обрабатывает эти клавиши
+While an app has an unread notification or flashes	Пока у приложения есть непрочитанное уведомление или оно мигает
+While it is closed	Пока он закрыт
+Windows key	Клавиша Windows
+Windows key and Alt+Tab	Клавиша Windows и Alt+Tab
+Windows logo	Логотип Windows
+Windows shows its own banners too	Windows тоже показывает свои уведомления
+Windows' own	Из Windows
+Windows' own switch: new ones wait quietly	Переключатель самой Windows: новые тихо ждут
+Without them only the pinned ones; search still finds everything	Иначе видны только закреплённые, поиск по всем приложениям сохраняется
+You can change all of this later in settings.	Всё это можно изменить позже в настройках
+You can switch them off there	Их можно отключить в настройках Windows
+Your data	Ваши данные
+Apps	Приложения

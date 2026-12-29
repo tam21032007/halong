@@ -1,0 +1,19 @@
+Command	Comando
+Tab on the island	Guia da ilha
+Timer: {}	Temporizador: {}
+{} s	{} s
+Colour picker	Conta-gotas
+Game	Jogo
+Open window	Janela aberta
+Open in the browser	Abrir no navegador
+Press again to confirm	Pressione de novo para confirmar
+Open file location	Abrir local do arquivo
+App settings	Configurações do aplicativo
+Copy the path	Copiar o caminho
+Uninstall {}?	Desinstalar {}?
+It goes at once, with everything it has kept	Ele some na hora, com tudo o que guardou
+Its own uninstaller opens	O desinstalador dele será aberto
+Uninstalling…	Desinstalando…
+Documents	Documentos
+Search the web with	Pesquisar na web com
+Stop the timer	Parar o temporizador

@@ -1,0 +1,20 @@
+Click to copy	Kopyalamak için tıklayın
+Copied	Kopyalandı
+in {} min	{} dk sonra
+starting now	şimdi başlıyor
+Camera in use	Kamera kullanımda
+Offer login codes	Giriş kodlarını öner
+A code from a message is one click from the clipboard	Mesajdaki kodu tek tıkla panoya kopyalayabilirsiniz
+Notification time	Bildirim süresi
+How long a notification stays on the island	Bir bildirimin adada ne kadar kaldığı
+Microphone and camera in use	Mikrofon ve kamera kullanımda
+A small sign on the closed island while an app listens or watches	Bir uygulama dinlerken veya izlerken kapalı adada küçük bir işaret
+Microphone and camera	Mikrofon ve kamera
+When an app starts to use them	Bir uygulama bunları kullanmaya başladığında
+Next event on the closed island	Kapalı adada sıradaki etkinlik
+From an hour before it starts, while nothing plays	Başlamadan bir saat önceden, hiçbir şey çalmıyorken
+Open Windows settings	Windows ayarlarını aç
+Notifications can't be read	Bildirimler okunamıyor
+This Windows keeps them in another way than expected	Bu Windows bunları beklenenden farklı saklıyor
+Only on the island	Yalnızca adada
+Windows' own in the corner stays away; calls and alarms still come there	Windows’un köşedeki bildirimleri görünmez; aramalar ve alarmlar yine orada çıkar

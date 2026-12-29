@@ -1,0 +1,8 @@
+Movement	Hareket
+Springy swings a little past its end and back	Esnek, sonunu biraz geçip geri döner
+Springy	Esnek
+Bars follow the sound	Çubuklar sesi izler
+Off: they only look alive, and use no processor time	Kapalı: Yalnızca canlı görünürler, işlemciyi kullanmazlar
+Liquid	Sıvı
+Edge like a lens	Mercek gibi kenar
+Light follows the pointer	Işık işaretçiyi izler

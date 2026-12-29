@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	아일랜드, 독, 이 창의 크기
+Small	작게
+Large	크게
+Larger	더 크게
+In place of the Windows key	Windows 키 대신
+If yours is broken: for Start and every shortcut	키가 고장 났을 때 시작과 모든 단축키에 사용
+Right Alt	오른쪽 Alt
+Left Alt	왼쪽 Alt
+Right Ctrl	오른쪽 Ctrl

@@ -1,0 +1,62 @@
+resets in {}	{}後重設
+just reset	剛剛重設
+runs out in {}	{}後用完
+1 reset left to use	還可重設 1 次
+{} resets left to use	還可重設 {} 次
+No AI limits yet	尚無 AI 額度
+They show here once Codex, the Claude app or Claude Code was used on this PC.	在這台電腦上使用過 Codex、Claude 應用程式或 Claude Code 後，額度就會顯示在這裡。
+Limit	額度
+Session	工作階段
+Week	一週
+{} d	{} 天
+{} d {} h	{} 天 {} 小時
+{} ago	{}前
+{}% left	剩餘 {}%
+{}% used	已用 {}%
+limit is back	額度已恢復
+limit nearly used up	額度即將用完
+What is left of your plan, from what Codex writes down on this PC	依 Codex 在這台電腦上的紀錄，顯示方案剩餘額度
+What is left of your plan, from the Claude app and Claude Code on this PC	依這台電腦上的 Claude 應用程式和 Claude Code，顯示方案剩餘額度
+The plans of all accounts you use in it	你在其中使用的所有帳號的方案
+Its status line also tells when limits start over. It never sees your account.	它的狀態列還會告知額度何時重設。絕不會讀取你的帳號。
+Limits from somewhere else	其他來源的額度
+Accounts	帳號
+Where each one is shown	各帳號的顯示位置
+Numbers and rings show	數字和圓環代表
+What is left	剩餘量
+What is used	已用量
+A plan can have several	一個方案可能有多項額度
+The most used	用量最高的
+Tell me about my limits	額度通知
+When one is nearly used up, and when it is back: while the dock shows them	額度即將用完及恢復時通知：僅在工作列顯示額度時
+Nothing was changed: its settings couldn't be saved.	未變更任何內容：無法儲存其設定。
+This copy is only for trying, so it can't be connected.	此副本僅供試用，無法連線。
+Claude Code was not found on this PC.	在這台電腦上找不到 Claude Code。
+Its settings file can't be read, so it is left alone.	無法讀取其設定檔，因此保持不變。
+Not connected. Your own status line would go on, and can be put back at any time.	未連線。你自己的狀態列會繼續運作，並可隨時還原。
+Connected: limits update while you use it.	已連線：使用時會更新額度。
+Smooth is connected, and what it is told is read here too.	Smooth 已連線，它收到的內容也會在這裡讀取。
+It is connected to a program that isn't there any more.	它連線到的程式已不存在。
+Connected through a command of your own.	已透過你自己的指令連線。
+No limits in there	其中沒有額度資料
+1 account	1 個帳號
+{} accounts	{} 個帳號
+Copy a path or an address first, then press the button. An address is kept encrypted.	先複製路徑或網址，再按按鈕。網址會加密保存。
+Checking the address…	正在檢查網址…
+Found: its limits are in the list now.	已找到：其額度已在清單中。
+The clipboard has no path of a file and no address.	剪貼簿中沒有檔案路徑或網址。
+Only addresses that start with https:// work.	只能使用 https:// 開頭的網址。
+There is no such file.	沒有這個檔案。
+There are no limits behind that address.	該網址沒有額度資料。
+That address didn't answer.	該網址沒有回應。
+That one is here already.	該來源已新增。
+Up to 8 addresses can be read.	最多可讀取 8 個網址。
+Paste path or address	貼上路徑或網址
+Copy an example	複製範例
+On the dock	工作列
+In the tab	索引標籤
+None found yet.	尚未找到。
+A click always shows everything	按一下一律會顯示全部
+Only rings	只有圓環
+Numbers	數字
+Names too	加上名稱

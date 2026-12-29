@@ -1,0 +1,20 @@
+Focus	Concentración
+Focus is over	Fin de la concentración
+Focus length	Duración de la concentración
+Quiet while you focus	Silencio al concentrarse
+No notifications meanwhile, and Windows' Do Not Disturb is on	Mientras tanto no hay notificaciones y No molestar de Windows está activado
+Weather on the closed island	El tiempo en la isla cerrada
+GitHub activity	Actividad en GitHub
+Hours	Horas
+Days	Días
+Wind {} km/h, humidity {}%	Viento {} km/h, humedad {} %
+Wind {} mph, humidity {}%	Viento {} mph, humedad {} %
+Streak	Racha
+Whose contributions?	¿Las contribuciones de quién?
+Asking GitHub…	Consultando GitHub…
+GitHub has nobody by that name	En GitHub no hay nadie con ese nombre
+GitHub didn't answer	GitHub no respondió
+Nothing to show yet	Aún no hay nada que mostrar
+Name on GitHub	Nombre en GitHub
+Instead of the one with {} left	En lugar del que tenía {} por delante
+Stopped	Detenido

@@ -1,0 +1,19 @@
+Command	कमांड
+Tab on the island	आइलैंड का टैब
+Timer: {}	टाइमर: {}
+{} s	{} से.
+Colour picker	रंग चुनने वाला
+Game	गेम
+Open window	खुली विंडो
+Open in the browser	ब्राउज़र में खोलें
+Press again to confirm	पुष्टि के लिए फिर से दबाएँ
+Open file location	फ़ाइल का स्थान खोलें
+App settings	ऐप सेटिंग्स
+Copy the path	पथ कॉपी करें
+Uninstall {}?	{} को अनइंस्टॉल करें?
+It goes at once, with everything it has kept	यह तुरंत हट जाता है, और इसका सहेजा हुआ सब कुछ भी
+Its own uninstaller opens	इसका अपना अनइंस्टॉलर खुलता है
+Uninstalling…	अनइंस्टॉल हो रहा है…
+Documents	दस्तावेज़
+Search the web with	वेब पर इससे खोजें
+Stop the timer	टाइमर रोकें

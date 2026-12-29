@@ -1,0 +1,16 @@
+How full it is	얼마나 찼는지
+A ring for each plan that empties as you use it	요금제마다 고리 하나, 사용할수록 비워집니다
+The drive Windows is on	Windows가 설치된 드라이브
+Disk shows	디스크 표시 내용
+How much room is left, or how busy it is	남은 공간 또는 사용률
+Free space	여유 공간
+Activity	활동
+Shows while an app uses it	앱이 사용하는 동안 표시됩니다
+Icons bounce	아이콘 튀어 오르기
+When pressed, and until an app has opened	누를 때, 그리고 앱이 열릴 때까지
+Processor	프로세서
+{} active	사용률 {}
+free	사용 가능
+When in the way	창과 겹칠 때
+Processor and memory together	프로세서와 메모리 함께 표시
+On one island; off: one each	한 섬에 표시, 끄면 각각 표시

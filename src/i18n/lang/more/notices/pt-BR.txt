@@ -1,0 +1,20 @@
+Click to copy	Clique para copiar
+Copied	Copiado
+in {} min	em {} min
+starting now	começa agora
+Camera in use	Câmera em uso
+Offer login codes	Oferecer códigos de login
+A code from a message is one click from the clipboard	O código de uma mensagem vai para a área de transferência com um clique
+Notification time	Tempo das notificações
+How long a notification stays on the island	Quanto tempo uma notificação fica na ilha
+Microphone and camera in use	Microfone e câmera em uso
+A small sign on the closed island while an app listens or watches	Um pequeno sinal na ilha fechada enquanto um app ouve ou vê
+Microphone and camera	Microfone e câmera
+When an app starts to use them	Quando um app começa a usá-los
+Next event on the closed island	Próximo evento na ilha fechada
+From an hour before it starts, while nothing plays	A partir de uma hora antes de começar, enquanto nada toca
+Open Windows settings	Abrir as configurações do Windows
+Notifications can't be read	Não é possível ler as notificações
+This Windows keeps them in another way than expected	Este Windows as guarda de um jeito diferente do esperado
+Only on the island	Só na ilha
+Windows' own in the corner stays away; calls and alarms still come there	As do Windows no canto não aparecem; chamadas e alarmes continuam lá

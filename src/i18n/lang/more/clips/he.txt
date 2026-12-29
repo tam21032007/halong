@@ -1,0 +1,29 @@
+Another app is using the clipboard	אפליקציה אחרת משתמשת בלוח
+Arrow	חץ
+Blur	טשטוש
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	לחצו על צבע  ·  מקשי החצים זזים פיקסל אחד  ·  Esc
+Code from {}	קוד מאת {}
+Colour	צבע
+Ctrl+V puts it where you want it	Ctrl+V ידביק את זה במקום הרצוי
+Delete	מחק
+Drag it anywhere	גררו לכל מקום
+Draw on it	צייר על זה
+How long they wait	כמה זמן הם ממתינים
+It is no longer there	זה כבר לא שם
+Keep nothing from {}	לא לשמור דבר מ-{}
+Longer while the pointer is on one	יותר זמן כל עוד הסמן עליהם
+Next kind	הסוג הבא
+Not saved yet. Close it once more to leave it.	עדיין לא נשמר. סגרו שוב כדי לוותר.
+Only copy	רק העתק
+Open link	פתח קישור
+Pen	עט
+Picture	תמונה
+Rectangle	מלבן
+Redo	בצע שוב
+Save	שמור
+Screenshots wait on the island	צילומי מסך ממתינים באי
+The file was moved or deleted	הקובץ הועבר או נמחק
+The picture can't be opened	אי אפשר לפתוח את התמונה
+Thickness	עובי
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	לגרירה לצ'אט, לציור או למחיקה; גם אלה של Win+Shift+S ושל כלים אחרים
+Undo	בטל

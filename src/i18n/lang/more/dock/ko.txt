@@ -1,0 +1,14 @@
+This window stays where it is	이 창은 현재 위치에 그대로 있습니다
+It runs as administrator, so Windows does not let others move it.	관리자 권한으로 실행 중이어서 Windows가 다른 프로그램의 창 이동을 막습니다.
+Change icon…	아이콘 변경…
+Original icon	원래 아이콘
+Hide from the dock	독에서 숨기기
+Put under ^	^ 아래로 옮기기
+Keep on the dock	독에 유지
+Choose an icon	아이콘 선택
+Pictures and programs	사진 및 프로그램
+Today's total, while the Screen time tab counts it	화면 사용 시간 탭이 기록하는 동안의 오늘 합계
+Hidden from the dock	독에서 숨긴 앱
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	독의 앱을 마우스 오른쪽 단추로 클릭하면 숨길 수 있습니다. 앱이 부르면 확인할 때까지 표시됩니다.
+No app is hidden.	숨긴 앱이 없습니다.
+Click to show it	클릭하여 표시

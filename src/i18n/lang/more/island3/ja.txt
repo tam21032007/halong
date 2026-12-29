@@ -1,0 +1,18 @@
+Good morning	おはようございます
+Good afternoon	こんにちは
+Good evening	こんばんは
+Good night	おやすみなさい
+{} agents wait for you	{} 件のエージェントが待っています
+Nothing planned	予定はありません
+Add to today: lunch 13:00	今日に追加: 昼食 13:00
+Add to this day: lunch 13:00	この日に追加: 昼食 13:00
+Later	次へ
+Earlier	前へ
+Whole month	月全体
+Nothing here yet	まだ何もありません
+What you copy waits here for you	コピーしたものがここに残ります
+Show everything	すべて表示
+Stash	コピー
+All done	すべて完了
+Write down what you must not forget	忘れたくないことを書いておけます
+Timer: 1h 30…	タイマー: 1h 30…

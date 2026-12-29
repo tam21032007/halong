@@ -1,0 +1,21 @@
+As administrator	Como administrador
+Choose	Escolher
+Clear this list	Limpar esta lista
+Desktop	Área de Trabalho
+Downloads	Downloads
+File	Arquivo
+New window	Nova janela
+Nothing found	Nada encontrado
+Pictures	Imagens
+Result	Resultado
+Search apps, files and the web	Pesquisar aplicativos, arquivos e a web
+Search with {}	Pesquisar com {}
+Take off this list	Tirar desta lista
+Videos	Vídeos
+Web	Web
+Windows settings	Configurações do Windows
+Search what you copied	Pesquisar no que você copiou
+1 item	1 item
+{} items	{} itens
+{} characters	{} caracteres
+Right click for more	Clique direito para mais

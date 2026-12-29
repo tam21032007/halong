@@ -1,0 +1,6 @@
+Menu	メニュー
+Restart Explorer	エクスプローラーを再起動
+Restart Explorer? Open folders will close.	エクスプローラーを再起動しますか？開いているフォルダーは閉じます。
+What is on the dock	ドックに表示するもの
+Windows tools	Windows ツール
+today	今日

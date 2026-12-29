@@ -1,0 +1,29 @@
+Another app is using the clipboard	Outro aplicativo está usando a área de transferência
+Arrow	Seta
+Blur	Desfocar
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	Clique em uma cor  ·  As setas avançam um pixel  ·  Esc
+Code from {}	Código de {}
+Colour	Cor
+Ctrl+V puts it where you want it	Ctrl+V coloca onde você quiser
+Delete	Excluir
+Drag it anywhere	Arraste para onde quiser
+Draw on it	Desenhar nela
+How long they wait	Quanto tempo esperam
+It is no longer there	Isso não existe mais
+Keep nothing from {}	Não guardar nada de {}
+Longer while the pointer is on one	Mais tempo enquanto o ponteiro estiver em cima
+Next kind	Próximo tipo
+Not saved yet. Close it once more to leave it.	Ainda não foi salvo. Feche mais uma vez para descartar.
+Only copy	Só copiar
+Open link	Abrir link
+Pen	Caneta
+Picture	Imagem
+Rectangle	Retângulo
+Redo	Refazer
+Save	Salvar
+Screenshots wait on the island	As capturas esperam na ilha
+The file was moved or deleted	O arquivo foi movido ou excluído
+The picture can't be opened	Não é possível abrir a imagem
+Thickness	Espessura
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	Para um chat, desenhar ou excluir; também as de Win+Shift+S e outras
+Undo	Desfazer

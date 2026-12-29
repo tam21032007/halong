@@ -1,0 +1,47 @@
+Home	Übersicht
+Dark colours	Dunkle Farben
+Capture	Aufnahme
+Pick colour	Pipette
+Airplane	Flugzeug
+Hotspot	Hotspot
+Nearby share	Umgebung
+Captions	Untertitel
+HDR	HDR
+Show on the dock	Im Dock anzeigen
+More sound settings	Weitere Soundeinstellungen
+Windows hides the networks	Windows zeigt die Netzwerke nicht
+Windows may ask for your location first	Windows fragt vielleicht erst nach dem Standort
+Dark	Dunkel
+Quiet	Ruhe
+Refresh	Aktualisieren
+Play through	Ausgabegerät
+Mode	Modus
+Plan	Energieplan
+Nothing is playing	Es läuft nichts
+No output	Keine Ausgabe
+Network	Netzwerk
+Pin icons	Symbole anheften
+In the background	Im Hintergrund
+App in the background	App im Hintergrund
+{} is listening	{} nutzt das Mikrofon
+Works the hardest	Höchste CPU-Last
+Takes the most memory	Meister Arbeitsspeicher
+in use	aktiv
+AI limits	KI-Limits
+what is left	verbleibend
+what is used	verbraucht
+Choose sources	Quellen wählen
+Last seen {}	Zuletzt gesehen {}
+at this pace runs out in {}	reicht bei diesem Tempo noch {}
+Feels like	Gefühlt
+Wind	Wind
+Humidity	Luftfeuchtigkeit
+{} mph	{} mph
+{} km/h	{} km/h
+{0} free of {1}	{0} von {1} frei
+Free up space	Speicher freigeben
+Download	Download
+Upload	Upload
+Nothing recorded that day	An diesem Tag nichts aufgezeichnet
+There are no pictures yet	Noch keine Bilder
+Personalisation	Personalisierung

@@ -1,0 +1,19 @@
+Command	Komut
+Tab on the island	Adadaki sekme
+Timer: {}	Zamanlayıcı: {}
+{} s	{} sn
+Colour picker	Renk seçici
+Game	Oyun
+Open window	Açık pencere
+Open in the browser	Tarayıcıda aç
+Press again to confirm	Onaylamak için yeniden bas
+Open file location	Dosya konumunu aç
+App settings	Uygulama ayarları
+Copy the path	Yolu kopyala
+Uninstall {}?	{} kaldırılsın mı?
+It goes at once, with everything it has kept	Sakladığı her şeyle birlikte hemen gider
+Its own uninstaller opens	Kendi kaldırma programı açılır
+Uninstalling…	Kaldırılıyor…
+Documents	Belgeler
+Search the web with	Web arama motoru
+Stop the timer	Zamanlayıcıyı durdur

@@ -1,0 +1,8 @@
+Movement	Движение
+Springy swings a little past its end and back	Упругое заходит чуть дальше конца и обратно
+Springy	Упругое
+Bars follow the sound	Полоски следуют за звуком
+Off: they only look alive, and use no processor time	Выключено: они лишь выглядят живыми и не занимают процессор
+Liquid	Жидкое
+Edge like a lens	Край как у линзы
+Light follows the pointer	Свет следует за указателем

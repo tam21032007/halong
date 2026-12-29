@@ -1,0 +1,29 @@
+Another app is using the clipboard	Panoyu başka bir uygulama kullanıyor
+Arrow	Ok
+Blur	Bulanıklaştır
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	Bir renge tıklayın  ·  Ok tuşları bir piksel ilerletir  ·  Esc
+Code from {}	{} kaynağından kod
+Colour	Renk
+Ctrl+V puts it where you want it	Ctrl+V ile istediğiniz yere yapıştırın
+Delete	Sil
+Drag it anywhere	İstediğiniz yere sürükleyin
+Draw on it	Üzerine çiz
+How long they wait	Ne kadar bekleyecekleri
+It is no longer there	Artık yerinde değil
+Keep nothing from {}	{} uygulamasından hiçbir şey saklama
+Longer while the pointer is on one	İşaretçi üzerindeyken daha uzun
+Next kind	Sonraki tür
+Not saved yet. Close it once more to leave it.	Henüz kaydedilmedi. Vazgeçmek için bir kez daha kapatın.
+Only copy	Yalnızca kopyala
+Open link	Bağlantıyı aç
+Pen	Kalem
+Picture	Resim
+Rectangle	Dikdörtgen
+Redo	Yinele
+Save	Kaydet
+Screenshots wait on the island	Ekran görüntüleri adada bekler
+The file was moved or deleted	Dosya taşınmış veya silinmiş
+The picture can't be opened	Resim açılamıyor
+Thickness	Kalınlık
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	Sohbete sürüklemek, üzerine çizmek veya silmek için; Win+Shift+S ve diğer araçlarınkiler de
+Undo	Geri al

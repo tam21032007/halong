@@ -1,0 +1,52 @@
+Power	電源
+Efficiency	省電力
+Balanced	バランス
+Performance	高パフォーマンス
+More power settings	電源の詳細設定
+Plugged in	電源に接続中
+On battery	バッテリー駆動中
+{} left	残り {}
+Windows didn't change it	Windows が変更を受け付けませんでした
+Password	パスワード
+Show password	パスワードを表示
+Couldn't connect: check the password	接続できません: パスワードを確認してください
+Windows keeps the password, Halong doesn't	パスワードは Windows に保存され、Halong には残りません
+More	詳細
+Page {}	ページ {}
+On this PC	この PC
+Choose a folder	フォルダーを選ぶ
+Folder with your wallpapers	壁紙のフォルダー
+Your own wallpapers	自分の壁紙
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	壁紙タブ用のフォルダー（Pictures\Wallpapers に加えて）
+None chosen	未選択
+No pictures were found on this PC	この PC に画像が見つかりませんでした
+This picture isn't there any more	この画像はもうありません
+For the themes without one of their own	独自のアクセントを持たないテーマに使います
+Agents in T3 Code	T3 Code のエージェント
+When one asks something or fails	質問があるとき、または失敗したとき
+When needed	必要なとき
+Also when done	完了時も
+Waiting for your answer	回答を待っています
+Waiting for your permission	許可を待っています
+Stopped by an error	エラーで停止しました
+Finished	完了しました
+At work	作業中
+Open the island	アイランドを開く
+Close the island	アイランドを閉じる
+Play or pause	再生または一時停止
+Next	次へ
+Previous	前へ
+Next month	来月
+Previous month	先月
+Position in the song	曲の再生位置
+Another player	別のプレーヤー
+Open the player	プレーヤーを開く
+Mute	ミュート
+Mute this app	このアプリをミュート
+Pin	ピン留めする
+Unpin	ピン留めを外す
+Keep no copies of this app	このアプリのコピーを保存しない
+Stop	停止
+open	起動中
+Battery	バッテリー
+Icon by the clock	時計の横のアイコン

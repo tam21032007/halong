@@ -1,0 +1,6 @@
+Menu	菜单
+Restart Explorer	重启资源管理器
+Restart Explorer? Open folders will close.	重启资源管理器？打开的文件夹会关闭。
+What is on the dock	程序坞上显示什么
+Windows tools	Windows 工具
+today	今天

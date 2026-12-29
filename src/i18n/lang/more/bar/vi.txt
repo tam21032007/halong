@@ -1,0 +1,16 @@
+How full it is	Đã dùng bao nhiêu
+A ring for each plan that empties as you use it	Mỗi gói một vòng, vơi dần khi bạn dùng
+The drive Windows is on	Ổ đĩa chứa Windows
+Disk shows	Ổ đĩa hiện
+How much room is left, or how busy it is	Còn bao nhiêu chỗ, hoặc đang bận đến đâu
+Free space	Không gian trống
+Activity	Hoạt động
+Shows while an app uses it	Hiện khi có ứng dụng đang dùng
+Icons bounce	Biểu tượng nảy
+When pressed, and until an app has opened	Khi nhấn, và cho tới khi ứng dụng mở xong
+Processor	CPU
+{} active	{} hoạt động
+free	trống
+When in the way	Khi vướng cửa sổ
+Processor and memory together	Gộp CPU và RAM
+On one island; off: one each	Chung một cụm; tắt thì mỗi thứ một cụm

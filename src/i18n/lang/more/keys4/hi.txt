@@ -1,0 +1,2 @@
+Win+Comma	Win+कॉमा
+Opens and closes these settings	इन सेटिंग्स को खोलता और बंद करता है

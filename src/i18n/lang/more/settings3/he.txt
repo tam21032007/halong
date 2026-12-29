@@ -1,0 +1,157 @@
+12 h	12 שעות
+24 h	24 שעות
+A JSON file or an https:// address	קובץ JSON או כתובת https://
+The picture on the desktop; a click shows others	התמונה שעל שולחן העבודה; לחיצה מציגה אחרות
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	דוק מזכוכית במקום שורת המשימות, ואי בראש המסך שהופך למה שצריך: מוזיקה, פתקים, טיימר, מה שהעתקת.
+A second page in the Widgets tab	עמוד שני בלשונית הווידג'טים
+Add a calendar	הוספת יומן
+All on main	הכול במסך הראשי
+All shortcuts	כל קיצורי המקשים
+Along the edge of the glass, while the pointer is on it	לאורך שפת הזכוכית, כל עוד הסמן עליה
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	אפקטי ההנפשה כבויים ב-Windows, ולכן כותרות ארוכות עומדות במקום, ועם "כמו Windows" הכול מופיע מיד.
+Another copy of this program is connected.	עותק אחר של התוכנה הזו מחובר.
+Any program or script can write one	כל תוכנה או סקריפט יכולים לכתוב אחד
+App with several windows	יישום עם כמה חלונות
+Apps in the background	יישומים ברקע
+Arrow for the other icons	חץ לשאר הסמלים
+Basics	בסיסי
+Be there right after signing in	להיות כאן מיד אחרי הכניסה
+Beside the clock	ליד השעון
+Beside the clock; asked for every half hour	ליד השעון; מתעדכן כל חצי שעה
+Beside the time; Windows means your short date	ליד השעה; "Windows" הוא התאריך הקצר שלך
+Calendars	יומנים
+Colour from the album cover	צבע מעטיפת האלבום
+Continue	המשך
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	העתקות ממנהלי סיסמאות מוסתרות ומוצפנות; אפשר להשאיר אותן בחוץ בעמוד הלוח
+Disks	כוננים
+Down and up, every second	הורדה והעלאה, בכל שנייה
+Drag islands along the dock to arrange them.	גוררים את האיים לאורך הדוק כדי לסדר אותם.
+Drop down from the island	ירידה מהאי
+Everything here can be undone with one click.	את כל מה שכאן אפשר לבטל בלחיצה אחת.
+Find files	חיפוש קבצים
+Floating panels	לוחות צפים
+For the name under Weather and accounts	עבור השם שבעמוד מזג אוויר וחשבונות
+For the town under Weather and accounts	עבור העיר שבעמוד מזג אוויר וחשבונות
+For the wave, the line and the card of the music	עבור הגל, הקו והכרטיס של המוזיקה
+Four drops	ארבע טיפות
+From other programs	מתוכנות אחרות
+From this PC	מהמחשב הזה
+Go on with its settings, and end it	להמשיך עם ההגדרות שלו ולסגור אותו
+Good to know	כדאי לדעת
+Greeting	ברכה
+Hide by itself	הסתתרות עצמית
+Home panel	לוח הבית
+How busy it is, with its last minute	כמה הוא עמוס, עם הדקה האחרונה
+How deep should it go?	כמה עמוק ללכת?
+How much to show	כמה להציג
+How should it look?	איך זה ייראה?
+In the greeting; empty: as your account is called	בברכה; ריק: השם של החשבון שלך
+Its own	משלו
+Its own is one panel for both, with your pins, all apps and power	שלו הוא לוח אחד לשניהם, עם הנעוצים, כל היישומים וכיבוי
+Its settings are here now, and it ends	ההגדרות שלו כאן עכשיו, והוא נסגר
+Keys of its own	מקשים משלו
+Let me choose	לתת לי לבחור
+Let's go	קדימה
+Live	חי
+Live blurs what is behind; wallpaper costs less	חי מטשטש את מה שמאחור; הטפט חסכוני יותר
+Live window switcher; type to filter, Del closes	מחליף חלונות חי; מקלידים לסינון, Del סוגר
+Lyrics	מילים
+Maximised windows fill the screen	חלונות מוגדלים ממלאים את המסך
+Monday	יום שני
+Motion	תנועה
+Name of an installed font; empty for the system one	שם של גופן מותקן; ריק: של המערכת
+Network speed	מהירות הרשת
+New window of that app	חלון חדש של אותו יישום
+Next one	הבא בתור
+No account, no tracking, everything stays on this PC	בלי חשבון, בלי מעקב, הכול נשאר במחשב הזה
+Not saved. This program can't write to its folder: {}	לא נשמר. התוכנה לא יכולה לכתוב לתיקייה שלה: {}
+Off: a thin line	כבוי: קו דק
+On every screen	בכל מסך
+On the dock of each screen	בדוק של כל מסך
+Only its own	רק שלו
+Only read: your calendar is never changed.	קריאה בלבד: היומן שלך לעולם לא משתנה.
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	רק מה שהפעלת או הוספת בעצמך: מזג האוויר (Open-Meteo), מילות שירים (LRCLIB), יומנים ומגבלות בכתובות שהוספת, תרומות ציבוריות מ-GitHub, וטפטים מ-Wallhaven, Picsum ו-Bing בזמן הצפייה בהם. חיפושים באינטרנט נפתחים בדפדפן שלך.
+Open Start and the window switcher from here	פותחים מכאן את התחל ואת מחליף החלונות
+Open a result as administrator	פתיחת תוצאה כמנהל מערכת
+Open apps	יישומים פתוחים
+Open folder	פתיחת התיקייה
+Open or switch to an app on the dock	פתיחת יישום בדוק או מעבר אליו
+Open panels without moving the icons on the dock	פתיחת לוחות בלי להזיז את הסמלים בדוק
+Open settings	פתיחת ההגדרות
+Opening and closing	פתיחה וסגירה
+Opens Start and search from here, and so does Win+S	פותח את התחל והחיפוש מכאן, וכך גם Win+S
+Place on the screen	מיקום במסך
+Position	מיקום
+Privacy	פרטיות
+Private .ics address from Google, Outlook or Apple	כתובת ‎.ics פרטית מ-Google, Outlook או Apple
+Quit at any time and your taskbar comes back	אפשר לצאת בכל רגע ושורת המשימות חוזרת
+Remember what I copy	לזכור מה שאני מעתיק
+Remembers what you copied	זוכר מה שהעתקת
+Replace the taskbar	החלפת שורת המשימות
+Replace the taskbar to choose them here.	כדי לבחור אותם כאן יש להחליף את שורת המשימות.
+Screenshots	צילומי מסך
+Scroll long titles	גלילת כותרות ארוכות
+Search for a town	חיפוש עיר
+Shape and size	צורה וגודל
+Shortcuts	קיצורי מקשים
+Show all apps	הצגת כל היישומים
+Show names while pointing	הצגת שמות בהצבעה
+Show recent files	הצגת קבצים אחרונים
+Shows public contributions of this user	מציג תרומות ציבוריות של המשתמש הזה
+Smooth is on this PC	Smooth נמצא במחשב הזה
+Solid	אטום
+Something else	משהו אחר
+Start and Search open	התחל וחיפוש פותחים
+Start and search	התחל וחיפוש
+Start's mark	הסימן של התחל
+Starts from here, Quick Controls or Search	מתחיל מכאן, מהבקרות המהירות או מהחיפוש
+Sunday	יום ראשון
+Switch windows	מעבר בין חלונות
+Taken over from Windows	במקום של Windows
+The AI tab	לשונית ה-AI
+The Windows key opens Start and search	מקש Windows פותח את התחל והחיפוש
+The Windows taskbar comes back at once	שורת המשימות של Windows חוזרת מיד
+The Windows taskbar hides while this runs	שורת המשימות של Windows מוסתרת כל עוד זה פועל
+The ^ beside the clock; without it they are under Quick Controls	ה-^ ליד השעון; בלעדיו הם בבקרות המהירות
+The clock opens	השעון פותח
+The island opens on	האי נפתח על
+The island shows the volume instead of the Windows bubble	האי מציג את עוצמת השמע במקום הבועה של Windows
+The last tab	הלשונית האחרונה
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	אין חשבון ואין מעקב. פתקים, לוח וזמן מסך נמצאים בתיקייה אחת במחשב הזה ולעולם לא נשלחים לשום מקום.
+Timer and focus	טיימר ומיקוד
+To do	לעשות
+Town	עיר
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	מקלידים תרגיל כדי לחשב, “timer 10” להפעלת טיימר, “yt”, “gh”, “wiki” או “maps” וכמה מילים כדי לחפש שם.
+Typeface	גופן
+User name	שם משתמש
+Uses the index Windows already keeps	משתמש באינדקס ש-Windows כבר מנהל
+Volume keys	מקשי עוצמת השמע
+Weather and accounts	מזג אוויר וחשבונות
+Weather comes from Open-Meteo once you choose one	מזג האוויר מגיע מ-Open-Meteo אחרי הבחירה
+Week starts on	השבוע מתחיל ביום
+Welcome	ברוך הבא
+What a click does	מה עושה לחיצה
+What goes online	מה יוצא לרשת
+What is on it	מה יש בו
+What stays here	מה נשאר כאן
+What they do	מה הן עושות
+What to call you	איך לקרוא לך
+What you copied	מה שהעתקת
+What you copied, with pictures and a search	מה שהעתקת, עם תמונות וחיפוש
+When it shows	מתי הוא מוצג
+Where the numbers come from	מאיפה מגיעים המספרים
+Which limit	איזו מגבלה
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	כשחלון שפועל כמנהל מערכת נמצא מלפנים, Windows שומר את המקשים האלה לעצמו.
+While an app has an unread notification or flashes	כל עוד ליישום יש התראה שלא נקראה או שהוא מהבהב
+While it is closed	כשהוא סגור
+Windows key	מקש Windows
+Windows key and Alt+Tab	מקש Windows ו-Alt+Tab
+Windows logo	הלוגו של Windows
+Windows shows its own banners too	גם Windows מציג את הכרזות שלו
+Windows' own	של Windows
+Windows' own switch: new ones wait quietly	המתג של Windows עצמו: חדשות ממתינות בשקט
+Without them only the pinned ones; search still finds everything	בלעדיהם רק הנעוצים; החיפוש עדיין מוצא הכול
+You can change all of this later in settings.	אפשר לשנות את כל זה אחר כך בהגדרות.
+You can switch them off there	אפשר לכבות אותן שם
+Your data	הנתונים שלך
+Apps	יישומים

@@ -1,0 +1,20 @@
+Click to copy	לחץ כדי להעתיק
+Copied	הועתק
+in {} min	בעוד {} דק'
+starting now	מתחיל עכשיו
+Camera in use	המצלמה בשימוש
+Offer login codes	הצע קודי כניסה
+A code from a message is one click from the clipboard	קוד מהודעה נמצא במרחק לחיצה אחת מהלוח
+Notification time	משך ההודעות
+How long a notification stays on the island	כמה זמן נשארת הודעה באי
+Microphone and camera in use	המיקרופון והמצלמה בשימוש
+A small sign on the closed island while an app listens or watches	סימן קטן באי הסגור כל עוד אפליקציה מאזינה או צופה
+Microphone and camera	מיקרופון ומצלמה
+When an app starts to use them	כשאפליקציה מתחילה להשתמש בהם
+Next event on the closed island	האירוע הבא באי הסגור
+From an hour before it starts, while nothing plays	משעה לפני תחילתו, כל עוד לא מתנגן דבר
+Open Windows settings	פתח את הגדרות Windows
+Notifications can't be read	לא ניתן לקרוא את ההודעות
+This Windows keeps them in another way than expected	ב-Windows הזה הן נשמרות בצורה שונה מהצפוי
+Only on the island	רק באי
+Windows' own in the corner stays away; calls and alarms still come there	ההתראות של Windows בפינה לא מוצגות; שיחות ושעונים מעוררים עדיין מופיעים שם

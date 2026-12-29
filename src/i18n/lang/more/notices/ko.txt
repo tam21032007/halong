@@ -1,0 +1,20 @@
+Click to copy	클릭하여 복사
+Copied	복사했습니다
+in {} min	{}분 후
+starting now	지금 시작
+Camera in use	카메라 사용 중
+Offer login codes	로그인 코드 제안
+A code from a message is one click from the clipboard	메시지의 코드를 한 번 클릭해 클립보드에 복사할 수 있습니다
+Notification time	알림 표시 시간
+How long a notification stays on the island	알림이 아일랜드에 머무는 시간
+Microphone and camera in use	마이크 및 카메라 사용 표시
+A small sign on the closed island while an app listens or watches	앱이 듣거나 보는 동안 닫힌 아일랜드에 작은 표시
+Microphone and camera	마이크 및 카메라
+When an app starts to use them	앱이 사용하기 시작할 때
+Next event on the closed island	닫힌 아일랜드에 다음 일정 표시
+From an hour before it starts, while nothing plays	재생 중인 것이 없을 때 시작 1시간 전부터
+Open Windows settings	Windows 설정 열기
+Notifications can't be read	알림을 읽을 수 없습니다
+This Windows keeps them in another way than expected	이 Windows는 알림을 예상과 다른 방식으로 보관합니다
+Only on the island	아일랜드에만 표시
+Windows' own in the corner stays away; calls and alarms still come there	화면 구석의 Windows 알림은 숨깁니다. 전화와 알람은 계속 그곳에 표시됩니다

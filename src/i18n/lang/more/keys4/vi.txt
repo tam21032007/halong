@@ -1,0 +1,2 @@
+Win+Comma	Win+dấu phẩy
+Opens and closes these settings	Mở và đóng cửa sổ cài đặt này

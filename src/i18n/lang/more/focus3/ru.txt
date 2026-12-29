@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Островок вверху экрана, который становится тем, что нужно: музыкой, заметками, таймером, скопированным.
+While "Replace the taskbar" is off, Windows' own Start opens.	Пока «Заменять панель задач» выключено, открывается «Пуск» самой Windows.

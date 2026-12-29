@@ -1,0 +1,20 @@
+Click to copy	Щелкните, чтобы скопировать
+Copied	Скопировано
+in {} min	через {} мин
+starting now	начинается
+Camera in use	Камера используется
+Offer login codes	Предлагать коды входа
+A code from a message is one click from the clipboard	Код из сообщения можно скопировать одним нажатием
+Notification time	Время показа уведомлений
+How long a notification stays on the island	Сколько уведомление остается на острове
+Microphone and camera in use	Использование микрофона и камеры
+A small sign on the closed island while an app listens or watches	Маленький знак на закрытом острове, пока приложение слушает или смотрит
+Microphone and camera	Микрофон и камера
+When an app starts to use them	Когда приложение начинает их использовать
+Next event on the closed island	Следующее событие на закрытом острове
+From an hour before it starts, while nothing plays	За час до начала, если ничего не играет
+Open Windows settings	Открыть параметры Windows
+Notifications can't be read	Не удается прочитать уведомления
+This Windows keeps them in another way than expected	Эта версия Windows хранит их не так, как ожидалось
+Only on the island	Только на острове
+Windows' own in the corner stays away; calls and alarms still come there	Уведомления Windows в углу скрыты; звонки и будильники по-прежнему там

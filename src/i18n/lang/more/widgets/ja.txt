@@ -1,0 +1,20 @@
+Focus	集中
+Focus is over	集中時間が終わりました
+Focus length	集中時間の長さ
+Quiet while you focus	集中中は静かに
+No notifications meanwhile, and Windows' Do Not Disturb is on	その間は通知を出さず、Windows の応答不可もオンにします
+Weather on the closed island	閉じたアイランドに天気を表示
+GitHub activity	GitHub のアクティビティ
+Hours	時間ごと
+Days	日ごと
+Wind {} km/h, humidity {}%	風速 {} km/h、湿度 {}%
+Wind {} mph, humidity {}%	風速 {} mph、湿度 {}%
+Streak	連続日数
+Whose contributions?	誰のコントリビューション？
+Asking GitHub…	GitHub に問い合わせ中…
+GitHub has nobody by that name	その名前の人は GitHub にいません
+GitHub didn't answer	GitHub から応答がありません
+Nothing to show yet	まだ表示するものがありません
+Name on GitHub	GitHub の名前
+Instead of the one with {} left	残り {} だったタイマーの代わりです
+Stopped	停止しました

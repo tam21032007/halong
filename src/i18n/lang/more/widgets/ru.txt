@@ -1,0 +1,20 @@
+Focus	Фокус
+Focus is over	Время фокуса вышло
+Focus length	Длительность фокуса
+Quiet while you focus	Тишина во время фокуса
+No notifications meanwhile, and Windows' Do Not Disturb is on	В это время нет уведомлений, и в Windows включён режим «Не беспокоить»
+Weather on the closed island	Погода на закрытом острове
+GitHub activity	Активность на GitHub
+Hours	Часы
+Days	Дни
+Wind {} km/h, humidity {}%	Ветер {} км/ч, влажность {}%
+Wind {} mph, humidity {}%	Ветер {} миль/ч, влажность {}%
+Streak	Серия
+Whose contributions?	Чьи вклады показать?
+Asking GitHub…	Спрашиваем GitHub…
+GitHub has nobody by that name	На GitHub никого нет с таким именем
+GitHub didn't answer	GitHub не ответил
+Nothing to show yet	Пока нечего показать
+Name on GitHub	Имя на GitHub
+Instead of the one with {} left	Вместо прежнего, где оставалось {}
+Stopped	Остановлен

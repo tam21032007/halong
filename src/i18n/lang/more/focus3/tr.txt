@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Ekranın üstünde ihtiyacınız olana dönüşen bir ada: müzik, notlar, zamanlayıcı, kopyaladıklarınız.
+While "Replace the taskbar" is off, Windows' own Start opens.	"Görev çubuğunun yerini al" kapalıyken Windows'un kendi Başlat'ı açılır.

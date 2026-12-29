@@ -1,0 +1,47 @@
+Home	首頁
+Dark colours	深色
+Capture	截圖
+Pick colour	取色
+Airplane	飛航模式
+Hotspot	熱點
+Nearby share	鄰近分享
+Captions	字幕
+HDR	HDR
+Show on the dock	顯示在 Dock 上
+More sound settings	更多音效設定
+Windows hides the networks	Windows 隱藏了網路
+Windows may ask for your location first	Windows 可能會先詢問您的位置
+Dark	深色
+Quiet	勿擾
+Refresh	重新整理
+Play through	播放裝置
+Mode	電源模式
+Plan	電源計劃
+Nothing is playing	沒有正在播放的內容
+No output	沒有輸出裝置
+Network	網路
+Pin icons	釘選圖示
+In the background	背景執行中
+App in the background	背景應用程式
+{} is listening	{}正在使用麥克風
+Works the hardest	處理器用量最高
+Takes the most memory	記憶體用量最高
+in use	使用中
+AI limits	AI 額度
+what is left	剩餘量
+what is used	已用量
+Choose sources	選擇來源
+Last seen {}	上次更新 {}
+at this pace runs out in {}	照目前速度，{}後用完
+Feels like	體感溫度
+Wind	風速
+Humidity	濕度
+{} mph	{} 英里/時
+{} km/h	{} 公里/時
+{0} free of {1}	可用 {0}，共 {1}
+Free up space	釋放空間
+Download	下載
+Upload	上傳
+Nothing recorded that day	當天沒有紀錄
+There are no pictures yet	還沒有圖片
+Personalisation	個人化

@@ -1,0 +1,8 @@
+Movement	Movimento
+Springy swings a little past its end and back	Elástico passa um pouco do fim e volta
+Springy	Elástico
+Bars follow the sound	As barras seguem o som
+Off: they only look alive, and use no processor time	Desativado: elas só parecem vivas e não usam o processador
+Liquid	Líquido
+Edge like a lens	Borda como uma lente
+Light follows the pointer	A luz segue o ponteiro

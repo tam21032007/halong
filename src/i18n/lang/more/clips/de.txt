@@ -1,0 +1,29 @@
+Another app is using the clipboard	Eine andere App benutzt gerade die Zwischenablage
+Arrow	Pfeil
+Blur	Unkenntlich machen
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	Farbe anklicken  ·  Pfeiltasten gehen um ein Pixel weiter  ·  Esc
+Code from {}	Code von {}
+Colour	Farbe
+Ctrl+V puts it where you want it	Strg+V fügt es an der gewünschten Stelle ein
+Delete	Löschen
+Drag it anywhere	Überallhin ziehen
+Draw on it	Darauf zeichnen
+How long they wait	Wie lange sie warten
+It is no longer there	Nicht mehr vorhanden
+Keep nothing from {}	Nichts aus {} behalten
+Longer while the pointer is on one	Länger, solange der Zeiger darauf ist
+Next kind	Nächste Art
+Not saved yet. Close it once more to leave it.	Noch nicht gespeichert. Zum Verwerfen noch einmal schließen.
+Only copy	Nur kopieren
+Open link	Link öffnen
+Pen	Stift
+Picture	Bild
+Rectangle	Rechteck
+Redo	Wiederholen
+Save	Speichern
+Screenshots wait on the island	Screenshots warten auf der Insel
+The file was moved or deleted	Die Datei wurde verschoben oder gelöscht
+The picture can't be opened	Das Bild lässt sich nicht öffnen
+Thickness	Dicke
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	Für den Chat, zum Bemalen oder Löschen; auch die von Win+Umschalt+S und anderen
+Undo	Rückgängig

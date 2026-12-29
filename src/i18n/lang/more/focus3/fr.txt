@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	En haut de l'écran, un îlot qui devient ce dont vous avez besoin : musique, notes, minuteur, ce que vous avez copié.
+While "Replace the taskbar" is off, Windows' own Start opens.	Tant que « Remplacer la barre des tâches » est désactivé, c'est le menu Démarrer de Windows qui s'ouvre.

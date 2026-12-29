@@ -1,0 +1,157 @@
+12 h	12 घंटे
+24 h	24 घंटे
+A JSON file or an https:// address	JSON फ़ाइल या https:// पता
+The picture on the desktop; a click shows others	डेस्कटॉप की तस्वीर; क्लिक करने पर दूसरी तस्वीरें दिखती हैं
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	टास्कबार की जगह शीशे का डॉक, और स्क्रीन के ऊपर एक आइलैंड जो वही बन जाता है जो आपको चाहिए: संगीत, नोट, टाइमर, कॉपी की हुई चीज़ें।
+A second page in the Widgets tab	विजेट टैब में दूसरा पेज
+Add a calendar	कैलेंडर जोड़ें
+All on main	मुख्य पर सभी
+All shortcuts	सभी शॉर्टकट
+Along the edge of the glass, while the pointer is on it	जब तक पॉइंटर शीशे पर है, उसके किनारे के साथ
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Windows में ऐनिमेशन इफ़ेक्ट बंद हैं, इसलिए लंबे शीर्षक रुके रहते हैं, और "Windows जैसा" चुनने पर सब कुछ तुरंत दिखता है।
+Another copy of this program is connected.	इस प्रोग्राम की दूसरी कॉपी जुड़ी हुई है।
+Any program or script can write one	कोई भी प्रोग्राम या स्क्रिप्ट ऐसी फ़ाइल लिख सकता है
+App with several windows	कई विंडो वाला ऐप
+Apps in the background	बैकग्राउंड के ऐप
+Arrow for the other icons	बाकी आइकन के लिए तीर
+Basics	बुनियादी
+Be there right after signing in	साइन इन करते ही तैयार
+Beside the clock	घड़ी के पास
+Beside the clock; asked for every half hour	घड़ी के पास; हर आधे घंटे में पूछा जाता है
+Beside the time; Windows means your short date	समय के पास; "Windows" का मतलब आपकी छोटी तारीख
+Calendars	कैलेंडर
+Colour from the album cover	ऐल्बम कवर का रंग
+Continue	जारी रखें
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	पासवर्ड मैनेजर से कॉपी की गई चीज़ें छिपी और एन्क्रिप्टेड रहती हैं; क्लिपबोर्ड पेज पर उन्हें छोड़ा जा सकता है
+Disks	डिस्क
+Down and up, every second	डाउनलोड और अपलोड, हर सेकंड
+Drag islands along the dock to arrange them.	आइलैंड को सजाने के लिए उन्हें डॉक पर खींचें।
+Drop down from the island	आइलैंड से नीचे आएँ
+Everything here can be undone with one click.	यहाँ सब कुछ एक क्लिक में वापस किया जा सकता है।
+Find files	फ़ाइलें खोजें
+Floating panels	तैरते पैनल
+For the name under Weather and accounts	"मौसम और खाते" में दिए गए नाम के लिए
+For the town under Weather and accounts	"मौसम और खाते" में चुने गए शहर के लिए
+For the wave, the line and the card of the music	संगीत की लहर, लाइन और कार्ड के लिए
+Four drops	चार बूँदें
+From other programs	दूसरे प्रोग्राम से
+From this PC	इस PC से
+Go on with its settings, and end it	इसकी सेटिंग के साथ आगे बढ़ें और इसे बंद करें
+Good to know	जानने लायक
+Greeting	अभिवादन
+Hide by itself	अपने आप छिपना
+Home panel	होम पैनल
+How busy it is, with its last minute	कितना व्यस्त है, पिछले एक मिनट के साथ
+How deep should it go?	कितना गहरा जाना है?
+How much to show	कितना दिखाएँ
+How should it look?	यह कैसा दिखे?
+In the greeting; empty: as your account is called	अभिवादन में; खाली: आपके खाते का नाम
+Its own	इसका अपना
+Its own is one panel for both, with your pins, all apps and power	इसका अपना दोनों के लिए एक ही पैनल है: पिन किए ऐप, सभी ऐप और पावर
+Its settings are here now, and it ends	इसकी सेटिंग अब यहाँ हैं, और यह बंद हो रहा है
+Keys of its own	इसकी अपनी कुंजियाँ
+Let me choose	मुझे चुनने दें
+Let's go	शुरू करें
+Live	लाइव
+Live blurs what is behind; wallpaper costs less	लाइव पीछे की चीज़ें धुंधली करता है; वॉलपेपर हल्का है
+Live window switcher; type to filter, Del closes	लाइव विंडो स्विचर; छाँटने के लिए टाइप करें, Del बंद करता है
+Lyrics	बोल
+Maximised windows fill the screen	बड़ी की गई विंडो पूरी स्क्रीन भरती हैं
+Monday	सोमवार
+Motion	गति
+Name of an installed font; empty for the system one	इंस्टॉल किए फ़ॉन्ट का नाम; खाली रखें तो सिस्टम का
+Network speed	नेटवर्क की गति
+New window of that app	उस ऐप की नई विंडो
+Next one	अगली
+No account, no tracking, everything stays on this PC	न खाता, न ट्रैकिंग, सब कुछ इसी PC पर रहता है
+Not saved. This program can't write to its folder: {}	सहेजा नहीं गया। प्रोग्राम अपने फ़ोल्डर में नहीं लिख सकता: {}
+Off: a thin line	बंद: एक पतली लाइन
+On every screen	हर स्क्रीन पर
+On the dock of each screen	हर स्क्रीन के डॉक पर
+Only its own	सिर्फ़ उसके अपने
+Only read: your calendar is never changed.	सिर्फ़ पढ़ा जाता है: आपका कैलेंडर कभी नहीं बदलता।
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	सिर्फ़ वही जो आप खुद चालू करें या जोड़ें: मौसम (Open-Meteo), गीत के बोल (LRCLIB), आपके जोड़े पतों के कैलेंडर और सीमाएँ, GitHub के सार्वजनिक योगदान, और देखते समय Wallhaven, Picsum और Bing के वॉलपेपर। वेब खोज आपके ब्राउज़र में खुलती है।
+Open Start and the window switcher from here	यहाँ का स्टार्ट और विंडो स्विचर खोलते हैं
+Open a result as administrator	नतीजे को ऐडमिनिस्ट्रेटर के रूप में खोलें
+Open apps	खुले ऐप
+Open folder	फ़ोल्डर खोलें
+Open or switch to an app on the dock	डॉक का ऐप खोलें या उस पर जाएँ
+Open panels without moving the icons on the dock	डॉक के आइकन हिलाए बिना पैनल खोलें
+Open settings	सेटिंग खोलें
+Opening and closing	खुलना और बंद होना
+Opens Start and search from here, and so does Win+S	यहाँ का स्टार्ट और खोज खोलती है, Win+S भी
+Place on the screen	स्क्रीन पर जगह
+Position	स्थिति
+Privacy	निजता
+Private .ics address from Google, Outlook or Apple	Google, Outlook या Apple का निजी .ics पता
+Quit at any time and your taskbar comes back	कभी भी बंद करें, आपका टास्कबार लौट आएगा
+Remember what I copy	मेरी कॉपी की हुई चीज़ें याद रखें
+Remembers what you copied	आपकी कॉपी की हुई चीज़ें याद रखता है
+Replace the taskbar	टास्कबार को बदलें
+Replace the taskbar to choose them here.	इन्हें यहाँ चुनने के लिए टास्कबार को बदलें।
+Screenshots	स्क्रीनशॉट
+Scroll long titles	लंबे शीर्षक चलाएँ
+Search for a town	शहर खोजें
+Shape and size	आकृति और आकार
+Shortcuts	शॉर्टकट
+Show all apps	सभी ऐप दिखाएँ
+Show names while pointing	पॉइंटर रखने पर नाम दिखाएँ
+Show recent files	हाल की फ़ाइलें दिखाएँ
+Shows public contributions of this user	इस यूज़र के सार्वजनिक योगदान दिखाता है
+Smooth is on this PC	इस PC पर Smooth है
+Solid	ठोस
+Something else	कुछ और
+Start and Search open	स्टार्ट और खोज खोलते हैं
+Start and search	स्टार्ट और खोज
+Start's mark	स्टार्ट का चिह्न
+Starts from here, Quick Controls or Search	यहाँ से, त्वरित नियंत्रण या खोज से शुरू होता है
+Sunday	रविवार
+Switch windows	विंडो बदलें
+Taken over from Windows	Windows से लिए गए
+The AI tab	AI टैब
+The Windows key opens Start and search	Windows कुंजी स्टार्ट और खोज खोलती है
+The Windows taskbar comes back at once	Windows टास्कबार तुरंत लौट आता है
+The Windows taskbar hides while this runs	इसके चलते रहने तक Windows टास्कबार छिपा रहता है
+The ^ beside the clock; without it they are under Quick Controls	घड़ी के पास का ^; इसके बिना वे त्वरित नियंत्रण में हैं
+The clock opens	घड़ी खोलती है
+The island opens on	आइलैंड खुलता है
+The island shows the volume instead of the Windows bubble	Windows के बुलबुले की जगह आइलैंड आवाज़ दिखाता है
+The last tab	पिछला टैब
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	न कोई खाता है, न ट्रैकिंग। नोट, क्लिपबोर्ड और स्क्रीन टाइम इसी PC के एक फ़ोल्डर में रहते हैं और कहीं नहीं भेजे जाते।
+Timer and focus	टाइमर और फ़ोकस
+To do	करने के काम
+Town	शहर
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	गणना के लिए हिसाब लिखें, टाइमर के लिए “timer 10”, और वहाँ खोजने के लिए “yt”, “gh”, “wiki” या “maps” के साथ कुछ शब्द।
+Typeface	फ़ॉन्ट
+User name	यूज़र नाम
+Uses the index Windows already keeps	Windows का पहले से बना इंडेक्स इस्तेमाल करता है
+Volume keys	वॉल्यूम कुंजियाँ
+Weather and accounts	मौसम और खाते
+Weather comes from Open-Meteo once you choose one	शहर चुनने पर मौसम Open-Meteo से आता है
+Week starts on	सप्ताह की शुरुआत
+Welcome	स्वागत है
+What a click does	क्लिक क्या करता है
+What goes online	क्या ऑनलाइन जाता है
+What is on it	इसमें क्या है
+What stays here	क्या यहीं रहता है
+What they do	वे क्या करते हैं
+What to call you	आपको क्या कहें
+What you copied	आपने जो कॉपी किया
+What you copied, with pictures and a search	आपने जो कॉपी किया, तस्वीरों और खोज के साथ
+When it shows	यह कब दिखता है
+Where the numbers come from	आँकड़े कहाँ से आते हैं
+Which limit	कौन-सी सीमा
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	जब ऐडमिनिस्ट्रेटर के रूप में चल रही विंडो सामने हो, तो Windows ये कुंजियाँ अपने पास रखता है।
+While an app has an unread notification or flashes	जब तक किसी ऐप की सूचना बिना पढ़ी है या वह चमक रहा है
+While it is closed	जब यह बंद है
+Windows key	Windows कुंजी
+Windows key and Alt+Tab	Windows कुंजी और Alt+Tab
+Windows logo	Windows लोगो
+Windows shows its own banners too	Windows अपने बैनर भी दिखाता है
+Windows' own	Windows का अपना
+Windows' own switch: new ones wait quietly	Windows का अपना स्विच: नई सूचनाएँ चुपचाप इंतज़ार करती हैं
+Without them only the pinned ones; search still finds everything	बंद होने पर सिर्फ़ पिन किए ऐप; खोज फिर भी सब ढूँढती है
+You can change all of this later in settings.	यह सब बाद में सेटिंग में बदला जा सकता है।
+You can switch them off there	उन्हें वहाँ बंद किया जा सकता है
+Your data	आपका डेटा
+Apps	ऐप्स

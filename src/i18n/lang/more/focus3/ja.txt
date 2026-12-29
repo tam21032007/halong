@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	画面の上には必要なものに変わるアイランド。音楽、メモ、タイマー、コピーした内容など。
+While "Replace the taskbar" is off, Windows' own Start opens.	「タスク バーを置き換える」がオフの間は、Windows のスタートが開きます。

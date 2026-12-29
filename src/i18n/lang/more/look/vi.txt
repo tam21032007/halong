@@ -1,0 +1,8 @@
+Movement	Chuyển động
+Springy swings a little past its end and back	Nảy: đi quá đích một chút rồi trở lại
+Springy	Nảy
+Bars follow the sound	Sóng nhạc theo tiếng thật
+Off: they only look alive, and use no processor time	Tắt: sóng chỉ nhấp nhô cho đẹp, không tốn CPU
+Liquid	Kính lỏng
+Edge like a lens	Mép kính như thấu kính
+Light follows the pointer	Ánh sáng theo chuột

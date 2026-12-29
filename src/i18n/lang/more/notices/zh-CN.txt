@@ -1,0 +1,20 @@
+Click to copy	单击复制
+Copied	已复制
+in {} min	{} 分钟后
+starting now	现在开始
+Camera in use	摄像头正在使用
+Offer login codes	提取登录验证码
+A code from a message is one click from the clipboard	点击即可复制消息中的验证码
+Notification time	通知时长
+How long a notification stays on the island	通知在灵动岛上停留多久
+Microphone and camera in use	麦克风和摄像头使用提示
+A small sign on the closed island while an app listens or watches	有应用在听或在看时，在收起的灵动岛上显示小图标
+Microphone and camera	麦克风和摄像头
+When an app starts to use them	当应用开始使用它们时
+Next event on the closed island	收起的灵动岛上显示下一个日程
+From an hour before it starts, while nothing plays	开始前一小时起显示，未播放内容时
+Open Windows settings	打开 Windows 设置
+Notifications can't be read	无法读取通知
+This Windows keeps them in another way than expected	此 Windows 保存通知的方式与预期不同
+Only on the island	仅在灵动岛显示
+Windows' own in the corner stays away; calls and alarms still come there	隐藏 Windows 在角落的通知；来电和闹钟仍在那里显示

@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	De l'îlot, du dock et de cette fenêtre
+Small	Petite
+Large	Grande
+Larger	Très grande
+In place of the Windows key	À la place de la touche Windows
+If yours is broken: for Start and every shortcut	Si la vôtre est cassée : Démarrer et tous les raccourcis
+Right Alt	Alt droite
+Left Alt	Alt gauche
+Right Ctrl	Ctrl droite

@@ -1,0 +1,52 @@
+Power	電源
+Efficiency	省電
+Balanced	平衡
+Performance	效能
+More power settings	更多電源設定
+Plugged in	已接上電源
+On battery	使用電池中
+{} left	剩餘 {}
+Windows didn't change it	Windows 未變更此項
+Password	密碼
+Show password	顯示密碼
+Couldn't connect: check the password	無法連線：請檢查密碼
+Windows keeps the password, Halong doesn't	密碼由 Windows 保存，Halong 不會保存
+More	更多
+Page {}	第 {} 頁
+On this PC	這台電腦上
+Choose a folder	選擇資料夾
+Folder with your wallpapers	存放桌布的資料夾
+Your own wallpapers	你自己的桌布
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	供“桌布”索引標籤使用的資料夾，Pictures\Wallpapers 之外
+None chosen	未選擇
+No pictures were found on this PC	在這台電腦上找不到圖片
+This picture isn't there any more	這張圖片已不存在
+For the themes without one of their own	用於本身沒有強調色的主題
+Agents in T3 Code	T3 Code 中的 AI 代理
+When one asks something or fails	當代理提問或失敗時
+When needed	需要時
+Also when done	完成時也通知
+Waiting for your answer	正在等待你的回答
+Waiting for your permission	正在等待你的許可
+Stopped by an error	因錯誤而停止
+Finished	已完成
+At work	工作中
+Open the island	開啟靈動島
+Close the island	關閉靈動島
+Play or pause	播放或暫停
+Next	下一個
+Previous	上一個
+Next month	下個月
+Previous month	上個月
+Position in the song	歌曲播放進度
+Another player	其他播放器
+Open the player	開啟播放器
+Mute	靜音
+Mute this app	將此應用程式設為靜音
+Pin	固定
+Unpin	取消固定
+Keep no copies of this app	不保留此應用程式的複製內容
+Stop	停止
+open	已開啟
+Battery	電池
+Icon by the clock	時鐘旁的圖示

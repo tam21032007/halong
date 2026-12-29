@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	Острова, дока и этого окна
+Small	Маленький
+Large	Большой
+Larger	Очень большой
+In place of the Windows key	Вместо клавиши Windows
+If yours is broken: for Start and every shortcut	Если ваша сломана: для Пуска и всех сочетаний
+Right Alt	Правый Alt
+Left Alt	Левый Alt
+Right Ctrl	Правый Ctrl

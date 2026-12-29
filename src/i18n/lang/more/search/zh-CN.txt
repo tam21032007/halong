@@ -1,0 +1,19 @@
+Command	命令
+Tab on the island	灵动岛上的标签页
+Timer: {}	计时器：{}
+{} s	{} 秒
+Colour picker	取色器
+Game	游戏
+Open window	已打开的窗口
+Open in the browser	在浏览器中打开
+Press again to confirm	再按一次以确认
+Open file location	打开文件所在位置
+App settings	应用设置
+Copy the path	复制路径
+Uninstall {}?	要卸载 {} 吗？
+It goes at once, with everything it has kept	会立即移除，连同它保存的所有内容
+Its own uninstaller opens	会打开它自己的卸载程序
+Uninstalling…	正在卸载…
+Documents	文档
+Search the web with	默认搜索引擎
+Stop the timer	停止计时器

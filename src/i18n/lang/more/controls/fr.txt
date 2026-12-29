@@ -1,0 +1,52 @@
+Power	Alimentation
+Efficiency	Efficacité
+Balanced	Équilibré
+Performance	Performances
+More power settings	Plus de paramètres d'alimentation
+Plugged in	Branché
+On battery	Sur batterie
+{} left	{} restant
+Windows didn't change it	Windows ne l'a pas modifié
+Password	Mot de passe
+Show password	Afficher le mot de passe
+Couldn't connect: check the password	Connexion impossible : vérifiez le mot de passe
+Windows keeps the password, Halong doesn't	Windows garde le mot de passe, pas Halong
+More	Plus
+Page {}	Page {}
+On this PC	Sur ce PC
+Choose a folder	Choisir un dossier
+Folder with your wallpapers	Dossier de vos fonds d'écran
+Your own wallpapers	Vos propres fonds d'écran
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	Un dossier pour l'onglet Fonds d'écran, en plus de Images\Wallpapers
+None chosen	Aucun choisi
+No pictures were found on this PC	Aucune image trouvée sur ce PC
+This picture isn't there any more	Cette image n'est plus là
+For the themes without one of their own	Pour les thèmes sans couleur d'accent propre
+Agents in T3 Code	Agents de T3 Code
+When one asks something or fails	Quand l'un pose une question ou échoue
+When needed	Si nécessaire
+Also when done	Aussi à la fin
+Waiting for your answer	Attend votre réponse
+Waiting for your permission	Attend votre autorisation
+Stopped by an error	Arrêté par une erreur
+Finished	Terminé
+At work	En cours
+Open the island	Ouvrir l'îlot
+Close the island	Fermer l'îlot
+Play or pause	Lecture ou pause
+Next	Suivant
+Previous	Précédent
+Next month	Mois suivant
+Previous month	Mois précédent
+Position in the song	Position dans le morceau
+Another player	Autre lecteur
+Open the player	Ouvrir le lecteur
+Mute	Couper le son
+Mute this app	Mettre cette application en sourdine
+Pin	Épingler
+Unpin	Désépingler
+Keep no copies of this app	Ne garder aucune copie de cette application
+Stop	Arrêter
+open	ouverte
+Battery	Batterie
+Icon by the clock	Icône près de l'horloge

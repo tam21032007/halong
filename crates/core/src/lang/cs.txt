@@ -1,0 +1,12 @@
+@add_today = dnes
+@add_tomorrow = zítra, zitra
+@add_after_tomorrow = pozítří, pozitri
+@add_days = pondělí, pondeli, po | úterý, utery, út | středa, středu, streda, stredu, st | čtvrtek, ctvrtek, čt | pátek, patek, pá | sobota, sobotu, so | neděle, neděli, nedele, nedeli, ne
+@add_short = po, út, st, čt, pá, so, ne
+@add_joiners = v, ve, na, o
+@add_at = v, ve
+@add_clock = h, hod
+@add_hours = h, hod, hodina, hodiny, hodin
+@add_minutes = min, minuta, minutu, minuty, minut
+@add_seconds = s, sek, sekunda, sekundy, sekund
+@add_timer = časovač, casovac, minutka

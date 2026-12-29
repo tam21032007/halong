@@ -1,0 +1,52 @@
+Power	Güç
+Efficiency	Verimlilik
+Balanced	Dengeli
+Performance	Performans
+More power settings	Diğer güç ayarları
+Plugged in	Prize takılı
+On battery	Pilde
+{} left	{} kaldı
+Windows didn't change it	Windows bunu değiştirmedi
+Password	Parola
+Show password	Parolayı göster
+Couldn't connect: check the password	Bağlanılamadı: parolayı kontrol edin
+Windows keeps the password, Halong doesn't	Parolayı Windows saklar, Halong saklamaz
+More	Daha fazla
+Page {}	Sayfa {}
+On this PC	Bu bilgisayarda
+Choose a folder	Klasör seç
+Folder with your wallpapers	Duvar kağıtlarınızın klasörü
+Your own wallpapers	Kendi duvar kağıtlarınız
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	Duvar kağıtları sekmesi için, Resimler\Wallpapers dışında bir klasör
+None chosen	Seçilmedi
+No pictures were found on this PC	Bu bilgisayarda resim bulunamadı
+This picture isn't there any more	Bu resim artık orada değil
+For the themes without one of their own	Kendi vurgusu olmayan temalar için
+Agents in T3 Code	T3 Code'daki ajanlar
+When one asks something or fails	Biri bir şey sorduğunda veya başarısız olduğunda
+When needed	Gerektiğinde
+Also when done	Bitince de
+Waiting for your answer	Yanıtınızı bekliyor
+Waiting for your permission	İzninizi bekliyor
+Stopped by an error	Hata nedeniyle durdu
+Finished	Tamamlandı
+At work	Çalışıyor
+Open the island	Adayı aç
+Close the island	Adayı kapat
+Play or pause	Oynat veya duraklat
+Next	Sonraki
+Previous	Önceki
+Next month	Sonraki ay
+Previous month	Önceki ay
+Position in the song	Şarkıdaki konum
+Another player	Başka oynatıcı
+Open the player	Oynatıcıyı aç
+Mute	Sesi kapat
+Mute this app	Bu uygulamayı sessize al
+Pin	Sabitle
+Unpin	Sabitlemeyi kaldır
+Keep no copies of this app	Bu uygulamanın kopyalarını saklama
+Stop	Durdur
+open	açık
+Battery	Pil
+Icon by the clock	Saatin yanındaki simge

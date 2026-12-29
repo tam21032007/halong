@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	स्क्रीन के ऊपर एक आइलैंड जो वही बन जाता है जो आपको चाहिए: संगीत, नोट, टाइमर, कॉपी की हुई चीज़ें।
+While "Replace the taskbar" is off, Windows' own Start opens.	जब तक "टास्कबार को बदलें" बंद है, Windows का अपना स्टार्ट खुलता है।

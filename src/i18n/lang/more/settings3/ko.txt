@@ -1,0 +1,157 @@
+12 h	12시간
+24 h	24시간
+A JSON file or an https:// address	JSON 파일 또는 https:// 주소
+The picture on the desktop; a click shows others	바탕 화면의 사진; 클릭하면 다른 사진을 보여 줍니다
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	작업 표시줄 자리에는 유리 독, 화면 위에는 음악, 메모, 타이머, 복사한 내용처럼 필요한 것으로 바뀌는 아일랜드가 있습니다.
+A second page in the Widgets tab	위젯 탭의 두 번째 페이지
+Add a calendar	캘린더 추가
+All on main	주 화면에 모두
+All shortcuts	모든 바로 가기 키
+Along the edge of the glass, while the pointer is on it	포인터가 위에 있는 동안 유리 가장자리를 따라
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Windows에서 애니메이션 효과가 꺼져 있어 긴 제목은 움직이지 않으며, "Windows와 동일"이면 모든 것이 바로 나타납니다.
+Another copy of this program is connected.	이 프로그램의 다른 사본이 연결되어 있습니다.
+Any program or script can write one	프로그램이나 스크립트로 만들 수 있습니다
+App with several windows	창이 여러 개인 앱
+Apps in the background	백그라운드 앱
+Arrow for the other icons	나머지 아이콘용 화살표
+Basics	기본 설정
+Be there right after signing in	로그인 직후 실행
+Beside the clock	시계 옆
+Beside the clock; asked for every half hour	시계 옆에 표시되며 30분마다 가져옵니다
+Beside the time; Windows means your short date	시간 옆에 표시되며, "Windows"는 간단한 날짜 형식입니다
+Calendars	캘린더
+Colour from the album cover	앨범 표지 색상 사용
+Continue	계속
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	암호 관리자에서 복사한 내용은 가려지고 암호화됩니다. 클립보드 페이지에서 제외할 수 있습니다
+Disks	디스크
+Down and up, every second	다운로드와 업로드, 매초
+Drag islands along the dock to arrange them.	아일랜드를 독 위에서 끌어 순서를 바꿀 수 있습니다.
+Drop down from the island	아일랜드에서 내려오기
+Everything here can be undone with one click.	여기서 선택한 사항은 클릭 한 번으로 되돌릴 수 있습니다.
+Find files	파일 검색
+Floating panels	떠 있는 패널
+For the name under Weather and accounts	"날씨와 계정"에 적은 이름 기준
+For the town under Weather and accounts	"날씨와 계정"에서 고른 도시 기준
+For the wave, the line and the card of the music	음악의 파형, 재생 막대, 카드에 사용
+Four drops	물방울 네 개
+From other programs	다른 프로그램에서
+From this PC	이 PC에서
+Go on with its settings, and end it	그 설정을 이어받고 종료합니다
+Good to know	사용 팁
+Greeting	인사말
+Hide by itself	자동 숨기기
+Home panel	홈 패널
+How busy it is, with its last minute	사용량과 최근 1분 그래프
+How deep should it go?	어디까지 연동할까요?
+How much to show	표시할 정보
+How should it look?	어떤 모습으로 꾸밀까요?
+In the greeting; empty: as your account is called	인사말에 사용됩니다. 비워 두면 계정 이름을 씁니다
+Its own	자체
+Its own is one panel for both, with your pins, all apps and power	자체 패널은 하나로 합쳐져 있으며 고정한 앱, 모든 앱, 전원이 있습니다
+Its settings are here now, and it ends	설정을 가져왔으며 곧 종료됩니다
+Keys of its own	자체 단축키
+Let me choose	직접 선택
+Let's go	시작하기
+Live	실시간
+Live blurs what is behind; wallpaper costs less	배경 화면이 더 가볍습니다
+Live window switcher; type to filter, Del closes	실시간 창 전환기에서 입력해 목록을 좁히고 Del 키로 창을 닫습니다.
+Lyrics	가사
+Maximised windows fill the screen	최대화한 창이 화면 전체를 채웁니다
+Monday	월요일
+Motion	애니메이션
+Name of an installed font; empty for the system one	설치된 글꼴 이름. 비우면 시스템 글꼴 사용
+Network speed	네트워크 속도
+New window of that app	해당 앱의 새 창 열기
+Next one	다음 창
+No account, no tracking, everything stays on this PC	계정도 추적도 없고, 모든 것이 이 PC에 남습니다
+Not saved. This program can't write to its folder: {}	저장되지 않았습니다. 프로그램이 폴더에 쓸 수 없습니다: {}
+Off: a thin line	끄면 가는 선
+On every screen	모든 화면에 표시
+On the dock of each screen	각 화면의 독에
+Only its own	해당 화면만
+Only read: your calendar is never changed.	읽기만 하며 캘린더를 바꾸지 않습니다.
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	직접 켜거나 추가한 것만 해당됩니다. 날씨(Open-Meteo), 가사(LRCLIB), 추가한 주소의 캘린더와 한도, GitHub 공개 기여, 그리고 보는 동안의 Wallhaven, Picsum, Bing 배경 화면입니다. 웹 검색은 브라우저에서 열립니다.
+Open Start and the window switcher from here	여기서 시작 화면과 창 전환기를 엽니다
+Open a result as administrator	검색 결과를 관리자 권한으로 열기
+Open apps	실행 중인 앱
+Open folder	폴더 열기
+Open or switch to an app on the dock	독의 앱 열기 또는 전환
+Open panels without moving the icons on the dock	독의 아이콘을 움직이지 않고 패널을 엽니다
+Open settings	설정 열기
+Opening and closing	열기와 닫기
+Opens Start and search from here, and so does Win+S	이 프로그램의 시작과 검색을 엽니다. Win+S도 마찬가지입니다
+Place on the screen	화면 위치
+Position	재생 위치
+Privacy	개인 정보
+Private .ics address from Google, Outlook or Apple	Google, Outlook 또는 Apple의 비공개 .ics 주소
+Quit at any time and your taskbar comes back	언제든 종료하면 작업 표시줄이 돌아옵니다
+Remember what I copy	복사한 항목 기억
+Remembers what you copied	복사한 항목을 기억합니다.
+Replace the taskbar	작업 표시줄 대체
+Replace the taskbar to choose them here.	작업 표시줄을 대체하면 여기서 고를 수 있습니다.
+Screenshots	스크린샷
+Scroll long titles	긴 제목 스크롤
+Search for a town	도시 검색
+Shape and size	모양과 크기
+Shortcuts	바로 가기 키
+Show all apps	모든 앱 표시
+Show names while pointing	포인터를 올리면 이름 표시
+Show recent files	최근 파일 표시
+Shows public contributions of this user	이 사용자의 공개 기여 내역을 표시합니다.
+Smooth is on this PC	이 PC에 Smooth가 있습니다
+Solid	단색
+Something else	기타
+Start and Search open	시작과 검색이 여는 것
+Start and search	시작 및 검색
+Start's mark	시작 표시
+Starts from here, Quick Controls or Search	여기, 빠른 제어 또는 검색에서 시작
+Sunday	일요일
+Switch windows	창 전환
+Taken over from Windows	Windows 대신 사용하는 키
+The AI tab	AI 탭
+The Windows key opens Start and search	Windows 키로 시작 화면과 검색을 엽니다
+The Windows taskbar comes back at once	Windows 작업 표시줄이 즉시 복원됩니다
+The Windows taskbar hides while this runs	이 프로그램이 실행되는 동안 Windows 작업 표시줄을 숨깁니다
+The ^ beside the clock; without it they are under Quick Controls	시계 옆의 ^. 없으면 빠른 제어에 있습니다
+The clock opens	시계가 여는 것
+The island opens on	아일랜드가 처음 여는 곳
+The island shows the volume instead of the Windows bubble	Windows 표시 대신 아일랜드가 음량을 보여 줍니다
+The last tab	마지막 탭
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	계정도 추적도 없습니다. 메모, 클립보드, 화면 시간은 이 PC의 한 폴더에만 저장되며 어디에도 전송되지 않습니다.
+Timer and focus	타이머 및 집중 모드
+To do	할 일
+Town	도시
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	수식을 입력하면 계산하고, ‘timer 10’을 입력하면 타이머를 시작합니다. ‘yt’, ‘gh’, ‘wiki’, ‘maps’ 뒤에 검색어를 입력하면 해당 사이트에서 검색합니다.
+Typeface	글꼴
+User name	사용자 이름
+Uses the index Windows already keeps	Windows에서 만든 검색 색인을 사용합니다.
+Volume keys	볼륨 키
+Weather and accounts	날씨 및 계정
+Weather comes from Open-Meteo once you choose one	도시를 선택하면 Open-Meteo에서 날씨를 가져옵니다.
+Week starts on	한 주의 시작
+Welcome	환영합니다
+What a click does	클릭하면
+What goes online	인터넷으로 전송되는 데이터
+What is on it	표시할 항목
+What stays here	이 PC에 저장되는 데이터
+What they do	동작
+What to call you	호칭
+What you copied	복사한 내용
+What you copied, with pictures and a search	이미지를 포함한 복사 내역을 검색할 수 있습니다
+When it shows	표시할 때
+Where the numbers come from	데이터 출처
+Which limit	표시할 한도
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	관리자 권한으로 실행 중인 창이 활성화되면 Windows가 이 키를 처리합니다.
+While an app has an unread notification or flashes	읽지 않은 알림이 있거나 깜박이는 앱이 있는 동안
+While it is closed	닫혀 있는 동안
+Windows key	Windows 키
+Windows key and Alt+Tab	Windows 키와 Alt+Tab
+Windows logo	Windows 로고
+Windows shows its own banners too	Windows도 자체 알림 배너를 표시합니다.
+Windows' own	Windows 기본
+Windows' own switch: new ones wait quietly	Windows의 설정입니다. 새 알림은 조용히 기다립니다
+Without them only the pinned ones; search still finds everything	끄면 고정한 앱만 표시됩니다. 검색으로는 모든 앱을 찾을 수 있습니다.
+You can change all of this later in settings.	나중에 설정에서 모두 변경할 수 있습니다.
+You can switch them off there	Windows 설정에서 끌 수 있습니다.
+Your data	내 데이터
+Apps	앱

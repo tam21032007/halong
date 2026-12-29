@@ -1,0 +1,2 @@
+Win+Comma	Win+פסיק
+Opens and closes these settings	פותח וסוגר את ההגדרות האלה

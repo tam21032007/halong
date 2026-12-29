@@ -1,0 +1,19 @@
+Command	指令
+Tab on the island	靈動島上的索引標籤
+Timer: {}	計時器：{}
+{} s	{} 秒
+Colour picker	色彩選擇器
+Game	遊戲
+Open window	開啟的視窗
+Open in the browser	在瀏覽器中開啟
+Press again to confirm	再按一次以確認
+Open file location	開啟檔案位置
+App settings	應用程式設定
+Copy the path	複製路徑
+Uninstall {}?	要解除安裝 {} 嗎？
+It goes at once, with everything it has kept	會立即移除，連同它儲存的所有內容
+Its own uninstaller opens	會開啟它自己的解除安裝程式
+Uninstalling…	正在解除安裝…
+Documents	文件
+Search the web with	網頁搜尋引擎
+Stop the timer	停止計時器

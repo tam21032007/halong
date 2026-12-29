@@ -1,0 +1,19 @@
+Command	Befehl
+Tab on the island	Tab in der Insel
+Timer: {}	Timer: {}
+{} s	{} Sek.
+Colour picker	Farbpipette
+Game	Spiel
+Open window	Offenes Fenster
+Open in the browser	Im Browser öffnen
+Press again to confirm	Zum Bestätigen noch einmal drücken
+Open file location	Dateipfad öffnen
+App settings	App-Einstellungen
+Copy the path	Pfad kopieren
+Uninstall {}?	{} deinstallieren?
+It goes at once, with everything it has kept	Sie verschwindet sofort, mit allem, was sie gespeichert hat
+Its own uninstaller opens	Ihr eigenes Deinstallationsprogramm öffnet sich
+Uninstalling…	Wird deinstalliert …
+Documents	Dokumente
+Search the web with	Websuche mit
+Stop the timer	Timer stoppen

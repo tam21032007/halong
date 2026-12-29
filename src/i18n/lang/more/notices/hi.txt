@@ -1,0 +1,20 @@
+Click to copy	कॉपी करने के लिए क्लिक करें
+Copied	कॉपी हो गया
+in {} min	{} मिनट में
+starting now	अभी शुरू
+Camera in use	कैमरा उपयोग में है
+Offer login codes	लॉगिन कोड की पेशकश करें
+A code from a message is one click from the clipboard	संदेश का कोड एक क्लिक में क्लिपबोर्ड पर
+Notification time	सूचना का समय
+How long a notification stays on the island	सूचना आइलैंड पर कितनी देर रहे
+Microphone and camera in use	माइक्रोफ़ोन और कैमरा उपयोग में
+A small sign on the closed island while an app listens or watches	जब तक कोई ऐप सुन या देख रहा हो, बंद आइलैंड पर एक छोटा निशान
+Microphone and camera	माइक्रोफ़ोन और कैमरा
+When an app starts to use them	जब कोई ऐप इनका उपयोग शुरू करे
+Next event on the closed island	बंद आइलैंड पर अगला इवेंट
+From an hour before it starts, while nothing plays	शुरू होने से एक घंटा पहले से, जब कुछ न चल रहा हो
+Open Windows settings	Windows सेटिंग्स खोलें
+Notifications can't be read	सूचनाएँ पढ़ी नहीं जा सकतीं
+This Windows keeps them in another way than expected	यह Windows इन्हें अपेक्षा से अलग तरीके से रखता है
+Only on the island	केवल आइलैंड पर
+Windows' own in the corner stays away; calls and alarms still come there	कोने में Windows की सूचनाएँ नहीं दिखतीं; कॉल और अलार्म वहीं आते रहेंगे

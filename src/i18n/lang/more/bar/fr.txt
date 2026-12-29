@@ -1,0 +1,16 @@
+How full it is	Son taux de remplissage
+A ring for each plan that empties as you use it	Un anneau par forfait, qui se vide à mesure que vous l'utilisez
+The drive Windows is on	Le lecteur où se trouve Windows
+Disk shows	Le disque affiche
+How much room is left, or how busy it is	L'espace restant ou son taux d'activité
+Free space	Espace libre
+Activity	Activité
+Shows while an app uses it	S'affiche quand une app l'utilise
+Icons bounce	Les icônes rebondissent
+When pressed, and until an app has opened	À l'appui, et jusqu'à l'ouverture de l'app
+Processor	Processeur
+{} active	actif à {}
+free	libres
+When in the way	Si recouvert
+Processor and memory together	Processeur et mémoire ensemble
+On one island; off: one each	Sur un seul îlot ; sinon un chacun

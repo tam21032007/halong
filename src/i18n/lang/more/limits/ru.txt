@@ -1,0 +1,62 @@
+resets in {}	сброс через {}
+just reset	только что сброшен
+runs out in {}	закончится через {}
+1 reset left to use	1 сброс в запасе
+{} resets left to use	сбросов в запасе: {}
+No AI limits yet	Пока нет лимитов ИИ
+They show here once Codex, the Claude app or Claude Code was used on this PC.	Они появятся здесь, когда на этом ПК поработают Codex, приложение Claude или Claude Code.
+Limit	Лимит
+Session	Сессия
+Week	Неделя
+{} d	{} д
+{} d {} h	{} д {} ч
+{} ago	{} назад
+{}% left	осталось {}%
+{}% used	занято {}%
+limit is back	лимит восстановлен
+limit nearly used up	лимит почти исчерпан
+What is left of your plan, from what Codex writes down on this PC	Что осталось от вашего плана, по записям Codex на этом ПК
+What is left of your plan, from the Claude app and Claude Code on this PC	Что осталось от вашего плана, по данным приложения Claude и Claude Code на этом ПК
+The plans of all accounts you use in it	Планы всех аккаунтов, которые вы в нём используете
+Its status line also tells when limits start over. It never sees your account.	Его строка состояния сообщает и время сброса лимитов. Ваш аккаунт никогда не читается.
+Limits from somewhere else	Лимиты из другого источника
+Accounts	Аккаунты
+Where each one is shown	Где показывать каждый
+Numbers and rings show	Числа и кольца показывают
+What is left	Остаток
+What is used	Использовано
+A plan can have several	У плана их может быть несколько
+The most used	Больший расход
+Tell me about my limits	Уведомлять о лимитах
+When one is nearly used up, and when it is back: while the dock shows them	Когда лимит почти исчерпан или восстановлен: пока док их показывает
+Nothing was changed: its settings couldn't be saved.	Ничего не изменено: не удалось сохранить его настройки.
+This copy is only for trying, so it can't be connected.	Эта копия только для пробы, её нельзя подключить.
+Claude Code was not found on this PC.	Claude Code не найден на этом ПК.
+Its settings file can't be read, so it is left alone.	Его файл настроек не читается, поэтому он не тронут.
+Not connected. Your own status line would go on, and can be put back at any time.	Не подключено. Ваша собственная строка состояния продолжит работать, её можно вернуть в любой момент.
+Connected: limits update while you use it.	Подключено: лимиты обновляются во время работы.
+Smooth is connected, and what it is told is read here too.	Подключён Smooth, и его данные читаются и здесь.
+It is connected to a program that isn't there any more.	Подключено к программе, которой больше нет.
+Connected through a command of your own.	Подключено через вашу собственную команду.
+No limits in there	Лимиты не найдены
+1 account	1 аккаунт
+{} accounts	аккаунтов: {}
+Copy a path or an address first, then press the button. An address is kept encrypted.	Сначала скопируйте путь или адрес, затем нажмите кнопку. Адрес хранится в зашифрованном виде.
+Checking the address…	Проверка адреса…
+Found: its limits are in the list now.	Найдено: лимиты теперь в списке.
+The clipboard has no path of a file and no address.	В буфере обмена нет ни пути к файлу, ни адреса.
+Only addresses that start with https:// work.	Поддерживаются только адреса с https://.
+There is no such file.	Такого файла нет.
+There are no limits behind that address.	По этому адресу лимитов нет.
+That address didn't answer.	Этот адрес не отвечает.
+That one is here already.	Этот источник уже добавлен.
+Up to 8 addresses can be read.	Можно читать не более 8 адресов.
+Paste path or address	Вставить путь или адрес
+Copy an example	Скопировать пример
+On the dock	В доке
+In the tab	На вкладке
+None found yet.	Пока не найдены.
+A click always shows everything	Нажатие всегда открывает все данные
+Only rings	Только кольца
+Numbers	Числа
+Names too	С названиями

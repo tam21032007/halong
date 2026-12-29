@@ -1,0 +1,18 @@
+Good morning	Chào buổi sáng
+Good afternoon	Chào buổi chiều
+Good evening	Chào buổi tối
+Good night	Chúc ngủ ngon
+{} agents wait for you	{} agent đang chờ bạn
+Nothing planned	Không có lịch nào
+Add to today: lunch 13:00	Thêm vào hôm nay: ăn trưa 13:00
+Add to this day: lunch 13:00	Thêm vào ngày này: ăn trưa 13:00
+Later	Sau
+Earlier	Trước
+Whole month	Cả tháng
+Nothing here yet	Chưa có gì ở đây
+What you copy waits here for you	Bạn sao chép gì, nó sẽ nằm ở đây
+Show everything	Xem tất cả
+Stash	Đã sao chép
+All done	Xong hết rồi
+Write down what you must not forget	Ghi lại điều bạn không được quên
+Timer: 1h 30…	Hẹn giờ: 1h 30…

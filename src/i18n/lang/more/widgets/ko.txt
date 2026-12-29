@@ -1,0 +1,20 @@
+Focus	집중
+Focus is over	집중 시간이 끝났습니다
+Focus length	집중 시간 길이
+Quiet while you focus	집중하는 동안 조용히
+No notifications meanwhile, and Windows' Do Not Disturb is on	그동안 알림이 표시되지 않고 Windows 방해 금지가 켜집니다
+Weather on the closed island	닫힌 아일랜드에 날씨 표시
+GitHub activity	GitHub 활동
+Hours	시간별
+Days	일별
+Wind {} km/h, humidity {}%	바람 {} km/h, 습도 {}%
+Wind {} mph, humidity {}%	바람 {} mph, 습도 {}%
+Streak	연속 일수
+Whose contributions?	누구의 기여를 볼까요?
+Asking GitHub…	GitHub에 묻는 중…
+GitHub has nobody by that name	GitHub에 그런 이름이 없습니다
+GitHub didn't answer	GitHub가 응답하지 않았습니다
+Nothing to show yet	아직 표시할 내용이 없습니다
+Name on GitHub	GitHub 이름
+Instead of the one with {} left	{} 남아 있던 타이머를 대신합니다
+Stopped	중지됨

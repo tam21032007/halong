@@ -1,0 +1,21 @@
+As administrator	Quyền quản trị viên
+Choose	Chọn
+Clear this list	Xóa cả danh sách
+Desktop	Màn hình nền
+Downloads	Tải xuống
+File	Tệp
+New window	Cửa sổ mới
+Nothing found	Không tìm thấy gì
+Pictures	Hình ảnh
+Result	Kết quả
+Search apps, files and the web	Tìm ứng dụng, tệp và trên web
+Search with {}	Tìm bằng {}
+Take off this list	Bỏ khỏi danh sách này
+Videos	Video
+Web	Web
+Windows settings	Cài đặt Windows
+Search what you copied	Tìm trong mục đã sao chép
+1 item	1 mục
+{} items	{} mục
+{} characters	{} ký tự
+Right click for more	Nhấp chuột phải để xem thêm

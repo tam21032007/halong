@@ -1,0 +1,13 @@
+@add_today = bugün, bugun
+@add_tomorrow = yarın, yarin
+@add_after_tomorrow = öbür gün, obur gun
+@add_days = pazartesi, pzt | salı, sali, sal | çarşamba, carsamba, çar | perşembe, persembe, per | cuma, cum | cumartesi, cmt | pazar, paz
+@add_short = sal, çar, per, cum, paz
+@add_joiners = saat
+@add_at = saat
+@add_am = sabah
+@add_pm = akşam, aksam, öğleden sonra, ogleden sonra
+@add_hours = sa, saat
+@add_minutes = dk, dakika
+@add_seconds = sn, saniye
+@add_timer = zamanlayıcı, zamanlayici, sayaç

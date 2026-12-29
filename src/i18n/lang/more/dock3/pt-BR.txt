@@ -1,0 +1,6 @@
+Menu	Menu
+Restart Explorer	Reiniciar o Explorer
+Restart Explorer? Open folders will close.	Reiniciar o Explorer? As pastas abertas serão fechadas.
+What is on the dock	O que fica no dock
+Windows tools	Ferramentas do Windows
+today	hoje

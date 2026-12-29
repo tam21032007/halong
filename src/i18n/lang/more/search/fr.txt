@@ -1,0 +1,19 @@
+Command	Commande
+Tab on the island	Onglet de l'îlot
+Timer: {}	Minuteur : {}
+{} s	{} s
+Colour picker	Pipette
+Game	Jeu
+Open window	Fenêtre ouverte
+Open in the browser	Ouvrir dans le navigateur
+Press again to confirm	Appuyez encore pour confirmer
+Open file location	Ouvrir l'emplacement du fichier
+App settings	Paramètres de l'application
+Copy the path	Copier le chemin
+Uninstall {}?	Désinstaller {} ?
+It goes at once, with everything it has kept	Elle disparaît aussitôt, avec tout ce qu'elle a enregistré
+Its own uninstaller opens	Son propre programme de désinstallation s'ouvre
+Uninstalling…	Désinstallation…
+Documents	Documents
+Search the web with	Moteur de recherche
+Stop the timer	Arrêter le minuteur

@@ -1,0 +1,52 @@
+Power	Nguồn điện
+Efficiency	Tiết kiệm
+Balanced	Cân bằng
+Performance	Hiệu suất cao
+More power settings	Cài đặt nguồn khác
+Plugged in	Đang cắm sạc
+On battery	Đang dùng pin
+{} left	còn {}
+Windows didn't change it	Windows không thay đổi được
+Password	Mật khẩu
+Show password	Hiện mật khẩu
+Couldn't connect: check the password	Không kết nối được: hãy kiểm tra mật khẩu
+Windows keeps the password, Halong doesn't	Windows giữ mật khẩu, Halong thì không
+More	Thêm
+Page {}	Trang {}
+On this PC	Trên máy này
+Choose a folder	Chọn thư mục
+Folder with your wallpapers	Thư mục chứa hình nền của bạn
+Your own wallpapers	Hình nền của riêng bạn
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	Một thư mục cho tab Hình nền, ngoài Pictures\Wallpapers
+None chosen	Chưa chọn
+No pictures were found on this PC	Không tìm thấy ảnh nào trên máy này
+This picture isn't there any more	Ảnh này không còn ở đó nữa
+For the themes without one of their own	Cho những chủ đề chưa có màu nhấn riêng
+Agents in T3 Code	Agent trong T3 Code
+When one asks something or fails	Khi có agent cần hỏi hoặc bị lỗi
+When needed	Khi cần
+Also when done	Cả khi làm xong
+Waiting for your answer	Đang chờ bạn trả lời
+Waiting for your permission	Đang chờ bạn cho phép
+Stopped by an error	Bị dừng do lỗi
+Finished	Đã xong
+At work	Đang làm việc
+Open the island	Mở island
+Close the island	Đóng island
+Play or pause	Phát hoặc tạm dừng
+Next	Tiếp theo
+Previous	Trước đó
+Next month	Tháng sau
+Previous month	Tháng trước
+Position in the song	Vị trí trong bài hát
+Another player	Trình phát khác
+Open the player	Mở trình phát
+Mute	Tắt tiếng
+Mute this app	Tắt thông báo của ứng dụng này
+Pin	Ghim
+Unpin	Bỏ ghim
+Keep no copies of this app	Không lưu nội dung sao chép từ ứng dụng này
+Stop	Dừng
+open	đang mở
+Battery	Pin
+Icon by the clock	Biểu tượng cạnh đồng hồ

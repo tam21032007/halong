@@ -1,0 +1,14 @@
+This window stays where it is	החלון הזה נשאר במקומו
+It runs as administrator, so Windows does not let others move it.	הוא פועל כמנהל מערכת, ולכן Windows לא מאפשר לאחרים להזיז אותו.
+Change icon…	שנה סמל…
+Original icon	הסמל המקורי
+Hide from the dock	הסתר מתחנת העגינה
+Put under ^	העבר אל מתחת ל-^
+Keep on the dock	השאר בתחנת העגינה
+Choose an icon	בחר סמל
+Pictures and programs	תמונות ותוכניות
+Today's total, while the Screen time tab counts it	הסך הכול של היום, כל עוד הכרטיסייה זמן מסך סופרת אותו
+Hidden from the dock	מוסתרים מתחנת העגינה
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	לחץ לחיצה ימנית על יישום בתחנת העגינה כדי להסתיר אותו. יישום שקורא לך מוצג עד שראית אותו.
+No app is hidden.	אין יישומים מוסתרים.
+Click to show it	לחץ כדי להציג

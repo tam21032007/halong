@@ -1,0 +1,25 @@
+Smooth is still running	Smooth hâlâ çalışıyor
+The dock starts by itself once Smooth has ended	Smooth kapandığında dock kendiliğinden başlar
+Only one program can take the taskbar's place, so the dock waits	Görev çubuğunun yerini yalnızca bir program alabilir, bu yüzden dock bekler
+Quit Smooth	Smooth'u kapat
+It starts again when you next sign in, unless you turn that off in its settings	Kendi ayarlarından kapatmazsan bir sonraki oturum açışında yeniden başlar
+Waiting for Smooth to end…	Smooth'un kapanması bekleniyor…
+Smooth didn't end. Quit it from its own menu.	Smooth kapanmadı. Onu kendi menüsünden kapat.
+Smooth has ended	Smooth kapandı
+Settings from Smooth	Smooth'un ayarları
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	Sabitlenen uygulamalar, çubuk, hava durumu ve yapay zekâ sınırları; Smooth'un dosyaları olduğu gibi kalır
+Take over	Devral
+Nothing could be read from Smooth's settings	Smooth'un ayarlarından hiçbir şey okunamadı
+{} settings taken over; the ones before are in the folder before-smooth	{} ayar devralındı; öncekiler before-smooth klasöründe
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	Önce Smooth'u kapatın. Windows görev çubuğu şu anda onda ve önceden nasıl olduğunu yalnızca Halong biliyor.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	Windows görev çubuğu şu anda geri getirilemiyor, bu yüzden hiçbir şey kaldırılmadı. Bir dakika sonra yeniden deneyin.
+Nothing was changed: what your status line was before can't be found any more.	Hiçbir şey değişmedi: durum satırınızın önceden ne olduğu artık bulunamıyor.
+A thin line covers no tabs	İnce çizgi sekmeleri örtmez
+New songs briefly	Yeni şarkı kısaca
+Music stays	Müzik kalsın
+Reset settings	Ayarları sıfırla
+Your data, pins, name, language and AI accounts stay	Verileriniz, sabitlenen uygulamalar, ad, dil ve AI hesapları kalır
+Reset	Sıfırla
+Reset now	Şimdi sıfırla
+Everything else goes back to how it was at first. Go on?	Diğer her şey ilk haline döner. Devam edilsin mi?
+Reset. The settings from before are in the folder before-reset	Sıfırlandı. Önceki ayarlar before-reset klasöründe

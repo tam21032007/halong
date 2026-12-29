@@ -1,0 +1,18 @@
+Good morning	Günaydın
+Good afternoon	İyi günler
+Good evening	İyi akşamlar
+Good night	İyi geceler
+{} agents wait for you	{} ajan sizi bekliyor
+Nothing planned	Plan yok
+Add to today: lunch 13:00	Bugüne ekle: öğle yemeği 13:00
+Add to this day: lunch 13:00	Bu güne ekle: öğle yemeği 13:00
+Later	Daha sonra
+Earlier	Daha önce
+Whole month	Tüm ay
+Nothing here yet	Henüz bir şey yok
+What you copy waits here for you	Kopyaladıklarınız burada sizi bekler
+Show everything	Tümünü göster
+Stash	Kopyalar
+All done	Hepsi tamamlandı
+Write down what you must not forget	Unutmamanız gerekenleri buraya yazın
+Timer: 1h 30…	Süre: 1h 30…

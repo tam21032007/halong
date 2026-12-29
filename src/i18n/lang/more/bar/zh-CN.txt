@@ -1,0 +1,16 @@
+How full it is	显示已用多少
+A ring for each plan that empties as you use it	每个套餐一个圆环，用得越多越空
+The drive Windows is on	Windows 所在的驱动器
+Disk shows	磁盘显示
+How much room is left, or how busy it is	剩余空间，或繁忙程度
+Free space	可用空间
+Activity	活动
+Shows while an app uses it	有应用使用时显示
+Icons bounce	图标弹跳
+When pressed, and until an app has opened	按下时，以及应用打开之前
+Processor	处理器
+{} active	活动 {}
+free	可用
+When in the way	被窗口挡住时
+Processor and memory together	处理器和内存合并显示
+On one island; off: one each	显示在同一个岛上；关闭则各占一个

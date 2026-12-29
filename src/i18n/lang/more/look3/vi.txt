@@ -1,0 +1,47 @@
+Home	Trang chính
+Dark colours	Màu tối
+Capture	Chụp màn hình
+Pick colour	Chọn màu
+Airplane	Máy bay
+Hotspot	Phát Wi-Fi
+Nearby share	Chia sẻ lân cận
+Captions	Phụ đề
+HDR	HDR
+Show on the dock	Hiện trên dock
+More sound settings	Cài đặt âm thanh khác
+Windows hides the networks	Windows đang ẩn danh sách mạng
+Windows may ask for your location first	Windows có thể hỏi vị trí của bạn trước
+Dark	Tối
+Quiet	Yên tĩnh
+Refresh	Làm mới
+Play through	Phát qua
+Mode	Chế độ
+Plan	Gói nguồn điện
+Nothing is playing	Không có gì đang phát
+No output	Không có loa
+Network	Mạng
+Pin icons	Ghim biểu tượng
+In the background	Đang chạy nền
+App in the background	Ứng dụng chạy nền
+{} is listening	{} đang dùng micrô
+Works the hardest	Dùng CPU nhiều nhất
+Takes the most memory	Dùng RAM nhiều nhất
+in use	đang dùng
+AI limits	Hạn mức AI
+what is left	phần còn lại
+what is used	phần đã dùng
+Choose sources	Chọn nguồn
+Last seen {}	Cập nhật {}
+at this pace runs out in {}	dùng thế này sẽ hết sau {}
+Feels like	Cảm giác như
+Wind	Gió
+Humidity	Độ ẩm
+{} mph	{} dặm/giờ
+{} km/h	{} km/h
+{0} free of {1}	trống {0} / {1}
+Free up space	Dọn dung lượng
+Download	Tải xuống
+Upload	Tải lên
+Nothing recorded that day	Hôm đó không ghi được gì
+There are no pictures yet	Chưa có hình nào
+Personalisation	Cá nhân hóa

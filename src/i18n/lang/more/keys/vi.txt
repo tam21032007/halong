@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	Của island, dock và cửa sổ này
+Small	Nhỏ
+Large	Lớn
+Larger	Rất lớn
+In place of the Windows key	Phím thay cho phím Win
+If yours is broken: for Start and every shortcut	Khi phím Win hỏng: mở Start và mọi phím tắt Win
+Right Alt	Alt phải
+Left Alt	Alt trái
+Right Ctrl	Ctrl phải

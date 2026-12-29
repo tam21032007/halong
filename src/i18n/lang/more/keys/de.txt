@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Strg+V
+Of the island, the dock and this window	Von Insel, Dock und diesem Fenster
+Small	Klein
+Large	Groß
+Larger	Sehr groß
+In place of the Windows key	Anstelle der Windows-Taste
+If yours is broken: for Start and every shortcut	Falls Ihre defekt ist: für Start und alle Tastenkürzel
+Right Alt	Alt rechts
+Left Alt	Alt links
+Right Ctrl	Strg rechts

@@ -1,0 +1,157 @@
+12 h	12 小時制
+24 h	24 小時制
+A JSON file or an https:// address	JSON 檔案或 https:// 網址
+The picture on the desktop; a click shows others	桌面上的圖片，按一下可檢視其他圖片
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	用一條玻璃 Dock 取代工作列，螢幕頂端還有一個島，會變成你需要的東西：音樂、筆記、計時器、複製過的內容。
+A second page in the Widgets tab	「小工具」分頁裡的第二頁
+Add a calendar	新增行事曆
+All on main	主螢幕顯示全部
+All shortcuts	所有快速鍵
+Along the edge of the glass, while the pointer is on it	指標在玻璃上時，沿著它的邊緣
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Windows 關閉了動畫效果，所以長標題不會捲動；選擇「與 Windows 相同」時，一切都會立即出現。
+Another copy of this program is connected.	已連接本程式的另一個複本。
+Any program or script can write one	任何程式或指令碼都能產生
+App with several windows	有多個視窗的應用程式
+Apps in the background	背景應用程式
+Arrow for the other icons	其他圖示的箭頭
+Basics	基本
+Be there right after signing in	登入後立即啟動
+Beside the clock	時鐘旁邊
+Beside the clock; asked for every half hour	顯示在時鐘旁邊，每半小時查詢一次
+Beside the time; Windows means your short date	顯示在時間旁邊；「Windows」表示你的簡短日期
+Calendars	行事曆
+Colour from the album cover	使用專輯封面的顏色
+Continue	繼續
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	從密碼管理員複製的內容會隱藏並加密；可在「剪貼簿」頁面中排除
+Disks	磁碟
+Down and up, every second	下載和上傳，每秒更新
+Drag islands along the dock to arrange them.	沿著 Dock 拖曳各個島即可排列。
+Drop down from the island	從島中下拉顯示
+Everything here can be undone with one click.	這裡的所有變更都能按一下就復原。
+Find files	尋找檔案
+Floating panels	浮動面板
+For the name under Weather and accounts	使用「天氣與帳戶」裡填寫的使用者名稱
+For the town under Weather and accounts	使用「天氣與帳戶」裡選擇的城市
+For the wave, the line and the card of the music	用於音樂的聲波、進度線和卡片
+Four drops	四滴水珠
+From other programs	來自其他程式
+From this PC	來自這台電腦
+Go on with its settings, and end it	沿用它的設定並將它結束
+Good to know	小提示
+Greeting	問候語
+Hide by itself	自動隱藏
+Home panel	首頁
+How busy it is, with its last minute	使用率，以及最近一分鐘的曲線
+How deep should it go?	要整合到什麼程度？
+How much to show	顯示多少資訊
+How should it look?	你想要什麼樣的外觀？
+In the greeting; empty: as your account is called	用於問候語；留空則使用帳戶名稱
+Its own	自帶的
+Its own is one panel for both, with your pins, all apps and power	自帶的把兩者合為一個面板，有釘選項目、所有應用程式和電源
+Its settings are here now, and it ends	它的設定已經在這裡了，它正在結束
+Keys of its own	自己的按鍵
+Let me choose	讓我選
+Let's go	開始使用
+Live	即時
+Live blurs what is behind; wallpaper costs less	「即時」會模糊後方畫面；「桌布」較省資源
+Live window switcher; type to filter, Del closes	即時視窗切換器；輸入文字可篩選，按 Del 可關閉視窗
+Lyrics	歌詞
+Maximised windows fill the screen	最大化的視窗會佔滿螢幕
+Monday	星期一
+Motion	動態效果
+Name of an installed font; empty for the system one	已安裝字型的名稱；留空則使用系統字型
+Network speed	網路速度
+New window of that app	開啟該應用程式的新視窗
+Next one	下一個
+No account, no tracking, everything stays on this PC	不需帳號、沒有追蹤，所有資料都留在這台電腦上
+Not saved. This program can't write to its folder: {}	未儲存。程式無法寫入自己的資料夾：{}
+Off: a thin line	關閉：一條細線
+On every screen	在每個螢幕上顯示
+On the dock of each screen	在每個螢幕的 Dock 上
+Only its own	僅限該螢幕
+Only read: your calendar is never changed.	只讀取：絕不會更改你的行事曆。
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	只有你自己開啟或加入的內容：天氣（Open-Meteo）、歌詞（LRCLIB）、你加入的網址上的行事曆和額度、GitHub 的公開貢獻，以及瀏覽時來自 Wallhaven、Picsum 和 Bing 的桌布。網頁搜尋會在瀏覽器中開啟。
+Open Start and the window switcher from here	開啟本程式的「開始」和視窗切換器
+Open a result as administrator	以系統管理員身分開啟結果
+Open apps	開啟的應用程式
+Open folder	開啟資料夾
+Open or switch to an app on the dock	開啟或切換到 Dock 上的應用程式
+Open panels without moving the icons on the dock	開啟面板時不移動 Dock 上的圖示
+Open settings	開啟設定
+Opening and closing	開啟與關閉
+Opens Start and search from here, and so does Win+S	開啟本程式的「開始」和搜尋，Win+S 也一樣
+Place on the screen	螢幕上的位置
+Position	位置
+Privacy	隱私權
+Private .ics address from Google, Outlook or Apple	Google、Outlook 或 Apple 提供的私人 .ics 網址
+Quit at any time and your taskbar comes back	隨時可以結束，原本的工作列就會恢復
+Remember what I copy	記住我複製的內容
+Remembers what you copied	記住你複製的內容
+Replace the taskbar	取代工作列
+Replace the taskbar to choose them here.	取代工作列後即可在這裡選擇。
+Screenshots	螢幕截圖
+Scroll long titles	捲動顯示過長的標題
+Search for a town	搜尋城市
+Shape and size	形狀與大小
+Shortcuts	快速鍵
+Show all apps	顯示所有應用程式
+Show names while pointing	指標停留時顯示名稱
+Show recent files	顯示最近使用的檔案
+Shows public contributions of this user	顯示這位使用者的公開貢獻
+Smooth is on this PC	這台電腦上有 Smooth
+Solid	純色
+Something else	其他來源
+Start and Search open	「開始」和搜尋開啟
+Start and search	開始與搜尋
+Start's mark	「開始」的標誌
+Starts from here, Quick Controls or Search	可從這裡、快速控制或搜尋開始
+Sunday	星期日
+Switch windows	切換視窗
+Taken over from Windows	從 Windows 接管的按鍵
+The AI tab	AI 分頁
+The Windows key opens Start and search	按 Windows 鍵即可開啟「開始」與搜尋
+The Windows taskbar comes back at once	Windows 工作列會立即恢復
+The Windows taskbar hides while this runs	執行時會隱藏 Windows 工作列
+The ^ beside the clock; without it they are under Quick Controls	時鐘旁邊的 ^；沒有它時，它們在快速控制裡
+The clock opens	時鐘開啟
+The island opens on	島開啟時顯示
+The island shows the volume instead of the Windows bubble	由島顯示音量，而不是 Windows 的提示框
+The last tab	上次的分頁
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	沒有帳號，也沒有追蹤。便箋、剪貼簿和螢幕使用時間都存在這台電腦的一個資料夾中，絕不會傳送到任何地方。
+Timer and focus	計時器與專注
+To do	待辦事項
+Town	城市
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	輸入算式即可計算；輸入「timer 10」可啟動計時器；輸入「yt」、「gh」、「wiki」或「maps」再加上關鍵字，即可在該網站搜尋。
+Typeface	字型
+User name	使用者名稱
+Uses the index Windows already keeps	使用 Windows 現有的索引
+Volume keys	音量鍵
+Weather and accounts	天氣與帳號
+Weather comes from Open-Meteo once you choose one	選擇城市後，會從 Open-Meteo 取得天氣資料
+Week starts on	每週從哪天開始
+Welcome	歡迎
+What a click does	按一下時
+What goes online	會連上網路的功能
+What is on it	上面有什麼
+What stays here	保留在這台電腦上的資料
+What they do	它們的功能
+What to call you	如何稱呼你
+What you copied	複製過的內容
+What you copied, with pictures and a search	查看複製過的內容，包含圖片與搜尋功能
+When it shows	何時顯示
+Where the numbers come from	用量資料來源
+Which limit	顯示哪個額度
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	當以系統管理員身分執行的視窗位於最上層時，Windows 會保留這些按鍵。
+While an app has an unread notification or flashes	當應用程式有未讀通知或在閃爍時
+While it is closed	關閉時
+Windows key	Windows 鍵
+Windows key and Alt+Tab	Windows 鍵與 Alt+Tab
+Windows logo	Windows 標誌
+Windows shows its own banners too	Windows 也會顯示自己的通知橫幅
+Windows' own	Windows 內建的
+Windows' own switch: new ones wait quietly	Windows 自己的開關：新通知會靜靜等候
+Without them only the pinned ones; search still finds everything	關閉時只顯示已釘選的應用程式；搜尋仍可找到全部
+You can change all of this later in settings.	這些之後都可以在設定中變更。
+You can switch them off there	你可以在 Windows 設定中關閉
+Your data	你的資料
+Apps	應用程式

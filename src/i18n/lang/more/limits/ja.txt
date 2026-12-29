@@ -1,0 +1,62 @@
+resets in {}	{}後にリセット
+just reset	リセット直後
+runs out in {}	{}で使い切ります
+1 reset left to use	リセットあと 1 回
+{} resets left to use	リセットあと {} 回
+No AI limits yet	AIの利用枠はまだありません
+They show here once Codex, the Claude app or Claude Code was used on this PC.	このPCでCodex、Claudeアプリ、Claude Codeのいずれかを使うと、ここに表示されます。
+Limit	上限
+Session	セッション
+Week	週
+{} d	{} 日
+{} d {} h	{} 日 {} 時間
+{} ago	{}前
+{}% left	残り {}%
+{}% used	{}% 使用
+limit is back	上限がリセットされました
+limit nearly used up	残りわずかです
+What is left of your plan, from what Codex writes down on this PC	プランの残量。CodexがこのPCに記録した内容から読み取ります
+What is left of your plan, from the Claude app and Claude Code on this PC	プランの残量。このPCのClaudeアプリとClaude Codeから読み取ります
+The plans of all accounts you use in it	そこで使っているすべてのアカウントのプラン
+Its status line also tells when limits start over. It never sees your account.	ステータスラインから利用枠のリセット時刻もわかります。アカウントには触れません。
+Limits from somewhere else	その他の取得元
+Accounts	アカウント
+Where each one is shown	それぞれの表示場所
+Numbers and rings show	数字とリングの意味
+What is left	残量
+What is used	使用量
+A plan can have several	1つのプランに複数ある場合があります
+The most used	最も使われているもの
+Tell me about my limits	利用枠を知らせる
+When one is nearly used up, and when it is back: while the dock shows them	残りわずかになったときとリセットされたとき（ドックに表示している間）
+Nothing was changed: its settings couldn't be saved.	変更されていません。設定を保存できませんでした。
+This copy is only for trying, so it can't be connected.	これは試用のためのコピーなので、接続できません。
+Claude Code was not found on this PC.	このPCにClaude Codeが見つかりません。
+Its settings file can't be read, so it is left alone.	設定ファイルを読み取れないため、そのままにしています。
+Not connected. Your own status line would go on, and can be put back at any time.	未接続。今のステータスラインはそのまま動き、いつでも元に戻せます。
+Connected: limits update while you use it.	接続済み: 使用中に残量が更新されます。
+Smooth is connected, and what it is told is read here too.	Smoothが接続済みで、その情報はここでも読み取られます。
+It is connected to a program that isn't there any more.	すでに存在しないプログラムに接続されています。
+Connected through a command of your own.	独自のコマンド経由で接続されています。
+No limits in there	利用枠の情報がありません
+1 account	アカウント 1 件
+{} accounts	アカウント {} 件
+Copy a path or an address first, then press the button. An address is kept encrypted.	先にパスまたはアドレスをコピーしてから、ボタンを押してください。アドレスは暗号化して保存されます。
+Checking the address…	アドレスを確認中…
+Found: its limits are in the list now.	見つかりました。利用枠を一覧に追加しました。
+The clipboard has no path of a file and no address.	クリップボードにファイルのパスもアドレスもありません。
+Only addresses that start with https:// work.	https:// で始まるアドレスだけ使えます。
+There is no such file.	ファイルが見つかりません。
+There are no limits behind that address.	そのアドレスに利用枠の情報はありません。
+That address didn't answer.	そのアドレスから応答がありません。
+That one is here already.	すでに追加済みです。
+Up to 8 addresses can be read.	読み取れるアドレスは最大 8 個です。
+Paste path or address	パスまたはアドレスを貼り付け
+Copy an example	例をコピー
+On the dock	ドック
+In the tab	タブ
+None found yet.	まだ見つかっていません。
+A click always shows everything	クリックするとすべて表示します
+Only rings	リングのみ
+Numbers	数字
+Names too	名前も

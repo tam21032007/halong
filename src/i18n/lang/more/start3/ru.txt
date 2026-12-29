@@ -1,0 +1,21 @@
+As administrator	От имени администратора
+Choose	Выбрать
+Clear this list	Очистить этот список
+Desktop	Рабочий стол
+Downloads	Загрузки
+File	Файл
+New window	Новое окно
+Nothing found	Ничего не найдено
+Pictures	Изображения
+Result	Результат
+Search apps, files and the web	Поиск приложений, файлов и в интернете
+Search with {}	Искать через {}
+Take off this list	Убрать из списка
+Videos	Видео
+Web	Интернет
+Windows settings	Настройки Windows
+Search what you copied	Поиск в скопированном
+1 item	1 элемент
+{} items	Элементов: {}
+{} characters	Символов: {}
+Right click for more	Правый щелчок — ещё

@@ -1,0 +1,21 @@
+As administrator	관리자 권한으로
+Choose	선택
+Clear this list	이 목록 비우기
+Desktop	바탕 화면
+Downloads	다운로드
+File	파일
+New window	새 창
+Nothing found	검색 결과 없음
+Pictures	사진
+Result	결과
+Search apps, files and the web	앱, 파일 및 웹 검색
+Search with {}	{}에서 검색
+Take off this list	이 목록에서 빼기
+Videos	동영상
+Web	웹
+Windows settings	Windows 설정
+Search what you copied	복사한 항목 검색
+1 item	1개 항목
+{} items	{}개 항목
+{} characters	{}자
+Right click for more	더 보려면 마우스 오른쪽 클릭

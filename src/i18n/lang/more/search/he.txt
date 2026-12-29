@@ -1,0 +1,19 @@
+Command	פקודה
+Tab on the island	כרטיסייה באי
+Timer: {}	טיימר: {}
+{} s	{} שנ'
+Colour picker	בוחר צבעים
+Game	משחק
+Open window	חלון פתוח
+Open in the browser	פתח בדפדפן
+Press again to confirm	לחץ שוב לאישור
+Open file location	פתח את מיקום הקובץ
+App settings	הגדרות היישום
+Copy the path	העתק את הנתיב
+Uninstall {}?	להסיר את {}?
+It goes at once, with everything it has kept	הוא נעלם מיד, עם כל מה ששמר
+Its own uninstaller opens	תוכנית ההסרה שלו נפתחת
+Uninstalling…	מסיר התקנה…
+Documents	מסמכים
+Search the web with	חפש באינטרנט באמצעות
+Stop the timer	עצור את הטיימר

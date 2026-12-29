@@ -1,0 +1,47 @@
+Home	Inicio
+Dark colours	Colores oscuros
+Capture	Capturar
+Pick colour	Cuentagotas
+Airplane	Avión
+Hotspot	Zona wifi
+Nearby share	Proximidad
+Captions	Subtítulos
+HDR	HDR
+Show on the dock	Mostrar en el dock
+More sound settings	Más configuración de sonido
+Windows hides the networks	Windows oculta las redes
+Windows may ask for your location first	Puede que Windows pida antes tu ubicación
+Dark	Oscuro
+Quiet	No molestar
+Refresh	Actualizar
+Play through	Reproducir a través de
+Mode	Modo
+Plan	Plan
+Nothing is playing	No se está reproduciendo nada
+No output	Sin salida de audio
+Network	Red
+Pin icons	Anclar iconos
+In the background	En segundo plano
+App in the background	Aplicación en segundo plano
+{} is listening	{} está usando el micrófono
+Works the hardest	Trabajan más
+Takes the most memory	Ocupan más memoria
+in use	en uso
+AI limits	Límites de IA
+what is left	lo que queda
+what is used	lo usado
+Choose sources	Elegir fuentes
+Last seen {}	Visto por última vez {}
+at this pace runs out in {}	a este ritmo se agota en {}
+Feels like	Sensación de
+Wind	Viento
+Humidity	Humedad
+{} mph	{} mph
+{} km/h	{} km/h
+{0} free of {1}	{0} libres de {1}
+Free up space	Liberar espacio
+Download	Descarga
+Upload	Subida
+Nothing recorded that day	Nada registrado ese día
+There are no pictures yet	Aún no hay imágenes
+Personalisation	Personalización

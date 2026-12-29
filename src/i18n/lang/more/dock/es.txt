@@ -1,0 +1,14 @@
+This window stays where it is	Esta ventana se queda donde está
+It runs as administrator, so Windows does not let others move it.	Se ejecuta como administrador, así que Windows no deja que otros la muevan.
+Change icon…	Cambiar icono…
+Original icon	Icono original
+Hide from the dock	Ocultar del dock
+Put under ^	Poner bajo ^
+Keep on the dock	Mantener en el dock
+Choose an icon	Elegir un icono
+Pictures and programs	Imágenes y programas
+Today's total, while the Screen time tab counts it	El total de hoy, mientras la pestaña Tiempo de pantalla lo cuente
+Hidden from the dock	Ocultas del dock
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	Clic derecho en una aplicación del dock para ocultarla. Si te llama, aparece hasta que la veas.
+No app is hidden.	No hay ninguna aplicación oculta.
+Click to show it	Haz clic para mostrarla

@@ -1,0 +1,21 @@
+As administrator	Als Administrator
+Choose	Wählen
+Clear this list	Diese Liste leeren
+Desktop	Desktop
+Downloads	Downloads
+File	Datei
+New window	Neues Fenster
+Nothing found	Nichts gefunden
+Pictures	Bilder
+Result	Ergebnis
+Search apps, files and the web	Apps, Dateien und das Web durchsuchen
+Search with {}	Suchen mit {}
+Take off this list	Aus dieser Liste nehmen
+Videos	Videos
+Web	Web
+Windows settings	Windows-Einstellungen
+Search what you copied	Kopiertes durchsuchen
+1 item	1 Eintrag
+{} items	{} Einträge
+{} characters	{} Zeichen
+Right click for more	Rechtsklick für mehr

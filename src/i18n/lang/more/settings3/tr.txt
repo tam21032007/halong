@@ -1,0 +1,157 @@
+12 h	12 saat
+24 h	24 saat
+A JSON file or an https:// address	JSON dosyası veya https:// adresi
+The picture on the desktop; a click shows others	Masaüstündeki resim; tıklayınca başkaları görünür
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Görev çubuğunun yerinde camdan bir dock ve ekranın üstünde ihtiyacınız olana dönüşen bir ada: müzik, notlar, zamanlayıcı, kopyaladıklarınız.
+A second page in the Widgets tab	Widget'lar sekmesinde ikinci bir sayfa
+Add a calendar	Takvim ekle
+All on main	Ana ekranda tümü
+All shortcuts	Tüm kısayollar
+Along the edge of the glass, while the pointer is on it	İmleç üzerindeyken camın kenarı boyunca
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Windows'ta animasyon efektleri kapalı: uzun başlıklar durur, "Windows ile aynı" seçiliyse her şey hemen belirir.
+Another copy of this program is connected.	Bu programın başka bir kopyası bağlı.
+Any program or script can write one	Herhangi bir program veya betik oluşturabilir
+App with several windows	Birden çok penceresi olan uygulama
+Apps in the background	Arka plandaki uygulamalar
+Arrow for the other icons	Diğer simgeler için ok
+Basics	Temel ayarlar
+Be there right after signing in	Oturum açınca başlat
+Beside the clock	Saatin yanında
+Beside the clock; asked for every half hour	Saatin yanında; yarım saatte bir sorulur
+Beside the time; Windows means your short date	Saatin yanında; "Windows" kısa tarihiniz demektir
+Calendars	Takvimler
+Colour from the album cover	Rengi albüm kapağından al
+Continue	Devam et
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	Parola yöneticilerinden kopyalananlar gizlenir ve şifrelenir; Pano sayfasında dışarıda bırakılabilir
+Disks	Diskler
+Down and up, every second	İndirme ve yükleme, her saniye
+Drag islands along the dock to arrange them.	Adaları düzenlemek için dock boyunca sürükleyin.
+Drop down from the island	Adadan aşağı insin
+Everything here can be undone with one click.	Buradaki her şeyi tek tıkla geri alabilirsiniz.
+Find files	Dosyaları bul
+Floating panels	Yüzen paneller
+For the name under Weather and accounts	Hava durumu ve hesaplar altındaki ad için
+For the town under Weather and accounts	Hava durumu ve hesaplar altındaki şehir için
+For the wave, the line and the card of the music	Müziğin dalgası, çizgisi ve kartı için
+Four drops	Dört damla
+From other programs	Diğer programlardan
+From this PC	Bu bilgisayardan
+Go on with its settings, and end it	Ayarlarıyla devam et ve onu kapat
+Good to know	İpucu
+Greeting	Selamlama
+Hide by itself	Otomatik gizle
+Home panel	Ana panel
+How busy it is, with its last minute	Ne kadar meşgul, son dakikasıyla
+How deep should it go?	Ne kadar derine insin?
+How much to show	Ayrıntı düzeyi
+How should it look?	Nasıl görünsün?
+In the greeting; empty: as your account is called	Selamlamada; boşsa hesabınızın adı
+Its own	Kendisininki
+Its own is one panel for both, with your pins, all apps and power	Kendisininki ikisi için tek paneldir: sabitlenenler, tüm uygulamalar ve güç
+Its settings are here now, and it ends	Ayarları artık burada, o da kapanıyor
+Keys of its own	Kendi tuşları
+Let me choose	Ben seçeyim
+Let's go	Başlayalım
+Live	Canlı
+Live blurs what is behind; wallpaper costs less	Canlı arkayı bulanıklaştırır; duvar kâğıdı hafif
+Live window switcher; type to filter, Del closes	Canlı pencere önizlemeleri. Filtrelemek için yazın, kapatmak için Del’e basın
+Lyrics	Şarkı sözleri
+Maximised windows fill the screen	Ekranı kaplayan pencereler tüm ekranı doldurur
+Monday	Pazartesi
+Motion	Hareket
+Name of an installed font; empty for the system one	Yüklü bir yazı tipi girin. Sistem yazı tipi için boş bırakın
+Network speed	Ağ hızı
+New window of that app	Uygulamada yeni pencere aç
+Next one	Sıradaki
+No account, no tracking, everything stays on this PC	Hesap ve takip yok. Her şey bu bilgisayarda kalır
+Not saved. This program can't write to its folder: {}	Kaydedilmedi. Program klasörüne yazamıyor: {}
+Off: a thin line	Kapalıyken ince bir çizgi
+On every screen	Tüm ekranlarda göster
+On the dock of each screen	Her ekranın dock'unda
+Only its own	Kendi uygulamaları
+Only read: your calendar is never changed.	Yalnızca okunur: takviminiz asla değiştirilmez.
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	Yalnızca sizin açtıklarınız veya ekledikleriniz: hava durumu (Open-Meteo), şarkı sözleri (LRCLIB), eklediğiniz adreslerdeki takvimler ve sınırlar, GitHub'daki herkese açık katkılar ve bakarken Wallhaven, Picsum ve Bing duvar kağıtları. Web aramaları tarayıcınızda açılır.
+Open Start and the window switcher from here	Başlat'ı ve pencere değiştiriciyi buradan açar
+Open a result as administrator	Sonucu yönetici olarak aç
+Open apps	Açık uygulamalar
+Open folder	Klasörü aç
+Open or switch to an app on the dock	Dock'taki bir uygulamayı aç veya ona geç
+Open panels without moving the icons on the dock	Panelleri dock'taki simgeleri kaydırmadan aç
+Open settings	Ayarları aç
+Opening and closing	Açılma ve kapanma
+Opens Start and search from here, and so does Win+S	Bu programın Başlat ve aramasını açar, Win+S de öyle
+Place on the screen	Ekrandaki konum
+Position	Konum
+Privacy	Gizlilik
+Private .ics address from Google, Outlook or Apple	Google, Outlook veya Apple’dan özel .ics adresi
+Quit at any time and your taskbar comes back	Çıktığınızda görev çubuğunuz geri gelir
+Remember what I copy	Kopyaladıklarımı hatırla
+Remembers what you copied	Kopyaladıklarınızı saklar
+Replace the taskbar	Görev çubuğunun yerini al
+Replace the taskbar to choose them here.	Bunları burada seçmek için görev çubuğunu değiştirin.
+Screenshots	Ekran görüntüleri
+Scroll long titles	Uzun başlıkları kaydır
+Search for a town	Şehir ara
+Shape and size	Biçim ve boyut
+Shortcuts	Kısayollar
+Show all apps	Tüm uygulamaları göster
+Show names while pointing	Üzerine gelince adları göster
+Show recent files	Son dosyaları göster
+Shows public contributions of this user	Bu kullanıcının herkese açık katkılarını gösterir
+Smooth is on this PC	Bu bilgisayarda Smooth var
+Solid	Düz renk
+Something else	Diğer kaynak
+Start and Search open	Başlat ve Arama açar
+Start and search	Başlat ve arama
+Start's mark	Başlat işareti
+Starts from here, Quick Controls or Search	Buradan, Hızlı Denetimler'den veya Arama'dan başlar
+Sunday	Pazar
+Switch windows	Pencereler arasında geçiş yap
+Taken over from Windows	Windows’tan devralınanlar
+The AI tab	Yapay zekâ sekmesi
+The Windows key opens Start and search	Windows tuşu Başlat’ı ve aramayı açar
+The Windows taskbar comes back at once	Windows görev çubuğu hemen geri gelir
+The Windows taskbar hides while this runs	Bu program çalışırken Windows görev çubuğu gizlenir
+The ^ beside the clock; without it they are under Quick Controls	Saatin yanındaki ^; o yoksa Hızlı Denetimler'dedirler
+The clock opens	Saat açar
+The island opens on	Ada şununla açılır
+The island shows the volume instead of the Windows bubble	Sesi Windows balonu yerine ada gösterir
+The last tab	Son sekme
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	Hesap ve izleme yok. Notlar, pano ve ekran süresi bu bilgisayardaki tek bir klasörde durur ve hiçbir yere gönderilmez.
+Timer and focus	Zamanlayıcı ve odaklanma
+To do	Yapılacaklar
+Town	Şehir
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	Hesap yapmak için işlemi, zamanlayıcı kurmak için “zamanlayıcı 10” yazın. Arama için “yt”, “gh”, “wiki” veya “maps” yazıp aradığınız sözcükleri ekleyin.
+Typeface	Yazı tipi
+User name	Kullanıcı adı
+Uses the index Windows already keeps	Windows’un mevcut arama dizinini kullanır
+Volume keys	Ses tuşları
+Weather and accounts	Hava durumu, hesaplar
+Weather comes from Open-Meteo once you choose one	Şehir seçtiğinizde hava durumu Open-Meteo’dan alınır
+Week starts on	Haftanın ilk günü
+Welcome	Hoş geldiniz
+What a click does	Tıklama ne yapar
+What goes online	İnternete gidenler
+What is on it	Üzerinde ne var
+What stays here	Bu bilgisayarda kalanlar
+What they do	Ne yaparlar
+What to call you	Size nasıl hitap edelim
+What you copied	Kopyaladıklarınız
+What you copied, with pictures and a search	Kopyaladıklarınız, resimler ve arama
+When it shows	Ne zaman görünür
+Where the numbers come from	Veri kaynakları
+Which limit	Gösterilecek limit
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	Yönetici olarak çalışan bir pencere ön plandayken bu tuşları Windows yönetir.
+While an app has an unread notification or flashes	Bir uygulamanın okunmamış bildirimi varken veya yanıp sönerken
+While it is closed	Kapalıyken
+Windows key	Windows tuşu
+Windows key and Alt+Tab	Windows tuşu ve Alt+Tab
+Windows logo	Windows logosu
+Windows shows its own banners too	Windows da bildirim gösteriyor
+Windows' own	Windows'unki
+Windows' own switch: new ones wait quietly	Windows'un kendi anahtarı: yeniler sessizce bekler
+Without them only the pinned ones; search still finds everything	Kapalıyken yalnızca sabitlenenler görünür. Arama yine tümünü bulur
+You can change all of this later in settings.	Bunların tümünü daha sonra ayarlardan değiştirebilirsiniz.
+You can switch them off there	Windows bildirimlerini oradan kapatabilirsiniz
+Your data	Verileriniz
+Apps	Uygulamalar

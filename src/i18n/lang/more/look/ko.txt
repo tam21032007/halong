@@ -1,0 +1,8 @@
+Movement	움직임
+Springy swings a little past its end and back	통통 튀는 효과는 끝을 조금 지나쳤다가 돌아옵니다
+Springy	통통 튀는 효과
+Bars follow the sound	막대가 소리를 따라 움직임
+Off: they only look alive, and use no processor time	끔: 살아 있는 듯 보이기만 하고 프로세서 시간을 쓰지 않습니다
+Liquid	리퀴드
+Edge like a lens	렌즈 같은 가장자리
+Light follows the pointer	빛이 포인터를 따라감

@@ -1,0 +1,21 @@
+As administrator	व्यवस्थापक के रूप में
+Choose	चुनें
+Clear this list	यह सूची साफ़ करें
+Desktop	डेस्कटॉप
+Downloads	डाउनलोड
+File	फ़ाइल
+New window	नई विंडो
+Nothing found	कुछ नहीं मिला
+Pictures	चित्र
+Result	परिणाम
+Search apps, files and the web	ऐप, फ़ाइलें और वेब खोजें
+Search with {}	{} से खोजें
+Take off this list	इस सूची से हटाएँ
+Videos	वीडियो
+Web	वेब
+Windows settings	Windows सेटिंग
+Search what you copied	कॉपी की गई चीज़ें खोजें
+1 item	1 आइटम
+{} items	{} आइटम
+{} characters	{} वर्ण
+Right click for more	और विकल्पों के लिए राइट-क्लिक करें

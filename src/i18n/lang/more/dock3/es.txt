@@ -1,0 +1,6 @@
+Menu	Menú
+Restart Explorer	Reiniciar el Explorador
+Restart Explorer? Open folders will close.	¿Reiniciar el Explorador? Se cerrarán las carpetas.
+What is on the dock	Qué hay en el dock
+Windows tools	Herramientas de Windows
+today	hoy

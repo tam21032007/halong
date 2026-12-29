@@ -1,0 +1,20 @@
+Click to copy	クリックしてコピー
+Copied	コピーしました
+in {} min	{} 分後
+starting now	開始時刻です
+Camera in use	カメラ使用中
+Offer login codes	ログインコードを提示する
+A code from a message is one click from the clipboard	メッセージ内のコードをワンクリックでコピーできます
+Notification time	通知の表示時間
+How long a notification stays on the island	通知がアイランドに表示される時間
+Microphone and camera in use	マイクとカメラの使用中表示
+A small sign on the closed island while an app listens or watches	アプリがマイクやカメラを使っている間、閉じたアイランドに小さな印を表示
+Microphone and camera	マイクとカメラ
+When an app starts to use them	アプリが使い始めたとき
+Next event on the closed island	閉じたアイランドに次の予定を表示
+From an hour before it starts, while nothing plays	何も再生していないとき、開始の 1 時間前から表示
+Open Windows settings	Windows の設定を開く
+Notifications can't be read	通知を読み取れません
+This Windows keeps them in another way than expected	この Windows では通知が想定と異なる方法で保存されています
+Only on the island	アイランドにだけ表示
+Windows' own in the corner stays away; calls and alarms still come there	画面の隅の Windows の通知は出ません。着信とアラームは引き続きそこに出ます

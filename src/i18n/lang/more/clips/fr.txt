@@ -1,0 +1,29 @@
+Another app is using the clipboard	Une autre application utilise le presse-papiers
+Arrow	Flèche
+Blur	Flouter
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	Cliquez sur une couleur  ·  Les flèches avancent d'un pixel  ·  Échap
+Code from {}	Code de {}
+Colour	Couleur
+Ctrl+V puts it where you want it	Ctrl+V le colle où vous voulez
+Delete	Supprimer
+Drag it anywhere	Glissez-la n'importe où
+Draw on it	Dessiner dessus
+How long they wait	Durée d'attente
+It is no longer there	Cet élément n'est plus là
+Keep nothing from {}	Ne rien garder de {}
+Longer while the pointer is on one	Plus longtemps tant que le pointeur est dessus
+Next kind	Type suivant
+Not saved yet. Close it once more to leave it.	Pas encore enregistré. Fermez encore une fois pour abandonner.
+Only copy	Copier seulement
+Open link	Ouvrir le lien
+Pen	Stylo
+Picture	Image
+Rectangle	Rectangle
+Redo	Rétablir
+Save	Enregistrer
+Screenshots wait on the island	Les captures attendent sur l'îlot
+The file was moved or deleted	Le fichier a été déplacé ou supprimé
+The picture can't be opened	Impossible d'ouvrir l'image
+Thickness	Épaisseur
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	Pour un chat, y dessiner ou supprimer ; aussi celles de Win+Maj+S et d'autres
+Undo	Annuler

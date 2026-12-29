@@ -1,0 +1,157 @@
+12 h	12 小时制
+24 h	24 小时制
+A JSON file or an https:// address	JSON 文件或以 https:// 开头的地址
+The picture on the desktop; a click shows others	桌面上的图片，单击可查看其他图片
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	用一条玻璃 Dock 代替任务栏，屏幕顶部还有一个岛，会变成你需要的东西：音乐、便笺、计时器、复制过的内容。
+A second page in the Widgets tab	“小组件”标签页里的第二页
+Add a calendar	添加日历
+All on main	全部显示在主屏幕
+All shortcuts	所有快捷键
+Along the edge of the glass, while the pointer is on it	指针在玻璃上时，沿着它的边缘
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Windows 关闭了动画效果，所以长标题不会滚动；选择“与 Windows 相同”时，一切都会立即出现。
+Another copy of this program is connected.	已连接本程序的另一个副本。
+Any program or script can write one	可用任意程序或脚本生成
+App with several windows	有多个窗口的应用
+Apps in the background	后台应用
+Arrow for the other icons	用于其他图标的箭头
+Basics	基本设置
+Be there right after signing in	登录后自动启动
+Beside the clock	时钟旁边
+Beside the clock; asked for every half hour	显示在时钟旁边，每半小时查询一次
+Beside the time; Windows means your short date	显示在时间旁边；“Windows”表示你的短日期
+Calendars	日历订阅
+Colour from the album cover	从专辑封面提取颜色
+Continue	继续
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	从密码管理器复制的内容会隐藏并加密；可在“剪贴板”页面中排除
+Disks	磁盘
+Down and up, every second	下载和上传，每秒更新
+Drag islands along the dock to arrange them.	沿 Dock 拖动各个岛即可排列。
+Drop down from the island	从岛中下拉显示
+Everything here can be undone with one click.	这里的设置都可以一键撤销。
+Find files	搜索文件
+Floating panels	浮动面板
+For the name under Weather and accounts	使用“天气与帐户”里填写的用户名
+For the town under Weather and accounts	使用“天气与帐户”里选择的城市
+For the wave, the line and the card of the music	用于音乐的声波、进度线和卡片
+Four drops	四滴水珠
+From other programs	其他应用
+From this PC	来自这台电脑
+Go on with its settings, and end it	沿用它的设置并将它退出
+Good to know	使用提示
+Greeting	问候语
+Hide by itself	自动隐藏
+Home panel	主页面板
+How busy it is, with its last minute	占用率，以及最近一分钟的曲线
+How deep should it go?	选择要接管的功能
+How much to show	显示内容
+How should it look?	选择外观
+In the greeting; empty: as your account is called	用于问候语；留空则使用帐户名
+Its own	自带的
+Its own is one panel for both, with your pins, all apps and power	自带的把两者合为一个面板，有固定项、所有应用和电源
+Its settings are here now, and it ends	它的设置已经在这里了，它正在退出
+Keys of its own	自己的按键
+Let me choose	让我选
+Let's go	开始使用
+Live	实时
+Live blurs what is behind; wallpaper costs less	实时模糊后方内容，使用壁纸更省资源
+Live window switcher; type to filter, Del closes	实时预览窗口，输入文字筛选，按 Del 关闭窗口
+Lyrics	歌词
+Maximised windows fill the screen	最大化的窗口会占满屏幕
+Monday	星期一
+Motion	动画
+Name of an installed font; empty for the system one	输入已安装的字体名称，留空使用系统字体
+Network speed	网络速度
+New window of that app	新建该应用的窗口
+Next one	下一个
+No account, no tracking, everything stays on this PC	无需账号，无跟踪，数据保存在本机
+Not saved. This program can't write to its folder: {}	未保存。程序无法写入自己的文件夹：{}
+Off: a thin line	关闭：一条细线
+On every screen	在所有显示器上显示
+On the dock of each screen	在每个屏幕的 Dock 上
+Only its own	仅本屏应用
+Only read: your calendar is never changed.	只读取：绝不会更改你的日历。
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	只有你自己开启或添加的内容：天气（Open-Meteo）、歌词（LRCLIB）、你添加的地址上的日历和额度、GitHub 的公开贡献，以及浏览时来自 Wallhaven、Picsum 和 Bing 的壁纸。网页搜索会在浏览器中打开。
+Open Start and the window switcher from here	打开本程序的“开始”和窗口切换器
+Open a result as administrator	以管理员身份打开搜索结果
+Open apps	已打开的应用
+Open folder	打开文件夹
+Open or switch to an app on the dock	打开或切换到 Dock 上的应用
+Open panels without moving the icons on the dock	打开面板时不移动 Dock 上的图标
+Open settings	打开设置
+Opening and closing	打开与关闭
+Opens Start and search from here, and so does Win+S	打开本程序的“开始”和搜索，Win+S 也一样
+Place on the screen	屏幕位置
+Position	位置
+Privacy	隐私
+Private .ics address from Google, Outlook or Apple	Google、Outlook 或 Apple 的私密 .ics 地址
+Quit at any time and your taskbar comes back	随时退出即可恢复原来的任务栏
+Remember what I copy	记住我复制的内容
+Remembers what you copied	保存复制的内容
+Replace the taskbar	替换任务栏
+Replace the taskbar to choose them here.	替换任务栏后即可在这里选择。
+Screenshots	屏幕截图
+Scroll long titles	滚动显示长标题
+Search for a town	搜索城市
+Shape and size	形状与大小
+Shortcuts	快捷键
+Show all apps	显示所有应用
+Show names while pointing	悬停时显示名称
+Show recent files	显示最近使用的文件
+Shows public contributions of this user	显示该用户的公开贡献记录
+Smooth is on this PC	这台电脑上有 Smooth
+Solid	纯色
+Something else	其他来源
+Start and Search open	“开始”和搜索打开
+Start and search	开始和搜索
+Start's mark	“开始”的标志
+Starts from here, Quick Controls or Search	可从这里、快捷控制或搜索开始
+Sunday	星期日
+Switch windows	切换窗口
+Taken over from Windows	从 Windows 接管
+The AI tab	AI 标签页
+The Windows key opens Start and search	按 Windows 键打开开始菜单和搜索
+The Windows taskbar comes back at once	退出后立即恢复 Windows 任务栏
+The Windows taskbar hides while this runs	本程序运行时隐藏 Windows 任务栏
+The ^ beside the clock; without it they are under Quick Controls	时钟旁边的 ^；没有它时，它们在快捷控制里
+The clock opens	时钟打开
+The island opens on	岛打开时显示
+The island shows the volume instead of the Windows bubble	由岛显示音量，而不是 Windows 的提示框
+The last tab	上次的标签页
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	没有账户，也没有跟踪。便笺、剪贴板和屏幕使用时间都保存在此电脑的一个文件夹中，绝不会发送到任何地方。
+Timer and focus	计时器和专注
+To do	待办
+Town	城市
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	输入算式可直接计算，输入“计时 10”可计时 10 分钟。在关键词前加上 yt、gh、wiki 或 maps 和空格，即可在对应网站搜索。
+Typeface	字体
+User name	用户名
+Uses the index Windows already keeps	使用 Windows 现有的索引
+Volume keys	音量键
+Weather and accounts	天气和账户
+Weather comes from Open-Meteo once you choose one	选择城市后，由 Open-Meteo 提供天气数据
+Week starts on	每周从哪天开始
+Welcome	欢迎
+What a click does	点击时
+What goes online	联网功能
+What is on it	上面有什么
+What stays here	本地保存的内容
+What they do	它们的功能
+What to call you	你的称呼
+What you copied	剪贴板历史记录
+What you copied, with pictures and a search	查看和搜索复制过的内容，包括图片
+When it shows	何时显示
+Where the numbers come from	数据来源
+Which limit	显示哪项额度
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	当前台窗口以管理员身份运行时，这些快捷键由 Windows 处理。
+While an app has an unread notification or flashes	当应用有未读通知或在闪烁时
+While it is closed	关闭时
+Windows key	Windows 键
+Windows key and Alt+Tab	Windows 键和 Alt+Tab
+Windows logo	Windows 徽标
+Windows shows its own banners too	Windows 也会显示通知横幅
+Windows' own	Windows 自带的
+Windows' own switch: new ones wait quietly	Windows 自己的开关：新通知会静静等候
+Without them only the pinned ones; search still finds everything	关闭后仅显示已固定的应用，仍可搜索所有应用
+You can change all of this later in settings.	以后可以在设置中随时更改。
+You can switch them off there	可在系统设置中关闭
+Your data	你的数据
+Apps	应用

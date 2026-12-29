@@ -1,0 +1,21 @@
+As administrator	管理者として実行
+Choose	選択
+Clear this list	このリストを消去
+Desktop	デスクトップ
+Downloads	ダウンロード
+File	ファイル
+New window	新しいウィンドウ
+Nothing found	見つかりませんでした
+Pictures	画像
+Result	計算結果
+Search apps, files and the web	アプリ、ファイル、ウェブを検索
+Search with {}	{} で検索
+Take off this list	このリストから外す
+Videos	ビデオ
+Web	ウェブ
+Windows settings	Windowsの設定
+Search what you copied	コピーした内容を検索
+1 item	1 件
+{} items	{} 件
+{} characters	{} 文字
+Right click for more	右クリックでその他

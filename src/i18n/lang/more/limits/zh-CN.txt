@@ -1,0 +1,62 @@
+resets in {}	{}后重置
+just reset	刚刚重置
+runs out in {}	{}后用完
+1 reset left to use	还可重置 1 次
+{} resets left to use	还可重置 {} 次
+No AI limits yet	暂无 AI 额度
+They show here once Codex, the Claude app or Claude Code was used on this PC.	在此电脑上使用过 Codex、Claude 应用或 Claude Code 后，额度会显示在这里。
+Limit	额度
+Session	会话
+Week	每周
+{} d	{} 天
+{} d {} h	{} 天 {} 小时
+{} ago	{}前
+{}% left	剩余 {}%
+{}% used	已用 {}%
+limit is back	额度已恢复
+limit nearly used up	额度即将用完
+What is left of your plan, from what Codex writes down on this PC	根据 Codex 在此电脑上的记录，显示套餐剩余额度
+What is left of your plan, from the Claude app and Claude Code on this PC	根据此电脑上的 Claude 应用和 Claude Code，显示套餐剩余额度
+The plans of all accounts you use in it	你在其中使用的所有账户的套餐
+Its status line also tells when limits start over. It never sees your account.	它的状态行还会告知额度何时重置。绝不会读取你的账户。
+Limits from somewhere else	其他来源的额度
+Accounts	账户
+Where each one is shown	各账户的显示位置
+Numbers and rings show	数字和圆环显示
+What is left	剩余额度
+What is used	已用额度
+A plan can have several	一个套餐可能有多项额度
+The most used	用量占比最高
+Tell me about my limits	额度提醒
+When one is nearly used up, and when it is back: while the dock shows them	额度即将用完及恢复时提醒：仅当程序坞显示额度时
+Nothing was changed: its settings couldn't be saved.	未做任何更改：无法保存其设置。
+This copy is only for trying, so it can't be connected.	此副本仅供试用，无法连接。
+Claude Code was not found on this PC.	此电脑上未找到 Claude Code。
+Its settings file can't be read, so it is left alone.	无法读取其设置文件，因此保持不变。
+Not connected. Your own status line would go on, and can be put back at any time.	未连接。你自己的状态行会继续工作，并可随时恢复。
+Connected: limits update while you use it.	已连接：使用时自动更新额度。
+Smooth is connected, and what it is told is read here too.	Smooth 已连接，其收到的内容也会在此读取。
+It is connected to a program that isn't there any more.	它连接到的程序已不存在。
+Connected through a command of your own.	已通过你自己的命令连接。
+No limits in there	未找到额度信息
+1 account	1 个账户
+{} accounts	{} 个账户
+Copy a path or an address first, then press the button. An address is kept encrypted.	先复制路径或地址，再按按钮。地址会加密保存。
+Checking the address…	正在检查地址…
+Found: its limits are in the list now.	已找到：其额度已在列表中。
+The clipboard has no path of a file and no address.	剪贴板中没有文件路径或地址。
+Only addresses that start with https:// work.	仅支持以 https:// 开头的地址。
+There is no such file.	文件不存在。
+There are no limits behind that address.	该地址没有额度信息。
+That address didn't answer.	该地址无响应。
+That one is here already.	该来源已添加。
+Up to 8 addresses can be read.	最多可读取 8 个地址。
+Paste path or address	粘贴路径或地址
+Copy an example	复制示例
+On the dock	程序坞
+In the tab	标签页
+None found yet.	尚未找到。
+A click always shows everything	点击即可查看全部详情
+Only rings	仅圆环
+Numbers	显示数字
+Names too	显示名称

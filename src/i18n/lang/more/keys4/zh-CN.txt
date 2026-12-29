@@ -1,0 +1,2 @@
+Win+Comma	Win+逗号
+Opens and closes these settings	打开和关闭此设置窗口

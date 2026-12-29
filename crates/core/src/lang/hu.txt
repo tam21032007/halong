@@ -1,0 +1,11 @@
+@add_today = ma
+@add_tomorrow = holnap
+@add_after_tomorrow = holnapután
+@add_days = hétfő, hétfőn | kedd, kedden | szerda, szerdán | csütörtök, csütörtökön | péntek, pénteken | szombat, szombaton | vasárnap
+@add_clock = óra, órakor, ó
+@add_am = reggel, délelőtt, de
+@add_pm = délután, este, du
+@add_hours = ó, óra, órás
+@add_minutes = p, perc, perces
+@add_seconds = mp, másodperc
+@add_timer = időzítő

@@ -1,0 +1,2 @@
+Win+Comma	Win+Vírgula
+Opens and closes these settings	Abre e fecha estas configurações

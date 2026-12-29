@@ -1,0 +1,6 @@
+Menu	Menu
+Restart Explorer	Redémarrer l’Explorateur
+Restart Explorer? Open folders will close.	Redémarrer l’Explorateur ? Les dossiers se fermeront.
+What is on the dock	Contenu du dock
+Windows tools	Outils Windows
+today	aujourd'hui

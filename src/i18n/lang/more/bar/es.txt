@@ -1,0 +1,16 @@
+How full it is	Lo llena que está
+A ring for each plan that empties as you use it	Un anillo por plan que se vacía a medida que lo usas
+The drive Windows is on	La unidad en la que está Windows
+Disk shows	El disco muestra
+How much room is left, or how busy it is	Cuánto espacio queda o lo ocupado que está
+Free space	Espacio libre
+Activity	Actividad
+Shows while an app uses it	Se muestra mientras una app la usa
+Icons bounce	Los iconos rebotan
+When pressed, and until an app has opened	Al pulsarlos y hasta que se abre la app
+Processor	Procesador
+{} active	activo al {}
+free	libres
+When in the way	Cuando estorbe
+Processor and memory together	Procesador y memoria juntos
+On one island; off: one each	En una isla; si no, una cada uno

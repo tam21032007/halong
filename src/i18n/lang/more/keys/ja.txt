@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	アイランド、ドック、このウィンドウの大きさ
+Small	小
+Large	大
+Larger	特大
+In place of the Windows key	Windows キーの代わり
+If yours is broken: for Start and every shortcut	キーが壊れているとき、スタートと全ショートカットに
+Right Alt	右 Alt
+Left Alt	左 Alt
+Right Ctrl	右 Ctrl

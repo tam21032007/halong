@@ -1,0 +1,8 @@
+Movement	動態效果
+Springy swings a little past its end and back	「彈性」會稍微超過終點再彈回
+Springy	彈性
+Bars follow the sound	音柱隨聲音起伏
+Off: they only look alive, and use no processor time	關閉：它們只是看起來在動，不占用處理器
+Liquid	液態
+Edge like a lens	像透鏡的邊緣
+Light follows the pointer	光線跟隨指標

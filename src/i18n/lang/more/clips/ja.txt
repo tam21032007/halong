@@ -1,0 +1,29 @@
+Another app is using the clipboard	別のアプリがクリップボードを使用しています
+Arrow	矢印
+Blur	ぼかし
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	色をクリック  ·  矢印キーで 1 ピクセルずつ移動  ·  Esc
+Code from {}	{} からのコード
+Colour	色
+Ctrl+V puts it where you want it	Ctrl+V で好きな場所に貼り付けられます
+Delete	削除
+Drag it anywhere	好きな場所へドラッグ
+Draw on it	書き込む
+How long they wait	待つ時間
+It is no longer there	見つかりません
+Keep nothing from {}	{} のコピーを保存しない
+Longer while the pointer is on one	ポインターを合わせている間は長くなります
+Next kind	次の種類
+Not saved yet. Close it once more to leave it.	まだ保存されていません。もう一度閉じると破棄します。
+Only copy	コピーのみ
+Open link	リンクを開く
+Pen	ペン
+Picture	画像
+Rectangle	四角形
+Redo	やり直し
+Save	保存
+Screenshots wait on the island	スクリーンショットをアイランドで待たせる
+The file was moved or deleted	ファイルが移動または削除されました
+The picture can't be opened	画像を開けません
+Thickness	太さ
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	チャットへドラッグ、書き込み、削除ができます。Win+Shift+S やほかのツールで撮ったものも対象です
+Undo	元に戻す

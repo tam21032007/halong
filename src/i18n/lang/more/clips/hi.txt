@@ -1,0 +1,29 @@
+Another app is using the clipboard	कोई दूसरा ऐप क्लिपबोर्ड का उपयोग कर रहा है
+Arrow	तीर
+Blur	धुंधला करें
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	किसी रंग पर क्लिक करें  ·  तीर कुंजियाँ एक पिक्सेल आगे बढ़ाती हैं  ·  Esc
+Code from {}	{} से कोड
+Colour	रंग
+Ctrl+V puts it where you want it	Ctrl+V इसे आपकी मनचाही जगह पर चिपकाता है
+Delete	हटाएँ
+Drag it anywhere	इसे कहीं भी खींचें
+Draw on it	इस पर बनाएँ
+How long they wait	वे कितनी देर रुकते हैं
+It is no longer there	यह अब वहाँ नहीं है
+Keep nothing from {}	{} से कुछ न रखें
+Longer while the pointer is on one	जब तक पॉइंटर ऊपर है, तब तक और देर
+Next kind	अगला प्रकार
+Not saved yet. Close it once more to leave it.	अभी सहेजा नहीं गया। छोड़ने के लिए फिर से बंद करें।
+Only copy	केवल कॉपी करें
+Open link	लिंक खोलें
+Pen	पेन
+Picture	चित्र
+Rectangle	आयत
+Redo	फिर से करें
+Save	सहेजें
+Screenshots wait on the island	स्क्रीनशॉट आइलैंड पर रुकते हैं
+The file was moved or deleted	फ़ाइल को स्थानांतरित किया गया या हटा दिया गया
+The picture can't be opened	चित्र नहीं खोला जा सकता
+Thickness	मोटाई
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	चैट में खींचने, उन पर बनाने या हटाने के लिए; Win+Shift+S और दूसरे टूल वाले भी
+Undo	पूर्ववत करें

@@ -1,0 +1,25 @@
+Smooth is still running	Smooth अभी भी चल रहा है
+The dock starts by itself once Smooth has ended	Smooth के बंद होते ही डॉक अपने आप शुरू हो जाएगा
+Only one program can take the taskbar's place, so the dock waits	केवल एक प्रोग्राम टास्कबार की जगह ले सकता है, इसलिए डॉक प्रतीक्षा करता है
+Quit Smooth	Smooth बंद करें
+It starts again when you next sign in, unless you turn that off in its settings	अगली बार साइन इन करने पर यह फिर शुरू होगा, जब तक आप इसे इसकी सेटिंग में बंद न करें
+Waiting for Smooth to end…	Smooth के बंद होने की प्रतीक्षा…
+Smooth didn't end. Quit it from its own menu.	Smooth बंद नहीं हुआ। इसे इसके अपने मेनू से बंद करें।
+Smooth has ended	Smooth बंद हो गया है
+Settings from Smooth	Smooth की सेटिंग
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	इसके पिन किए गए ऐप, बार, मौसम और AI सीमाएँ; इसकी अपनी फ़ाइलें वैसी ही रहती हैं
+Take over	अपनाएँ
+Nothing could be read from Smooth's settings	Smooth की सेटिंग से कुछ भी पढ़ा नहीं जा सका
+{} settings taken over; the ones before are in the folder before-smooth	{} सेटिंग अपनाई गईं; पहले वाली before-smooth फ़ोल्डर में हैं
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	पहले Smooth बंद करें। Windows का टास्कबार अभी उसके पास है, और वह पहले कैसा था यह सिर्फ़ Halong जानता है।
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	Windows का टास्कबार अभी वापस नहीं लाया जा सकता, इसलिए कुछ भी नहीं हटाया गया। एक मिनट बाद फिर कोशिश करें।
+Nothing was changed: what your status line was before can't be found any more.	कुछ नहीं बदला गया: आपकी स्टेटस लाइन पहले क्या थी, यह अब नहीं मिल रहा।
+A thin line covers no tabs	पतली लाइन टैब नहीं ढकती
+New songs briefly	नया गाना थोड़ी देर
+Music stays	संगीत बना रहे
+Reset settings	सेटिंग्स रीसेट करें
+Your data, pins, name, language and AI accounts stay	आपका डेटा, पिन किए ऐप, नाम, भाषा और AI खाते बने रहते हैं
+Reset	रीसेट करें
+Reset now	अभी रीसेट करें
+Everything else goes back to how it was at first. Go on?	बाकी सब शुरू जैसा हो जाएगा। जारी रखें?
+Reset. The settings from before are in the folder before-reset	रीसेट हो गया। पहले वाली सेटिंग before-reset फ़ोल्डर में हैं

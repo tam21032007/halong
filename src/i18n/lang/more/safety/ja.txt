@@ -1,0 +1,25 @@
+Smooth is still running	Smooth はまだ動いています
+The dock starts by itself once Smooth has ended	Smooth が終了すると、ドックは自動的に始まります
+Only one program can take the taskbar's place, so the dock waits	タスクバーを置き換えられるのは 1 つのプログラムだけなので、ドックは待機します
+Quit Smooth	Smooth を終了
+It starts again when you next sign in, unless you turn that off in its settings	Smooth の設定でオフにしない限り、次のサインイン時にまた起動します
+Waiting for Smooth to end…	Smooth の終了を待っています…
+Smooth didn't end. Quit it from its own menu.	Smooth が終了しませんでした。Smooth のメニューから終了してください。
+Smooth has ended	Smooth は終了しました
+Settings from Smooth	Smooth の設定
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	ピン留めしたアプリ、バー、天気、AI の上限。Smooth のファイルはそのまま残ります
+Take over	引き継ぐ
+Nothing could be read from Smooth's settings	Smooth の設定から何も読み取れませんでした
+{} settings taken over; the ones before are in the folder before-smooth	{} 件の設定を引き継ぎました。以前の設定は before-smooth フォルダーにあります
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	先に Smooth を終了してください。Windows のタスクバーは今 Smooth が使っていて、元の状態を知っているのは Halong だけです。
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	今は Windows のタスクバーを元に戻せないため、何も削除していません。1 分ほどしてからもう一度お試しください。
+Nothing was changed: what your status line was before can't be found any more.	変更されていません。以前のステータスラインが見つかりません。
+A thin line covers no tabs	細い線はタブを隠しません
+New songs briefly	新しい曲だけ少し表示
+Music stays	音楽は残す
+Reset settings	設定をリセット
+Your data, pins, name, language and AI accounts stay	データ、ピン留め、名前、言語、AI アカウントはそのまま残ります
+Reset	リセット
+Reset now	今すぐリセット
+Everything else goes back to how it was at first. Go on?	それ以外はすべて最初の状態に戻ります。続けますか？
+Reset. The settings from before are in the folder before-reset	リセットしました。以前の設定は before-reset フォルダーにあります

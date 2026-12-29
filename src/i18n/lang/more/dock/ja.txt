@@ -1,0 +1,14 @@
+This window stays where it is	このウィンドウは動かせません
+It runs as administrator, so Windows does not let others move it.	管理者として実行されているため、ほかのアプリからは移動できません。
+Change icon…	アイコンを変更…
+Original icon	元のアイコンに戻す
+Hide from the dock	ドックに表示しない
+Put under ^	^ の中に入れる
+Keep on the dock	ドックに残す
+Choose an icon	アイコンを選択
+Pictures and programs	画像とプログラム
+Today's total, while the Screen time tab counts it	スクリーン タイム タブが記録している間の、今日の合計
+Hidden from the dock	ドックで非表示のアプリ
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	ドックのアプリを右クリックすると非表示にできます。呼び出しがあると、確認するまで表示されます。
+No app is hidden.	非表示のアプリはありません。
+Click to show it	クリックして表示

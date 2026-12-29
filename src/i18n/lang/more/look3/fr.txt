@@ -1,0 +1,47 @@
+Home	Accueil
+Dark colours	Couleurs sombres
+Capture	Capturer
+Pick colour	Pipette
+Airplane	Avion
+Hotspot	Point d'accès
+Nearby share	Proximité
+Captions	Sous-titres
+HDR	HDR
+Show on the dock	Afficher sur le dock
+More sound settings	Plus de paramètres de son
+Windows hides the networks	Windows masque les réseaux
+Windows may ask for your location first	Windows peut d'abord demander votre position
+Dark	Sombre
+Quiet	Silencieux
+Refresh	Actualiser
+Play through	Sortie audio
+Mode	Mode
+Plan	Plan d'alimentation
+Nothing is playing	Aucune lecture
+No output	Aucune sortie
+Network	Réseau
+Pin icons	Épingler les icônes
+In the background	En arrière-plan
+App in the background	Application en arrière-plan
+{} is listening	{} utilise le micro
+Works the hardest	Utilisent le plus le CPU
+Takes the most memory	Utilisent le plus de mémoire
+in use	utilisés
+AI limits	Limites IA
+what is left	ce qu'il reste
+what is used	ce qui est utilisé
+Choose sources	Choisir les sources
+Last seen {}	Vu pour la dernière fois {}
+at this pace runs out in {}	épuisé à ce rythme dans {}
+Feels like	Ressenti
+Wind	Vent
+Humidity	Humidité
+{} mph	{} mph
+{} km/h	{} km/h
+{0} free of {1}	{0} libres sur {1}
+Free up space	Libérer de l'espace
+Download	Téléchargement
+Upload	Envoi
+Nothing recorded that day	Rien d'enregistré ce jour-là
+There are no pictures yet	Pas encore d'images
+Personalisation	Personnalisation

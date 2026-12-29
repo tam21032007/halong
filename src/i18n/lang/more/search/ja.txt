@@ -1,0 +1,19 @@
+Command	コマンド
+Tab on the island	アイランドのタブ
+Timer: {}	タイマー: {}
+{} s	{} 秒
+Colour picker	カラーピッカー
+Game	ゲーム
+Open window	開いているウィンドウ
+Open in the browser	ブラウザーで開く
+Press again to confirm	もう一度押すと実行します
+Open file location	ファイルの場所を開く
+App settings	アプリの設定
+Copy the path	パスをコピー
+Uninstall {}?	{} をアンインストールしますか？
+It goes at once, with everything it has kept	保存したものも含めて、すぐに削除されます
+Its own uninstaller opens	アプリ自身のアンインストーラーが開きます
+Uninstalling…	アンインストール中…
+Documents	ドキュメント
+Search the web with	ウェブ検索に使うサービス
+Stop the timer	タイマーを停止

@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	灵动岛、程序坞和此窗口的大小
+Small	小
+Large	大
+Larger	特大
+In place of the Windows key	代替 Windows 键
+If yours is broken: for Start and every shortcut	键坏了时使用：打开“开始”和所有快捷键
+Right Alt	右 Alt
+Left Alt	左 Alt
+Right Ctrl	右 Ctrl

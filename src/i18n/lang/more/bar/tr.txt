@@ -1,0 +1,16 @@
+How full it is	Ne kadar dolu olduğu
+A ring for each plan that empties as you use it	Her plan için, kullandıkça boşalan bir halka
+The drive Windows is on	Windows'un bulunduğu sürücü
+Disk shows	Disk şunu gösterir
+How much room is left, or how busy it is	Ne kadar yer kaldığı veya ne kadar meşgul olduğu
+Free space	Boş alan
+Activity	Etkinlik
+Shows while an app uses it	Bir uygulama kullanırken görünür
+Icons bounce	Simgeler zıplar
+When pressed, and until an app has opened	Basıldığında ve uygulama açılana kadar
+Processor	İşlemci
+{} active	{} etkin
+free	boş
+When in the way	Yolu kapattığında
+Processor and memory together	İşlemci ve bellek birlikte
+On one island; off: one each	Tek adada; kapalıyken ayrı ayrı

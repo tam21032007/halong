@@ -1,0 +1,25 @@
+Smooth is still running	O Smooth ainda está em execução
+The dock starts by itself once Smooth has ended	O dock inicia sozinho assim que o Smooth for encerrado
+Only one program can take the taskbar's place, so the dock waits	Só um programa pode substituir a barra de tarefas, por isso o dock espera
+Quit Smooth	Encerrar o Smooth
+It starts again when you next sign in, unless you turn that off in its settings	Ele volta a iniciar na próxima vez que você entrar, a menos que isso seja desativado nas configurações dele
+Waiting for Smooth to end…	Aguardando o Smooth encerrar…
+Smooth didn't end. Quit it from its own menu.	O Smooth não foi encerrado. Encerre-o pelo próprio menu dele.
+Smooth has ended	O Smooth foi encerrado
+Settings from Smooth	Configurações do Smooth
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	Os apps fixados, a barra, o clima e os limites de IA; os arquivos dele ficam como estão
+Take over	Importar
+Nothing could be read from Smooth's settings	Não foi possível ler nada das configurações do Smooth
+{} settings taken over; the ones before are in the folder before-smooth	{} configurações importadas; as anteriores estão na pasta before-smooth
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	Encerre o Smooth primeiro. Ele está com a barra de tarefas do Windows agora, e só o Halong sabe como ela era antes.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	Não é possível trazer a barra de tarefas do Windows de volta no momento, então nada foi removido. Tente de novo em um minuto.
+Nothing was changed: what your status line was before can't be found any more.	Nada foi alterado: não dá mais para encontrar como era sua linha de status antes.
+A thin line covers no tabs	Uma linha fina não cobre abas
+New songs briefly	Música nova por instantes
+Music stays	A música fica
+Reset settings	Redefinir as configurações
+Your data, pins, name, language and AI accounts stay	Seus dados, apps fixados, nome, idioma e contas de IA são mantidos
+Reset	Redefinir
+Reset now	Redefinir agora
+Everything else goes back to how it was at first. Go on?	Todo o resto volta a ser como no início. Continuar?
+Reset. The settings from before are in the folder before-reset	Redefinido. As configurações anteriores estão na pasta before-reset

@@ -1,0 +1,29 @@
+Another app is using the clipboard	Ứng dụng khác đang dùng bảng nhớ tạm
+Arrow	Mũi tên
+Blur	Làm mờ
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	Nhấp để lấy màu  ·  Phím mũi tên dịch từng điểm ảnh  ·  Esc
+Code from {}	Mã từ {}
+Colour	Màu
+Ctrl+V puts it where you want it	Nhấn Ctrl+V để dán vào nơi bạn muốn
+Delete	Xóa
+Drag it anywhere	Kéo đến bất cứ đâu
+Draw on it	Vẽ lên ảnh
+How long they wait	Chờ trong bao lâu
+It is no longer there	Không còn ở đó nữa
+Keep nothing from {}	Không giữ gì từ {}
+Longer while the pointer is on one	Lâu hơn khi con trỏ đang ở trên ảnh
+Next kind	Loại tiếp theo
+Not saved yet. Close it once more to leave it.	Chưa lưu. Đóng thêm lần nữa để bỏ.
+Only copy	Chỉ sao chép
+Open link	Mở liên kết
+Pen	Bút
+Picture	Ảnh
+Rectangle	Hình chữ nhật
+Redo	Làm lại
+Save	Lưu
+Screenshots wait on the island	Ảnh chụp chờ trên island
+The file was moved or deleted	Tệp đã được di chuyển hoặc bị xóa
+The picture can't be opened	Không mở được ảnh
+Thickness	Độ dày
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	Để kéo vào khung chat, vẽ lên hoặc xóa; cả ảnh chụp bằng Win+Shift+S và công cụ khác
+Undo	Hoàn tác

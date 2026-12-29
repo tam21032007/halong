@@ -1,0 +1,52 @@
+Power	पावर
+Efficiency	किफ़ायत
+Balanced	संतुलित
+Performance	प्रदर्शन
+More power settings	अधिक पावर सेटिंग
+Plugged in	प्लग इन है
+On battery	बैटरी पर
+{} left	{} बाकी
+Windows didn't change it	Windows ने इसे नहीं बदला
+Password	पासवर्ड
+Show password	पासवर्ड दिखाएँ
+Couldn't connect: check the password	कनेक्ट नहीं हुआ: पासवर्ड जाँचें
+Windows keeps the password, Halong doesn't	पासवर्ड Windows रखता है, Halong नहीं
+More	अधिक
+Page {}	पृष्ठ {}
+On this PC	इस PC पर
+Choose a folder	फ़ोल्डर चुनें
+Folder with your wallpapers	आपके वॉलपेपर वाला फ़ोल्डर
+Your own wallpapers	आपके अपने वॉलपेपर
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	वॉलपेपर टैब के लिए एक फ़ोल्डर, Pictures\Wallpapers के अलावा
+None chosen	कोई नहीं चुना
+No pictures were found on this PC	इस PC पर कोई चित्र नहीं मिला
+This picture isn't there any more	यह चित्र अब वहाँ नहीं है
+For the themes without one of their own	जिन थीम का अपना एक्सेंट नहीं है, उनके लिए
+Agents in T3 Code	T3 Code के एजेंट
+When one asks something or fails	जब कोई कुछ पूछे या विफल हो
+When needed	ज़रूरत होने पर
+Also when done	पूरा होने पर भी
+Waiting for your answer	आपके जवाब का इंतज़ार
+Waiting for your permission	आपकी अनुमति का इंतज़ार
+Stopped by an error	त्रुटि से रुका
+Finished	पूरा हुआ
+At work	काम कर रहा है
+Open the island	आइलैंड खोलें
+Close the island	आइलैंड बंद करें
+Play or pause	चलाएँ या रोकें
+Next	अगला
+Previous	पिछला
+Next month	अगला महीना
+Previous month	पिछला महीना
+Position in the song	गाने में स्थान
+Another player	दूसरा प्लेयर
+Open the player	प्लेयर खोलें
+Mute	म्यूट करें
+Mute this app	यह ऐप म्यूट करें
+Pin	पिन करें
+Unpin	अनपिन करें
+Keep no copies of this app	इस ऐप की कॉपी न रखें
+Stop	रोकें
+open	खुला है
+Battery	बैटरी
+Icon by the clock	घड़ी के पास का आइकन

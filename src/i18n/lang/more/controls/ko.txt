@@ -1,0 +1,52 @@
+Power	전원
+Efficiency	절전
+Balanced	균형 조정
+Performance	고성능
+More power settings	추가 전원 설정
+Plugged in	전원 연결됨
+On battery	배터리 사용 중
+{} left	{} 남음
+Windows didn't change it	Windows에서 변경하지 않았습니다
+Password	암호
+Show password	암호 표시
+Couldn't connect: check the password	연결할 수 없음: 암호를 확인하세요
+Windows keeps the password, Halong doesn't	암호는 Windows에만 저장되고 Halong에는 남지 않습니다
+More	더 보기
+Page {}	{}페이지
+On this PC	이 PC
+Choose a folder	폴더 선택
+Folder with your wallpapers	배경 화면이 있는 폴더
+Your own wallpapers	내 배경 화면
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	배경 화면 탭에 쓸 폴더(Pictures\Wallpapers 외에)
+None chosen	선택 안 함
+No pictures were found on this PC	이 PC에서 사진을 찾을 수 없습니다
+This picture isn't there any more	이 사진은 더 이상 없습니다
+For the themes without one of their own	자체 강조 색이 없는 테마에 적용됩니다
+Agents in T3 Code	T3 Code의 에이전트
+When one asks something or fails	질문이 있거나 실패했을 때
+When needed	필요할 때
+Also when done	완료될 때도
+Waiting for your answer	답변 대기 중
+Waiting for your permission	권한 승인 대기 중
+Stopped by an error	오류로 중단됨
+Finished	완료
+At work	작업 중
+Open the island	아일랜드 열기
+Close the island	아일랜드 닫기
+Play or pause	재생 또는 일시 중지
+Next	다음
+Previous	이전
+Next month	다음 달
+Previous month	이전 달
+Position in the song	곡 재생 위치
+Another player	다른 플레이어
+Open the player	플레이어 열기
+Mute	음소거
+Mute this app	이 앱 음소거
+Pin	고정
+Unpin	고정 해제
+Keep no copies of this app	이 앱의 복사 내용 보관 안 함
+Stop	중지
+open	열려 있음
+Battery	배터리
+Icon by the clock	시계 옆 아이콘

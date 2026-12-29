@@ -1,0 +1,8 @@
+Movement	תנועה
+Springy swings a little past its end and back	קפיצי עובר מעט את הסוף וחוזר
+Springy	קפיצי
+Bars follow the sound	הפסים עוקבים אחר הצליל
+Off: they only look alive, and use no processor time	כבוי: הם רק נראים חיים ואינם צורכים זמן מעבד
+Liquid	נוזלית
+Edge like a lens	שוליים כמו עדשה
+Light follows the pointer	האור עוקב אחרי הסמן

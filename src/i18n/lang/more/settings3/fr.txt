@@ -1,0 +1,157 @@
+12 h	12 h
+24 h	24 h
+A JSON file or an https:// address	Un fichier JSON ou une adresse https://
+The picture on the desktop; a click shows others	L'image du bureau ; un clic en montre d'autres
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Un dock de verre à la place de la barre des tâches, et en haut de l'écran un îlot qui devient ce dont vous avez besoin : musique, notes, minuteur, ce que vous avez copié.
+A second page in the Widgets tab	Une deuxième page dans l'onglet Widgets
+Add a calendar	Ajouter un calendrier
+All on main	Tout au principal
+All shortcuts	Tous les raccourcis
+Along the edge of the glass, while the pointer is on it	Le long du bord du verre, tant que le pointeur est dessus
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.	Les effets d'animation sont désactivés dans Windows : les titres longs restent immobiles et, avec « Comme Windows », tout apparaît d'un coup.
+Another copy of this program is connected.	Une autre copie de ce programme est connectée.
+Any program or script can write one	N'importe quel programme ou script peut l'écrire
+App with several windows	Application avec plusieurs fenêtres
+Apps in the background	Apps en arrière-plan
+Arrow for the other icons	Flèche pour les autres icônes
+Basics	Essentiels
+Be there right after signing in	Prêt dès l'ouverture de session
+Beside the clock	À côté de l'horloge
+Beside the clock; asked for every half hour	À côté de l'horloge ; demandée toutes les demi-heures
+Beside the time; Windows means your short date	À côté de l'heure ; « Windows » désigne votre date courte
+Calendars	Calendriers
+Colour from the album cover	Couleur de la pochette d'album
+Continue	Continuer
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out	Les copies des gestionnaires de mots de passe sont masquées et chiffrées ; la page Presse-papiers permet de les exclure
+Disks	Disques
+Down and up, every second	Descendant et montant, chaque seconde
+Drag islands along the dock to arrange them.	Faites glisser les îlots le long du dock pour les ranger.
+Drop down from the island	Descendre de l'îlot
+Everything here can be undone with one click.	Tout est réversible en un clic.
+Find files	Rechercher des fichiers
+Floating panels	Panneaux flottants
+For the name under Weather and accounts	Pour le nom indiqué sous « Météo et comptes »
+For the town under Weather and accounts	Pour la ville indiquée sous « Météo et comptes »
+For the wave, the line and the card of the music	Pour l'onde, la ligne et la carte de la musique
+Four drops	Quatre gouttes
+From other programs	D'autres programmes
+From this PC	De ce PC
+Go on with its settings, and end it	Continuer avec ses réglages et le fermer
+Good to know	Bon à savoir
+Greeting	Salutation
+Hide by itself	Masquer automatiquement
+Home panel	Accueil
+How busy it is, with its last minute	Son activité, avec la dernière minute
+How deep should it go?	Quel niveau d'intégration ?
+How much to show	Niveau de détail
+How should it look?	Quel style préférez-vous ?
+In the greeting; empty: as your account is called	Dans la salutation ; vide : le nom de votre compte
+Its own	Le sien
+Its own is one panel for both, with your pins, all apps and power	Le sien réunit les deux, avec vos épinglés, toutes les applications et l'alimentation
+Its settings are here now, and it ends	Ses réglages sont ici maintenant, et il se ferme
+Keys of its own	Ses propres touches
+Let me choose	Me laisser choisir
+Let's go	C'est parti
+Live	En direct
+Live blurs what is behind; wallpaper costs less	Le fond d'écran est plus léger
+Live window switcher; type to filter, Del closes	Sélecteur en direct ; tapez pour filtrer, Suppr ferme
+Lyrics	Paroles
+Maximised windows fill the screen	Les fenêtres agrandies remplissent l'écran
+Monday	Lundi
+Motion	Animations
+Name of an installed font; empty for the system one	Nom d'une police installée ; vide pour la police système
+Network speed	Débit du réseau
+New window of that app	Nouvelle fenêtre de cette app
+Next one	La suivante
+No account, no tracking, everything stays on this PC	Sans compte ni pistage, tout reste sur ce PC
+Not saved. This program can't write to its folder: {}	Non enregistré. Le programme ne peut pas écrire dans son dossier : {}
+Off: a thin line	Désactivé : une ligne fine
+On every screen	Sur tous les écrans
+On the dock of each screen	Sur le dock de chaque écran
+Only its own	Les siennes
+Only read: your calendar is never changed.	Lecture seule : votre calendrier n'est jamais modifié.
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.	Seulement ce que vous activez ou ajoutez : la météo (Open-Meteo), les paroles (LRCLIB), les calendriers et limites aux adresses ajoutées, les contributions publiques sur GitHub, et les fonds d'écran de Wallhaven, Picsum et Bing quand vous les regardez. Les recherches web s'ouvrent dans votre navigateur.
+Open Start and the window switcher from here	Ouvrent le menu Démarrer et le sélecteur de fenêtres d'ici
+Open a result as administrator	Ouvrir un résultat en administrateur
+Open apps	Applications ouvertes
+Open folder	Ouvrir le dossier
+Open or switch to an app on the dock	Ouvrir une application du dock ou y passer
+Open panels without moving the icons on the dock	Ouvrir les panneaux sans déplacer les icônes du dock
+Open settings	Ouvrir les paramètres
+Opening and closing	Ouverture et fermeture
+Opens Start and search from here, and so does Win+S	Ouvre le menu Démarrer et la recherche d'ici, tout comme Win+S
+Place on the screen	Position à l'écran
+Position	Position
+Privacy	Confidentialité
+Private .ics address from Google, Outlook or Apple	Adresse .ics privée de Google, Outlook ou Apple
+Quit at any time and your taskbar comes back	Quittez à tout moment pour retrouver votre barre Windows
+Remember what I copy	Mémoriser ce que je copie
+Remembers what you copied	Mémorise ce que vous copiez
+Replace the taskbar	Remplacer la barre des tâches
+Replace the taskbar to choose them here.	Remplacez la barre des tâches pour les choisir ici.
+Screenshots	Captures d'écran
+Scroll long titles	Faire défiler les titres longs
+Search for a town	Rechercher une ville
+Shape and size	Forme et taille
+Shortcuts	Raccourcis
+Show all apps	Afficher toutes les applications
+Show names while pointing	Afficher les noms au survol
+Show recent files	Afficher les fichiers récents
+Shows public contributions of this user	Affiche les contributions publiques de ce compte
+Smooth is on this PC	Smooth est sur ce PC
+Solid	Uni
+Something else	Autre source
+Start and Search open	Démarrer et la recherche ouvrent
+Start and search	Démarrer et recherche
+Start's mark	Symbole de Démarrer
+Starts from here, Quick Controls or Search	Démarre d'ici, des Contrôles rapides ou de la recherche
+Sunday	Dimanche
+Switch windows	Changer de fenêtre
+Taken over from Windows	Repris de Windows
+The AI tab	L'onglet IA
+The Windows key opens Start and search	La touche Windows ouvre Démarrer et la recherche
+The Windows taskbar comes back at once	La barre Windows réapparaît immédiatement
+The Windows taskbar hides while this runs	La barre des tâches de Windows est masquée tant que ce programme tourne
+The ^ beside the clock; without it they are under Quick Controls	Le ^ à côté de l'horloge ; sans lui, elles sont dans les Contrôles rapides
+The clock opens	L'horloge ouvre
+The island opens on	L'îlot s'ouvre sur
+The island shows the volume instead of the Windows bubble	L'îlot affiche le volume à la place de la bulle de Windows
+The last tab	Le dernier onglet
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.	Ni compte ni suivi. Les notes, le presse-papiers et le temps d'écran restent dans un seul dossier sur ce PC et ne sont jamais envoyés.
+Timer and focus	Minuteur et concentration
+To do	À faire
+Town	Ville
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.	Tapez un calcul pour le résoudre, « minuteur 10 » pour lancer un minuteur, ou « yt », « gh », « wiki » ou « maps » et quelques mots pour y chercher.
+Typeface	Police
+User name	Nom d'utilisateur
+Uses the index Windows already keeps	Utilise l'index déjà maintenu par Windows
+Volume keys	Touches de volume
+Weather and accounts	Météo et comptes
+Weather comes from Open-Meteo once you choose one	La météo provient d'Open-Meteo une fois choisie
+Week starts on	La semaine commence le
+Welcome	Bienvenue
+What a click does	Ce que fait un clic
+What goes online	Ce qui accède au réseau
+What is on it	Ce qu'il contient
+What stays here	Ce qui reste ici
+What they do	Ce qu'ils font
+What to call you	Comment vous appeler
+What you copied	Ce que vous avez copié
+What you copied, with pictures and a search	Historique du presse-papiers avec images et recherche
+When it shows	Quand il s'affiche
+Where the numbers come from	Source des données
+Which limit	Limite affichée
+While a window that runs as administrator is in front, Windows keeps these keys to itself.	Quand une fenêtre administrateur est au premier plan, Windows conserve ces touches.
+While an app has an unread notification or flashes	Tant qu'une application a une notification non lue ou clignote
+While it is closed	Tant qu'il est fermé
+Windows key	Touche Windows
+Windows key and Alt+Tab	Touche Windows et Alt+Tab
+Windows logo	Logo Windows
+Windows shows its own banners too	Windows affiche aussi ses propres bannières
+Windows' own	Celui de Windows
+Windows' own switch: new ones wait quietly	L'interrupteur de Windows : les nouvelles attendent en silence
+Without them only the pinned ones; search still finds everything	Sans elles, seules les épinglées s'affichent ; la recherche trouve toujours tout
+You can change all of this later in settings.	Vous pourrez tout modifier plus tard dans les paramètres.
+You can switch them off there	Vous pouvez les y désactiver
+Your data	Vos données
+Apps	Applications

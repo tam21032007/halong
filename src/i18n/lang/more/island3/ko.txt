@@ -1,0 +1,18 @@
+Good morning	좋은 아침이에요
+Good afternoon	좋은 오후예요
+Good evening	좋은 저녁이에요
+Good night	편안한 밤 되세요
+{} agents wait for you	에이전트 {}개가 기다리는 중
+Nothing planned	예정된 일정 없음
+Add to today: lunch 13:00	오늘 일정 추가: 점심 13:00
+Add to this day: lunch 13:00	이날 일정 추가: 점심 13:00
+Later	나중에
+Earlier	이전
+Whole month	한 달 전체
+Nothing here yet	아직 아무것도 없습니다
+What you copy waits here for you	복사한 내용이 여기에 표시됩니다
+Show everything	모두 보기
+Stash	복사함
+All done	모두 완료했습니다
+Write down what you must not forget	잊지 말아야 할 일을 적어 두세요
+Timer: 1h 30…	타이머: 1h 30…

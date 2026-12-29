@@ -1,0 +1,52 @@
+Power	צריכת חשמל
+Efficiency	חיסכון
+Balanced	מאוזן
+Performance	ביצועים
+More power settings	עוד הגדרות חשמל
+Plugged in	מחובר לחשמל
+On battery	על סוללה
+{} left	נותרו {}
+Windows didn't change it	Windows לא שינה את זה
+Password	סיסמה
+Show password	הצג סיסמה
+Couldn't connect: check the password	החיבור נכשל: בדוק את הסיסמה
+Windows keeps the password, Halong doesn't	Windows שומר את הסיסמה, Halong לא
+More	עוד
+Page {}	עמוד {}
+On this PC	במחשב הזה
+Choose a folder	בחר תיקייה
+Folder with your wallpapers	תיקייה עם תמונות הרקע שלך
+Your own wallpapers	תמונות הרקע שלך
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	תיקייה לכרטיסיית תמונות הרקע, בנוסף ל-Pictures\Wallpapers
+None chosen	לא נבחרה תיקייה
+No pictures were found on this PC	לא נמצאו תמונות במחשב הזה
+This picture isn't there any more	התמונה הזו כבר לא שם
+For the themes without one of their own	לערכות נושא ללא צבע הדגשה משלהן
+Agents in T3 Code	סוכנים ב-T3 Code
+When one asks something or fails	כשאחד מהם שואל משהו או נכשל
+When needed	כשצריך
+Also when done	גם בסיום
+Waiting for your answer	ממתין לתשובה שלך
+Waiting for your permission	ממתין לאישור שלך
+Stopped by an error	נעצר בגלל שגיאה
+Finished	הסתיים
+At work	עובד
+Open the island	פתח את האי
+Close the island	סגור את האי
+Play or pause	נגן או השהה
+Next	הבא
+Previous	הקודם
+Next month	החודש הבא
+Previous month	החודש הקודם
+Position in the song	מיקום בשיר
+Another player	נגן אחר
+Open the player	פתח את הנגן
+Mute	השתק
+Mute this app	השתק את היישום הזה
+Pin	הצמד
+Unpin	בטל הצמדה
+Keep no copies of this app	אל תשמור העתקות מהיישום הזה
+Stop	עצור
+open	פתוח
+Battery	סוללה
+Icon by the clock	סמל ליד השעון

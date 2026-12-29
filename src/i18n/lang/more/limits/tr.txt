@@ -1,0 +1,62 @@
+resets in {}	{} sonra yenilenir
+just reset	az önce yenilendi
+runs out in {}	{} sonra biter
+1 reset left to use	1 sıfırlama hakkı
+{} resets left to use	{} sıfırlama hakkı
+No AI limits yet	Henüz yapay zekâ limiti yok
+They show here once Codex, the Claude app or Claude Code was used on this PC.	Bu bilgisayarda Codex, Claude uygulaması veya Claude Code kullanılınca burada görünür.
+Limit	Limit
+Session	Oturum
+Week	Hafta
+{} d	{} gün
+{} d {} h	{} gün {} sa
+{} ago	{} önce
+{}% left	%{} kaldı
+{}% used	%{} kullanıldı
+limit is back	limit yenilendi
+limit nearly used up	limit dolmak üzere
+What is left of your plan, from what Codex writes down on this PC	Codex'in bu bilgisayara yazdıklarından planınızda kalan
+What is left of your plan, from the Claude app and Claude Code on this PC	Bu bilgisayardaki Claude uygulaması ve Claude Code'dan planınızda kalan
+The plans of all accounts you use in it	İçinde kullandığınız tüm hesapların planları
+Its status line also tells when limits start over. It never sees your account.	Durum satırı, limitlerin ne zaman yenileneceğini de söyler. Hesabınız asla okunmaz.
+Limits from somewhere else	Başka bir kaynaktan limitler
+Accounts	Hesaplar
+Where each one is shown	Her birinin gösterildiği yer
+Numbers and rings show	Sayılar ve halkalar
+What is left	Kalan
+What is used	Kullanılan
+A plan can have several	Bir planın birden çok limiti olabilir
+The most used	En çok kullanılan
+Tell me about my limits	Limitlerimi bildir
+When one is nearly used up, and when it is back: while the dock shows them	Biri dolmak üzereyken ve yenilenince: Dock bunları gösterirken
+Nothing was changed: its settings couldn't be saved.	Hiçbir şey değişmedi: ayarları kaydedilemedi.
+This copy is only for trying, so it can't be connected.	Bu kopya yalnızca denemek içindir, bağlanamaz.
+Claude Code was not found on this PC.	Bu bilgisayarda Claude Code bulunamadı.
+Its settings file can't be read, so it is left alone.	Ayar dosyası okunamıyor, bu yüzden dokunulmuyor.
+Not connected. Your own status line would go on, and can be put back at any time.	Bağlı değil. Kendi durum satırınız çalışmayı sürdürür ve istediğiniz an geri alınabilir.
+Connected: limits update while you use it.	Bağlı: kullandıkça limitler güncellenir.
+Smooth is connected, and what it is told is read here too.	Smooth bağlı, ona bildirilenler burada da okunur.
+It is connected to a program that isn't there any more.	Artık var olmayan bir programa bağlı.
+Connected through a command of your own.	Kendi komutunuz üzerinden bağlı.
+No limits in there	Limit bilgisi yok
+1 account	1 hesap
+{} accounts	{} hesap
+Copy a path or an address first, then press the button. An address is kept encrypted.	Önce bir yol veya adres kopyalayın, sonra düğmeye basın. Adresler şifreli saklanır.
+Checking the address…	Adres denetleniyor…
+Found: its limits are in the list now.	Bulundu: limitleri artık listede.
+The clipboard has no path of a file and no address.	Panoda dosya yolu veya adres yok.
+Only addresses that start with https:// work.	Yalnızca https:// ile başlayan adresler kullanılabilir.
+There is no such file.	Böyle bir dosya yok.
+There are no limits behind that address.	Bu adreste limit bilgisi yok.
+That address didn't answer.	Bu adres yanıt vermedi.
+That one is here already.	Bu zaten ekli.
+Up to 8 addresses can be read.	En fazla 8 adres okunabilir.
+Paste path or address	Yol veya adres yapıştır
+Copy an example	Örnek kopyala
+On the dock	Dock'ta
+In the tab	Sekmede
+None found yet.	Henüz bulunamadı.
+A click always shows everything	Tıklayınca her zaman her şey görünür
+Only rings	Yalnızca halkalar
+Numbers	Sayılar
+Names too	Adlar da

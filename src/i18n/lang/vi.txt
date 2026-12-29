@@ -1,0 +1,770 @@
+# Halong translations: Tiếng Việt (Vietnamese) (vi)
+#
+# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# Keep every {} : a number or a name goes there. You may move it within the sentence,
+# or write {0}, {1}... to put the values in another order.
+# Lines starting with # are comments. Text with no line here shows in English.
+# Don't translate Halong, Windows, or names of other products.
++{} background	+{} chạy nền
++{} more	+{} nữa
+0 min	0 phút
+1 event	1 sự kiện
+7 days	7 ngày
+A note before events	Nhắc nhở trước sự kiện
+A round button in the corner of the screen, or a strip at the end of the dock	Nút tròn ở góc màn hình, hoặc một dải ở cuối dock
+AI	AI
+About this PC	Thông tin về máy này
+Accessibility	Trợ năng
+Activation	Kích hoạt
+Airplane mode	Chế độ máy bay
+All	Tất cả
+All apps	Tất cả ứng dụng
+All day	Cả ngày
+Allow it in Windows Settings › Privacy & security › Notifications	Cho phép trong Cài đặt Windows › Quyền riêng tư & bảo mật › Thông báo
+Alt+`	Alt+`
+Alt+Space	Alt+Space
+Always	Luôn luôn
+Animation speed	Tốc độ hoạt ảnh
+Anime	Anime
+App	Ứng dụng
+Appearance	Giao diện
+Apps, Windows settings and your files, by name	Ứng dụng, cài đặt Windows và tệp của bạn, theo tên
+Area	Vùng
+Auto	Tự động
+Auto-hide	Tự động ẩn
+Background	Nền
+Battery opens	Nhấp vào pin để mở
+Black	Đen
+Bluetooth	Bluetooth
+Bluetooth and devices	Bluetooth & thiết bị
+Bluetooth devices	Thiết bị Bluetooth
+Bluetooth is off	Bluetooth đang tắt
+Bottom	Dưới
+Brightness	Độ sáng
+Built-in screen	Màn hình tích hợp
+Click	Nhấp chuột
+Ctrl+Shift+Space	Ctrl+Shift+Space
+Cut	Cắt
+Device Manager	Trình quản lý thiết bị
+Disk Management	Quản lý ổ đĩa
+Empty Recycle Bin	Dọn sạch Thùng rác
+Environment variables	Biến môi trường
+Group Policy	Chính sách nhóm
+Hover	Trỏ chuột
+Local Security Policy	Chính sách bảo mật cục bộ
+Network connections	Kết nối mạng
+Open island	Mở island
+Open island key	Phím mở island
+Opens or closes the island from any app	Mở hoặc đóng island từ bất kỳ ứng dụng nào
+Opens with a click; drop files on it to delete them	Mở bằng một cú nhấp; thả tệp vào để xóa
+Paste	Dán
+Point at the closed island, or click it	Trỏ chuột vào island hoặc nhấp vào nó
+Power plans	Gói nguồn điện
+Programs and Features	Chương trình và tính năng
+Recycle Bin	Thùng rác
+Screen {}	Màn hình {}
+Brightness can't be changed on this screen	Không thể đổi độ sáng trên màn hình này
+Busy	Bận
+CPU	CPU
+Calendar	Lịch
+Calm	Êm dịu
+Camera	Camera
+Can't be read	Không đọc được
+Cancel	Hủy
+Caps Lock	Caps Lock
+Cast	Truyền
+Change	Đổi
+Changing…	Đang đổi…
+Check for updates	Kiểm tra cập nhật
+Checking the link…	Đang kiểm tra liên kết…
+Choose files	Chọn tệp
+City	Thành phố
+Clear	Xóa
+Clear all	Xóa tất cả
+Clear all?	Xóa tất cả?
+Clear sky	Trời quang
+Clear unpinned?	Xóa các mục chưa ghim?
+Clear?	Xóa?
+Clicking an item also pastes it where you were typing	Nhấp vào một mục sẽ dán luôn vào chỗ bạn đang gõ
+Clipboard	Bảng nhớ tạm
+Clipboard history	Lịch sử bảng nhớ tạm
+Clipboard history, screenshots and wallpapers	Lịch sử bảng nhớ tạm, ảnh chụp màn hình và hình nền
+Clipboard settings	Cài đặt bảng nhớ tạm
+Clock	Đồng hồ
+Close	Đóng
+Close after leaving	Đóng sau khi rời đi
+Close all windows	Đóng tất cả cửa sổ
+Close window	Đóng cửa sổ
+Closed corners	Góc khi đóng
+Closed height	Chiều cao khi đóng
+Clock size	Kích thước đồng hồ
+Closed width	Chiều rộng khi đóng
+Closing…	Đang đóng…
+Cloudy	Nhiều mây
+Color filters	Bộ lọc màu
+Colors	Màu sắc
+Connect	Kết nối
+Connected	Đã kết nối
+Connected, secured	Đã kết nối, có bảo mật
+Convert	Chuyển đổi
+Convert files	Chuyển đổi tệp
+Converted	Đã chuyển đổi
+Copied, and kept in the Tools tab	Đã sao chép và lưu trong tab Công cụ
+Copy	Sao chép
+Copy screenshots	Sao chép ảnh chụp màn hình
+Copy text, links, pictures or files and they show up here	Sao chép văn bản, liên kết, ảnh hoặc tệp và chúng sẽ hiện ở đây
+Copy the ICS link, then press Paste link.	Sao chép liên kết ICS, rồi nhấn Dán liên kết.
+Copy the link, then press Paste link.	Sao chép liên kết, rồi nhấn Dán liên kết.
+Copy “Secret address in iCal format”, then press Paste link.	Sao chép “Địa chỉ bí mật ở định dạng iCal” (“Secret address in iCal format”), rồi nhấn Dán liên kết.
+Couldn't be opened	Không thể mở
+Couldn't keep a copy of your own wallpaper, so nothing was changed	Không thể lưu bản sao hình nền của bạn nên chưa có gì thay đổi
+Couldn't save the picture	Không thể lưu ảnh
+Couldn't save the picture: {}	Không thể lưu ảnh: {}
+Counts an app's new notifications on its icon	Hiện số thông báo mới của ứng dụng trên biểu tượng của nó
+Ctrl+Print Screen	Ctrl+Print Screen
+Ctrl+Shift+S	Ctrl+Shift+S
+Ctrl+Space	Ctrl+Space
+DISK	ĐĨA
+Daily	Hằng ngày
+Data folder	Thư mục dữ liệu
+Data usage	Mức sử dụng dữ liệu
+Date and time	Ngày & giờ
+Date on the island's clock	Ngày trên đồng hồ của island
+Day and month	Ngày và tháng
+Default apps	Ứng dụng mặc định
+Delete it?	Xóa mục này?
+Delete settings and history too	Xóa cả cài đặt và lịch sử
+Disconnect	Ngắt kết nối
+Display	Hiển thị
+Drag all	Kéo tất cả
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Kéo chọn một vùng, hoặc nhấp vào cửa sổ  ·  Enter chụp toàn bộ  ·  Esc
+Drive {}	Ổ đĩa {}
+Drives	Ổ đĩa
+Drizzle	Mưa phùn
+Drop files here	Thả tệp vào đây
+Drop pictures, videos or documents here	Thả ảnh, video hoặc tài liệu vào đây
+Duplicate	Lặp lại
+Dynamic Island and dock	Dynamic Island và dock
+Empty pill	Viên trống
+End	Kết thúc
+End task	Kết thúc tác vụ
+Energy saver	Tiết kiệm điện
+Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter để mở  ·  Ctrl+Enter hiện thư mục  ·  Esc để đóng
+Every screen	Mọi màn hình
+Extend	Mở rộng
+Fetched from LRCLIB using only the song title and artist	Lấy từ LRCLIB chỉ bằng tên bài hát và nghệ sĩ
+File shelf	Ngăn tệp
+Files	Tệp
+Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).
+Floating	Nổi
+Fog	Sương mù
+Folder	Thư mục
+Folder with 1 item	Thư mục có 1 mục
+Folder with 10,000 items or more	Thư mục có từ 10.000 mục trở lên
+Folder with {} items	Thư mục có {} mục
+Follow mouse	Theo chuột
+Fonts	Phông chữ
+Force end	Buộc kết thúc
+Forest	Rừng
+Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
+Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
+From the section you switch "Daily" on for in the Wallpapers tab	Từ mục bạn bật “Hằng ngày” trong tab Hình nền
+GPU	GPU
+Game Mode	Chế độ trò chơi
+Games and videos get the whole screen	Trò chơi và video chiếm toàn màn hình
+Gap from edge	Khoảng cách từ cạnh
+Gap from top	Khoảng cách từ trên
+General	Chung
+Get LibreOffice	Tải LibreOffice
+Getting today's pictures…	Đang lấy ảnh hôm nay…
+Ghibli	Ghibli
+GitHub couldn't be asked	Không thể kết nối với GitHub
+Glass	Kính
+Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook hoặc Todoist, qua liên kết bí mật của chúng
+Graphite	Than chì
+Hang from the edge like the notch, or float above it	Treo từ cạnh như notch, hoặc nổi phía trên
+Hanging	Treo
+Hanging joins the top edge like a laptop notch	Dạng treo nối liền cạnh trên như notch của laptop
+Heavy rain	Mưa lớn
+Hidden (password). Click to copy it again.	Đã ẩn (mật khẩu). Nhấp để sao chép lại.
+Hidden on screen and encrypted for your Windows account	Được ẩn trên màn hình và mã hóa cho tài khoản Windows của bạn
+Hide in fullscreen	Ẩn khi toàn màn hình
+Hide the dock	Ẩn dock
+Hold it down and drag	Giữ và kéo
+How fast the dock and the island move	Dock và island chuyển động nhanh hay chậm
+How long the pointer rests before it opens	Thời gian con trỏ dừng trước khi mở
+How long volume, caps lock… popups stay	Popup âm lượng, caps lock… hiện trong bao lâu
+How thick the dock is	Độ dày của dock
+Icon size	Kích thước biểu tượng
+Icon zoom	Phóng to biểu tượng
+Icons grow under the pointer	Biểu tượng phóng to dưới con trỏ
+Images	Ảnh
+In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Trong Explorer và trên màn hình nền; phím mũi tên để chuyển tiếp, Space hoặc Esc để đóng
+In {} days	Sau {} ngày
+Install	Cài đặt
+Install and restart	Cài đặt và khởi động lại
+Install update	Cài đặt bản cập nhật
+Installed apps	Ứng dụng đã cài đặt
+Installing. Windows asks for your permission for notifications…	Đang cài đặt. Windows sẽ xin phép bạn cho thông báo…
+Installing…	Đang cài đặt…
+Into Word it needs Office or LibreOffice	Để chuyển sang Word cần có Office hoặc LibreOffice
+Into another format	Sang định dạng khác
+Island	Island
+Island in the music's colour	Đổi màu island theo nhạc
+It couldn't be put in that folder: {}	Không thể đặt vào thư mục đó: {}
+It couldn't be saved	Không thể lưu
+It couldn't be started: {}	Không thể khởi động: {}
+It is in {}	Nằm trong {}
+It starts with Windows, for this account only.	Chạy cùng Windows, chỉ cho tài khoản này.
+It stays on your PC. Off in Settings, Tabs.	Dữ liệu chỉ lưu trên máy. Bạn có thể tắt tính năng này trong Cài đặt › Tab.
+Items to keep	Số mục lưu giữ
+Its settings and history are gone too.	Cài đặt và lịch sử của nó cũng đã bị xóa.
+Its settings are kept for the next time.	Cài đặt của nó được giữ lại cho lần sau.
+Keep on the shelf	Giữ trên ngăn tệp
+Keep password copies	Lưu cả mật khẩu đã sao chép
+Keep pill	Giữ nguyên
+Keep what you copy	Lưu những gì bạn sao chép
+Kept in the Tools tab	Được lưu trong tab Công cụ
+Language	Ngôn ngữ
+Language and region	Ngôn ngữ & vùng
+Last: {}	Gần nhất: {}
+Last: {} · {}	Gần nhất: {} · {}
+Left	Trái
+LibreOffice couldn't convert that file	LibreOffice không thể chuyển đổi tệp đó
+LibreOffice isn't there any more	LibreOffice không còn ở đó nữa
+LibreOffice took too long	LibreOffice mất quá nhiều thời gian
+Light	Sáng
+Line on Show desktop	Vạch của nút Hiện màn hình nền
+Links	Liên kết
+Live captions	Phụ đề trực tiếp
+Loading controls…	Đang tải các điều khiển…
+Location	Vị trí
+Lock screen	Màn hình khóa
+Look for updates	Tìm bản cập nhật
+Looking outside…	Đang tải thông tin thời tiết…
+Looking…	Đang tìm…
+Lower shows more of what is behind the island and the dock	Càng thấp, kính càng trong
+Magnifier	Kính lúp
+Main screen	Màn hình chính
+Make it…	Chuyển sang…
+Make them… (one PDF for all)	Chuyển sang… (gộp thành một tệp PDF)
+Measuring…	Đang đo…
+Memory	Bộ nhớ
+Microphone	Micrô
+Microphone in use	Micrô đang được dùng
+Microphone is muted	Micrô đang tắt tiếng
+Microphone mute	Tắt tiếng micrô
+Middle-click closes an app	Nhấp chuột giữa để đóng ứng dụng
+Minimal	Tối giản
+Mirror Windows notifications in the island	Hiện thông báo của Windows ngay trên island
+Mobile hotspot	Điểm phát sóng di động
+Mobile hotspot isn't available on this connection	Điểm phát sóng di động không khả dụng trên kết nối này
+Mono audio	Âm thanh đơn âm
+More Bluetooth settings	Cài đặt Bluetooth khác
+More Wi-Fi settings	Cài đặt Wi-Fi khác
+More accessibility settings	Cài đặt trợ năng khác
+More apps	Thêm ứng dụng
+More display settings	Cài đặt màn hình khác
+More files	Thêm tệp
+Mostly clear	Phần lớn trời quang
+Mouse	Chuột
+Move	Di chuyển
+Multitasking	Đa nhiệm
+Music	Nhạc
+Muted	Đã tắt tiếng
+Muted apps	Ứng dụng đã tắt thông báo
+NET	MẠNG
+NPU	NPU
+Narrator	Trình tường thuật
+Nature	Thiên nhiên
+Nearby sharing	Chia sẻ lân cận
+Needs Office or LibreOffice (free)	Cần Office hoặc LibreOffice (miễn phí)
+Needs a password: opening Windows' Wi-Fi list	Cần mật khẩu: đang mở danh sách Wi-Fi của Windows
+Network and internet	Mạng & Internet
+New note	Ghi chú mới
+New notifications from your apps show up here	Thông báo mới từ ứng dụng của bạn sẽ hiện ở đây
+New wallpaper every day	Hình nền mới mỗi ngày
+Next to the original, which is unchanged	Lưu cạnh tệp gốc và giữ nguyên tệp gốc
+Next: {}	Tiếp theo: {}
+Night light	Ánh sáng đêm
+Night light can't be changed on this Windows build	Không thể đổi Ánh sáng đêm trên bản dựng Windows này
+No Wi-Fi adapter	Không có bộ điều hợp Wi-Fi
+No lyrics for this track	Không có lời cho bài hát này
+No matches	Không có kết quả khớp
+No more fit	Không còn chỗ chứa thêm
+No networks found	Không tìm thấy mạng nào
+No output device	Không có thiết bị đầu ra
+No paired devices	Không có thiết bị đã ghép nối
+No place by that name	Không có địa điểm nào mang tên đó
+No screenshot	Không thể chụp màn hình
+No sound device	Không có thiết bị âm thanh
+No wireless displays found	Không tìm thấy màn hình không dây
+None. Use the bell-off button on a notification to mute its app.	Không có. Dùng nút chuông gạch chéo trên thông báo để tắt thông báo của ứng dụng đó.
+Normal	Bình thường
+Not all converted	Chưa chuyển đổi hết
+Not available	Không khả dụng
+Not converted	Chưa chuyển đổi
+Not converted: {}	Chưa chuyển đổi: {}
+Not converted: {} and {} more	Chưa chuyển đổi: {} và {} tệp khác
+Not read yet	Chưa đọc
+Not set up	Chưa thiết lập
+Not saved. There is a mistake in config.toml.	Chưa lưu. Có lỗi trong config.toml.
+Not supported on this Windows build	Không được hỗ trợ trên bản dựng Windows này
+Not there now	Hiện không còn ở đó
+Notch	Notch
+Notes	Ghi chú
+Nothing came out of that file	Không lấy được gì từ tệp đó
+Nothing copied yet	Chưa sao chép gì
+Nothing counted here yet	Chưa ghi nhận thời gian sử dụng
+Nothing playing	Không có gì đang phát
+Notification access is off	Quyền truy cập thông báo đang tắt
+Notifications	Thông báo
+Notifications aren't set up: {}. You can do it later in the Notifications tab.	Thông báo chưa được thiết lập: {}. Bạn có thể làm sau trong tab Thông báo.
+Notifications couldn't be set up: {}	Không thể thiết lập thông báo: {}
+Notifications in the island	Thông báo trong island
+Notifications need your permission	Thông báo cần được bạn cho phép
+Notifications: not set up yet: see the Notifications tab	Thông báo: chưa thiết lập: xem tab Thông báo
+Notifications: set up	Thông báo: đã thiết lập
+Ocean	Đại dương
+Off	Tắt
+Off: nothing is counted. It never leaves your PC.	Khi tắt, thời gian sử dụng không được ghi lại. Dữ liệu chỉ lưu trên máy.
+Office couldn't be started	Không thể khởi động Office
+Office couldn't convert that file	Office không thể chuyển đổi tệp đó
+Office took too long	Office mất quá nhiều thời gian
+On	Bật
+On GitHub, every hour; they are installed when you say so	Kiểm tra trên GitHub mỗi giờ. Chỉ cài đặt khi bạn đồng ý
+On the island, 10 minutes before each one starts	Trên island, 10 phút trước khi mỗi sự kiện bắt đầu
+On the left, under “Settings for my calendars”, pick a calendar.	Ở bên trái, dưới “Cài đặt cho lịch của tôi” (“Settings for my calendars”), hãy chọn một lịch.
+One moment	Chờ một chút
+Only icons on the buttons	Nút chỉ có biểu tượng
+Only open apps	Đang mở
+Opacity	Độ đục của kính
+Open	Mở
+Open Google Calendar's settings with the button below.	Mở cài đặt Google Calendar bằng nút bên dưới.
+Open Outlook's shared calendar settings with the button below.	Mở cài đặt lịch chia sẻ của Outlook bằng nút bên dưới.
+Open Todoist's integration settings with the button below.	Mở cài đặt tích hợp của Todoist bằng nút bên dưới.
+Open after hovering	Mở sau khi trỏ vào
+Open config file	Mở tệp cấu hình
+Open corners	Góc khi mở
+Open data folder	Mở thư mục dữ liệu
+Open height	Chiều cao khi mở
+Open network	Mạng mở
+Open width	Chiều rộng khi mở
+Open {}	Mở {}
+Opens the Search tab from any app	Mở tab Tìm kiếm từ mọi ứng dụng
+Over maximised windows	Trên cửa sổ phóng to
+PC screen only	Chỉ màn hình PC
+Paired	Đã ghép nối
+Partly cloudy	Có mây rải rác
+Paste link	Dán liên kết
+Paste on click	Dán khi nhấp
+Pause notch	Tạm dừng island
+Paused	Đã tạm dừng
+Permission wasn't given	Chưa được cấp quyền
+Photos	Ảnh
+Pick an area or a window, from any app	Chọn một vùng hoặc cửa sổ, từ bất kỳ ứng dụng nào
+Pin to taskbar	Ghim vào dock
+Pinned items are always kept	Các mục đã ghim luôn được giữ lại
+Halong Settings	Cài đặt Halong
+Halong Setup	Trình cài đặt Halong
+Halong is removed	Đã gỡ Halong
+Halong is running	Halong đang chạy
+Halong is still in use: {}	Halong vẫn đang được sử dụng: {}
+Halong is still running and couldn't be closed: {}	Halong vẫn đang chạy và không thể đóng: {}
+Halong isn't in that folder any more	Halong không còn trong thư mục đó nữa
+Halong needs Windows 11, or Windows 10 version 2004 or later.	Halong cần Windows 11, hoặc Windows 10 phiên bản 2004 trở lên.
+Popup time	Thời gian hiện popup
+Power and battery	Nguồn & pin
+Press Enter to save	Nhấn Enter để lưu
+Preview files with Space	Xem trước tệp bằng Space
+Printers and scanners	Máy in & máy quét
+Privacy and security	Quyền riêng tư & bảo mật
+Project	Chiếu
+Push the pointer against the edge to bring the dock back	Đẩy con trỏ vào cạnh màn hình để hiện lại dock
+Quick	Nhanh
+Slow	Chậm
+Quick Controls	Điều khiển nhanh
+Quit	Thoát
+RAM	RAM
+Rain	Mưa
+Recent	Gần đây
+Recovery	Khôi phục
+Reminder	Lời nhắc
+Remote Desktop	Máy tính từ xa
+Remove	Gỡ
+Remove Halong	Gỡ Halong
+Remove Halong from this PC?	Gỡ Halong khỏi máy này?
+Removing. Windows may ask for your permission…	Đang gỡ. Windows có thể xin phép bạn…
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Đặt con trỏ lên island ở đầu màn hình để mở nó. Nó chạy cùng Windows; điều đó và mọi thứ khác đều nằm trong Cài đặt của nó.
+Restart	Khởi động lại
+Restart this program	Khởi động lại chương trình
+Right	Phải
+Rose	Hồng
+Same as Windows	Giống Windows
+Saved as {}	Đã lưu thành {}
+Saved just now	Vừa lưu xong
+Saved {} ago	Đã lưu {} trước
+Say Yes when Windows asks	Chọn Có khi Windows hỏi
+Screen	Màn hình
+Screen time	Thời gian sử dụng
+Screens	Màn hình
+Screenshot	Ảnh chụp màn hình
+Screenshot key	Phím chụp màn hình
+Screenshot taken	Đã chụp màn hình
+Scroll over the dock to turn the volume	Cuộn trên dock để chỉnh âm lượng
+Search	Tìm kiếm
+Search key	Phím tìm kiếm
+Search the web for “{}”	Tìm “{}” trên web
+Second screen only	Chỉ màn hình thứ hai
+Secured	Có bảo mật
+Select all	Chọn tất cả
+Set up	Thiết lập
+Setting up	Đang thiết lập
+Settings	Cài đặt
+Settings and clipboard history live here	Cài đặt và lịch sử bảng nhớ tạm được lưu ở đây
+Settings error	Lỗi cài đặt
+Shape	Hình dạng
+Show Windows taskbar	Hiện thanh tác vụ Windows
+Show Windows' taskbar	Hiện thanh tác vụ của Windows
+Show desktop	Hiện màn hình nền
+Show hidden icons	Hiện biểu tượng ẩn
+Show it	Hiện
+Show notch	Hiện island
+Show notifications	Hiện thông báo
+Show tray icon	Hiện biểu tượng khay hệ thống
+Showers	Mưa rào
+Shows when it's muted or in use	Hiện khi micrô bị tắt tiếng hoặc đang được dùng
+Sign-in options	Tùy chọn đăng nhập
+Size	Kích thước
+Snow	Tuyết
+Solid when closed	Không trong suốt khi đóng
+Some files are still in use: {}	Một số tệp vẫn đang được sử dụng: {}
+Sound	Âm thanh
+Sound devices	Thiết bị âm thanh
+Space	Vũ trụ
+Speakers	Loa
+Start	Start
+Start settings	Cài đặt Start
+Start with Windows	Chạy cùng Windows
+Startup apps	Ứng dụng khởi động
+Sticky keys	Phím cố định
+Sticky keys aren't available	Phím cố định không khả dụng
+Stopped; the rest wasn't converted	Đã dừng; phần còn lại chưa được chuyển đổi
+Storage	Lưu trữ
+Sunset	Hoàng hôn
+Synced lyrics	Lời bài hát đồng bộ
+System properties	Thuộc tính hệ thống
+Tabs	Tab
+Task Manager	Trình quản lý tác vụ
+Task Manager order	Thứ tự Trình quản lý tác vụ
+Task Manager rows	Số hàng Trình quản lý tác vụ
+Taskbar	Dock
+Taskbar settings	Cài đặt thanh tác vụ
+Tasks	Việc cần làm
+Temperature	Nhiệt độ
+Text	Văn bản
+Text size	Cỡ chữ
+That PDF can't be read	Không đọc được PDF đó
+That calendar is here already.	Lịch đó đã có ở đây rồi.
+That device can only be connected from Windows' Bluetooth settings	Thiết bị đó chỉ có thể kết nối từ cài đặt Bluetooth của Windows
+That didn't work	Không thành công
+That file can't be read	Không đọc được tệp đó
+That file has a password	Tệp đó có mật khẩu
+That file has no name	Tệp đó không có tên
+That folder can't be written to	Không thể ghi vào thư mục đó
+That isn't a calendar link: copy the link first, then press Paste link.	Đó không phải liên kết lịch: hãy sao chép liên kết trước, rồi nhấn Dán liên kết.
+That kind of file can't be converted	Không thể chuyển đổi loại tệp đó
+That link gives a web page, not a calendar: copy the secret (iCal) address.	Liên kết đó trả về một trang web, không phải lịch: hãy sao chép địa chỉ bí mật (iCal).
+That picture couldn't be written	Không thể ghi ảnh đó
+That time is over	Thời điểm đó đã qua
+The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
+Song title on the closed island	Tên bài hát trên island khi đóng
+Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa
+The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
+The last ones show here	Ảnh gần đây sẽ hiện ở đây
+The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
+The picture service didn't answer	Dịch vụ ảnh không phản hồi
+The shelf is full	Ngăn tệp đã đầy
+The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
+The update is being fetched again	Bản cập nhật đang được tải lại
+The weather service didn't answer	Dịch vụ thời tiết không phản hồi
+The window couldn't be opened.	Không thể mở cửa sổ.
+Theme	Chủ đề
+Themes	Chủ đề
+Then go to another folder or app and drag them out again	Sau đó chuyển sang thư mục hoặc ứng dụng khác và kéo chúng ra lại
+There is no room for the pictures	Không đủ chỗ cho các ảnh
+There is no room to work in	Không thể tạo thư mục tạm
+There is no update	Không có bản cập nhật
+There is no wallpaper of your own to go back to	Không có hình nền riêng của bạn để quay lại
+These never pop up	Thông báo của chúng không bao giờ hiện lên
+Thin line	Đường mỏng
+Thin line thickness	Độ dày đường mỏng
+Thin line while music plays	Đường mỏng khi đang phát nhạc
+This file can't be made into that format	Không thể chuyển tệp này sang định dạng đó
+This file can't be read: {}	Không đọc được tệp này: {}
+This file couldn't be converted	Không thể chuyển đổi tệp này
+This file isn't whole ({} names)	Tệp này không đầy đủ ({} tên)
+This is Halong {}	Đây là Halong {}
+This is the newest	Bạn đang dùng phiên bản mới nhất
+This needs Microsoft Office or LibreOffice	Cần có Microsoft Office hoặc LibreOffice
+Thunderstorm	Dông
+Time's up	Hết giờ
+Timer	Hẹn giờ
+To drag out again anywhere	Để kéo ra lại ở bất cứ đâu
+To {}  ·  {}%	Đến {}  ·  {}%
+Today	Hôm nay
+Today {} to {}	Hôm nay {} đến {}
+Today's	Của hôm nay
+Tomorrow	Ngày mai
+Tools	Công cụ
+Top	Trên
+Touchpad	Bàn di chuột
+Town or city	Thị trấn hoặc thành phố
+Troubleshoot	Khắc phục sự cố
+Try again	Thử lại
+Try another word, or another tab	Thử từ khác, hoặc tab khác
+Turn auto-hide off	Tắt tự động ẩn
+Turn auto-hide on	Bật tự động ẩn
+Turn on location for desktop apps to see networks	Bật vị trí cho ứng dụng máy tính để xem các mạng
+Turn on the color filter shortcut in Settings once	Hãy bật phím tắt bộ lọc màu trong Cài đặt một lần
+Type your town to see it here	Nhập tên thành phố để xem thời tiết
+Typing	Nhập liệu
+Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	Dưới “Xuất bản lịch” (“Publish a calendar”), chọn một lịch và “Có thể xem tất cả chi tiết” (“Can view all details”), rồi nhấn Xuất bản (Publish).
+Under the record: the apps' icons, without their names	Dưới đĩa nhạc: chỉ biểu tượng ứng dụng, không có tên
+Unknown title	Không rõ tiêu đề
+Unpin from taskbar	Bỏ ghim khỏi dock
+Unread badges	Số chưa đọc
+Until {}	Đến {}
+Untitled window	Cửa sổ không có tiêu đề
+Up to 8 calendars can be followed.	Có thể theo dõi tối đa 8 lịch.
+Update	Cập nhật
+Update ready	Bản cập nhật đã sẵn sàng
+Updated	Đã cập nhật
+Updates	Cập nhật
+Updates come from the Microsoft Store	Bản cập nhật đến từ Microsoft Store
+Use Halong's taskbar	Dùng dock của Halong
+VPN	VPN
+Version {}	Phiên bản {}
+Violet	Tím
+Voice access	Truy nhập bằng giọng nói
+Volume	Âm lượng
+Volume mixer	Bộ trộn âm lượng
+Volume with the wheel	Chỉnh âm lượng bằng con lăn
+Wait for this one first	Hãy đợi mục này xong trước
+Wallpaper	Hình nền
+Wallpapers	Hình nền
+Weather	Thời tiết
+What the closed island shows	Island hiện gì khi đóng
+Whatever you start shows up here	Bạn mở bài nào, bài đó sẽ hiện ở đây
+When nothing is playing	Khi không phát gì
+Where Halong goes	Thư mục cài Halong
+Which monitor shows the island	Màn hình nào hiển thị island
+While something plays	Khi đang phát nhạc
+Wi-Fi	Wi-Fi
+Wi-Fi is off	Wi-Fi đang tắt
+Widgets	Tiện ích
+Windows	Windows
+Windows Security	Bảo mật Windows
+Windows Update	Windows Update
+Windows asks for your permission once	Windows chỉ xin phép bạn một lần
+Windows asks once; Halong then restarts	Windows hỏi một lần; sau đó Halong khởi động lại
+Windows behind don't show through; music colours still do	Ẩn các cửa sổ phía sau nhưng vẫn giữ màu theo nhạc
+Windows can't read that picture	Windows không đọc được ảnh đó
+Windows couldn't join {}	Windows không thể kết nối với {}
+Windows couldn't list Wi-Fi networks	Windows không thể liệt kê các mạng Wi-Fi
+Windows couldn't switch the display mode	Windows không thể chuyển chế độ hiển thị
+Windows didn't allow it just now	Windows vừa không cho phép điều đó
+Windows didn't change the mobile hotspot	Windows không thay đổi điểm phát sóng di động
+Windows didn't take the certificate	Windows không chấp nhận chứng chỉ
+Windows didn't take the picture	Windows không nhận ảnh
+Windows didn't turn {} on	Windows không bật {}
+Windows features	Tính năng Windows
+Windows go under the dock	Cửa sổ nằm dưới dock
+Windows has no support for this file's format	Windows không hỗ trợ định dạng của tệp này
+Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows chưa tìm thấy thiết bị Bluetooth của bạn. Nếu trang Bluetooth của Windows cũng cứ tìm mãi, Windows có thể dò tìm sự cố.
+Windows kept {} on	Windows vẫn giữ {} đang bật
+Windows refused the change	Windows từ chối thay đổi
+Windows refused the change ({})	Windows từ chối thay đổi ({})
+Windows tool	Công cụ Windows
+Windows' folder wasn't found	Không tìm thấy thư mục của Windows
+Windows' picture support is missing	Thiếu hỗ trợ ảnh của Windows
+Windows' search isn't running, so files are left out	Tìm kiếm của Windows không chạy nên các tệp bị bỏ qua
+Without it, the strip lights up only under the pointer	Khi tắt, dải chỉ sáng lên dưới con trỏ
+Working on it…	Đang xử lý…
+Write something down…	Ghi gì đó…
+W{}	Tuần {}
+Yesterday	Hôm qua
+You're all caught up	Bạn đã xem hết rồi
+Your calendars	Lịch của bạn
+Your info	Thông tin của bạn
+Your {} minute timer	Hẹn giờ {} phút của bạn
+Yours	Của bạn
+admin	quản trị
+min	phút
+not on this PC yet	chưa có trên máy này
+now	vừa xong
+permission wasn't given	chưa được cấp quyền
+there is no app to update	không có ứng dụng để cập nhật
+under 1 min	dưới 1 phút
+{} PDFs	{} PDF
+{} a day	{} mỗi ngày
+{} bytes	{} byte
+{} days ago	{} ngày trước
+{} documents	{} tài liệu
+{} events	{} sự kiện
+{} files saved	Đã lưu {} tệp
+{} free	{} trống
+{} h	{} giờ
+{} h {} min	{} giờ {} phút
+{} is out of range	{} nằm ngoài phạm vi
+{} is ready	{} đã sẵn sàng
+{} is taken by another app. Pick other keys in Settings.	{} đang được ứng dụng khác sử dụng. Hãy chọn phím khác trong Cài đặt.
+{} min	{} phút
+{} more, scroll here	{} mục nữa, cuộn ở đây
+{} on the shelf	{} trên ngăn tệp
+{} pictures	{} ảnh
+{} presentations	{} bản trình chiếu
+{} sound files	{} tệp âm thanh
+{} spreadsheets	{} bảng tính
+{} videos	{} video
+{} — {} windows	{} — {} cửa sổ
+{}, feels like {}	{}, cảm giác như {}
+{}: open the island and click Update	{}: mở island và nhấp Cập nhật
+{}d	{}ng
+{}h	{}g
+{}m	{}p
+Accent colour	Màu nhấn
+Fit	Vừa khít
+Fitted to its apps, or along the whole edge like Windows' taskbar	Vừa với ứng dụng, hoặc dài hết cạnh màn hình
+Full over maximised windows	Trải hết khi phóng to
+Full width	Hết cạnh
+Keep room for the island	Chừa chỗ cho island
+Keyboard language	Ngôn ngữ bàn phím
+Length	Chiều dài
+Maximised and snapped windows stop below it	Cửa sổ phóng to và cửa sổ gắn cạnh sẽ dừng bên dưới nó
+Mono	Đơn sắc
+Not connected	Chưa kết nối
+Quick settings	Cài đặt nhanh
+Shown when you have more than one; a click switches	Hiện khi có nhiều ngôn ngữ bàn phím. Nhấp để chuyển ngôn ngữ
+Volume per app	Âm lượng theo ứng dụng
+Wi-Fi or cable	Wi-Fi hoặc cáp
+Network speed always shown	Luôn hiện tốc độ mạng
+Down and up beside the icon, every second	Tốc độ tải xuống và tải lên cạnh biểu tượng, cập nhật mỗi giây
+Its level; a click opens the volume, the wheel over it turns it	Hiện mức âm lượng; nhấp để mở, lăn chuột trên biểu tượng để chỉnh
+Its icon and percentage	Biểu tượng và phần trăm
+Windows blue	Xanh Windows
+Wired	Có dây
+Quick settings button	Nút cài đặt nhanh
+Never	Không bao giờ
+Volume, Wi-Fi and more in one click	Âm lượng, Wi-Fi… trong một cú nhấp
+Desktop PCs only	Chỉ máy tính để bàn
+Find an app	Tìm ứng dụng
+No app matches	Không có ứng dụng nào khớp
+Apps not kept	Ứng dụng bị loại trừ
+Their copies stay out of the history	Nội dung sao chép từ các ứng dụng này sẽ không được lưu vào lịch sử.
+None. Right-click a clipboard item to skip its app.	Chưa có. Nhấp chuột phải vào một mục trong bảng nhớ tạm để loại trừ ứng dụng của nó.
+Ready to paste; each one is saved in your Screenshots folder too	Sẵn sàng để dán; mỗi ảnh cũng được lưu vào thư mục Ảnh chụp màn hình
+Without it, right-click the island for Settings and Quit	Khi tắt, nhấp chuột phải vào island để mở Cài đặt và Thoát
+AI apps on this PC, a website, or any program	Ứng dụng AI trên máy này, một trang web hoặc bất kỳ chương trình nào
+Add a task, e.g. Pay rent friday	Thêm việc, ví dụ: Trả tiền nhà thứ sáu
+Add your own	Thêm mục của bạn
+Apps show up here once they play something.	Ứng dụng sẽ hiện ở đây khi phát gì đó.
+Assistants	Trợ lý
+Automatic	Tự động
+Click one to show or hide it in the AI tab	Nhấp vào một mục để hiện hoặc ẩn trong tab AI
+Click to add	Nhấp để thêm
+It is in the AI tab already.	Đã có trong tab AI.
+Looking for apps on this PC…	Đang tìm ứng dụng trên máy này…
+No AI apps found on this PC.	Không tìm thấy ứng dụng AI nào trên máy này.
+The AI apps on this PC are all in the AI tab.	Mọi ứng dụng AI trên máy này đã có trong tab AI.
+Or copy a website's link or a program's path, then press Paste link.	Hoặc sao chép liên kết trang web hay đường dẫn chương trình, rồi nhấn Dán liên kết.
+Other screen	Màn hình khác
+Player to follow	Trình phát ưu tiên
+The AI tab is full: hide one to add another.	Tab AI đã đầy: ẩn bớt một mục để thêm mục khác.
+The clipboard has no link or program path.	Bảng nhớ tạm không có liên kết hay đường dẫn chương trình.
+The one playing	Ứng dụng đang phát nhạc
+Website	Trang web
+Weekday	Thứ
+When several apps have music, the island shows this one	Khi nhiều ứng dụng cùng phát nhạc, island sẽ hiển thị thông tin từ ứng dụng này
+Pop up when Windows' banners are off	Vẫn hiện khi biểu ngữ của Windows đã tắt
+Turn off an app's banners in Windows to see it only here	Tắt biểu ngữ của một ứng dụng trong Windows để chỉ thấy nó ở đây
+Search on the dock	Tìm kiếm trên dock
+Account settings	Cài đặt tài khoản
+Hibernate	Ngủ đông
+Lock	Khóa
+Move to front	Chuyển lên đầu
+Pin to Start	Ghim vào Start
+Right-click an app to pin it here	Nhấp chuột phải vào một ứng dụng để ghim vào đây
+Run as administrator	Chạy với tư cách quản trị viên
+Show in folder	Hiện trong thư mục
+Shut down	Tắt máy
+Sign out	Đăng xuất
+Sleep	Ngủ
+The button beside Start	Nút bên cạnh Start
+Uninstall	Gỡ cài đặt
+Unpin from Start	Bỏ ghim khỏi Start
+Start on the dock	Start trên dock
+Off: it opens a new window, as on Windows' taskbar	Tắt: mở một cửa sổ mới, như trên thanh tác vụ của Windows
+Off: the Windows key still opens Start	Tắt: phím Windows vẫn mở Start
+Todo	Việc cần làm
+{} done	Đã xong {}
+Clock while music plays	Đồng hồ khi đang phát nhạc
+On the closed island, between the cover and the bars	Trên island khi đóng, giữa ảnh bìa và sóng nhạc
+Disconnected	Đã ngắt kết nối
+When a network connects or disconnects	Khi mạng được kết nối hoặc ngắt kết nối
+Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
+Frequent	Thường dùng
+Pinned	Đã ghim
+Tray icons	Biểu tượng khay hệ thống
+Icons by the clock	Biểu tượng cạnh đồng hồ
+Ticked ones stay on the dock, the others go under ^. Shift+right-click an icon to move it.	Mục được chọn ở lại trên dock, các mục khác nằm dưới ^. Shift + chuột phải vào biểu tượng để chuyển chỗ.
+No app has an icon there now.	Hiện không có ứng dụng nào có biểu tượng ở đó.
+Hidden	Ẩn
+Centred	Căn giữa
+From the top	Từ trên xuống
+Icons on a side dock	Biểu tượng trên dock cạnh
+Start at the top and add below, or centred along the side	Bắt đầu từ trên và thêm xuống dưới, hoặc căn giữa dọc theo cạnh
+Player doesn't report progress	Trình phát không báo cáo tiến độ
+Lyrics on closed island	Lời bài hát trên island khi đóng
+Show the current line on the closed island while playing	Hiện câu đang hát trên island khi đóng
+Always show clock in fullscreen	Luôn hiện đồng hồ khi toàn màn hình
+Keeps the clock pill visible even when a fullscreen app is open	Đồng hồ vẫn hiện cả khi có ứng dụng toàn màn hình
+IME mode	Chế độ IME
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English	Bàn phím Trung, Nhật, Hàn đang gõ chữ của nó hay tiếng Anh
+Which one?	Nơi nào?
+Backup	Bản sao lưu
+Settings, notes, tasks and reminders in one file	Cài đặt, ghi chú, việc cần làm và lời nhắc trong một tệp
+Export	Xuất
+Restore	Khôi phục
+Restore and restart	Khôi phục và khởi động lại
+Saved. Anyone who has the file can read the notes in it.	Đã lưu. Ai có tệp này cũng đọc được ghi chú bên trong.
+This replaces your settings, notes, tasks and reminders.	Thao tác này thay thế cài đặt, ghi chú, việc cần làm và lời nhắc của bạn.
+The backup couldn't be saved.	Không thể lưu bản sao lưu.
+This is no Halong backup, or it is damaged.	Đây không phải bản sao lưu của Halong, hoặc tệp đã hỏng.
+The backup couldn't be restored. Nothing was changed.	Không thể khôi phục bản sao lưu. Chưa có gì thay đổi.
+What's new	Có gì mới
+Back	Quay lại
+Light under the pointer	Ánh sáng dưới con trỏ
+The light square behind the icon you point at	Ô sáng phía sau biểu tượng bạn trỏ vào
+Do not disturb	Không làm phiền
+Month	Tháng
+Year	Năm
+{}% less	Giảm {}%
+{}% more	Tăng {}%
+Same as before	Như trước
+Keep screen time	Lưu thời gian sử dụng
+Older days go at the next start or the next day	Ngày cũ hơn bị xóa khi khởi động lại hoặc sang ngày mới
+2 weeks	2 tuần
+3 months	3 tháng
+1 year	1 năm
+2 years	2 năm
+Compact status icons	Biểu tượng trạng thái gọn hơn
+Less space between the status icons, without smaller icons	Các biểu tượng sát nhau hơn, không nhỏ đi
+Pin lyrics	Ghim lời
+Pin lyrics over maximised windows	Ghim lời bài hát trên cửa sổ phóng to
+Keep closed-island lyrics visible instead of shrinking to a thin line	Island giữ lời bài hát thay vì thu lại thành đường mỏng
+Stay visible on notifications	Giữ hiển thị khi có thông báo
+Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft.	Phần mềm tự do theo giấy phép GPL 3.0. Dự án độc lập, không liên quan đến Microsoft.
+Islands	Các cụm kính rời
+Uninstalled	Đã gỡ cài đặt
+Data & about	Dữ liệu và giới thiệu

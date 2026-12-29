@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	Una isla en lo alto de la pantalla que se convierte en lo que necesitas: música, notas, un temporizador, lo que copiaste.
+While "Replace the taskbar" is off, Windows' own Start opens.	Mientras «Sustituir la barra de tareas» esté desactivado, se abre el Inicio de Windows.

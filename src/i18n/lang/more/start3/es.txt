@@ -1,0 +1,21 @@
+As administrator	Como administrador
+Choose	Elegir
+Clear this list	Vaciar esta lista
+Desktop	Escritorio
+Downloads	Descargas
+File	Archivo
+New window	Nueva ventana
+Nothing found	No se encontró nada
+Pictures	Imágenes
+Result	Resultado
+Search apps, files and the web	Buscar aplicaciones, archivos y en la web
+Search with {}	Buscar con {}
+Take off this list	Quitar de esta lista
+Videos	Vídeos
+Web	Web
+Windows settings	Configuración de Windows
+Search what you copied	Buscar en lo copiado
+1 item	1 elemento
+{} items	{} elementos
+{} characters	{} caracteres
+Right click for more	Clic derecho para más

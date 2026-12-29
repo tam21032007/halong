@@ -1,0 +1,20 @@
+Click to copy	Nhấp để sao chép
+Copied	Đã sao chép
+in {} min	sau {} phút
+starting now	đang bắt đầu
+Camera in use	Camera đang được dùng
+Offer login codes	Lấy mã đăng nhập giúp bạn
+A code from a message is one click from the clipboard	Mã trong tin nhắn hiện to, nhấp một lần là sao chép
+Notification time	Thời gian hiện thông báo
+How long a notification stays on the island	Thông báo ở lại trên island bao lâu
+Microphone and camera in use	Micrô và camera đang được dùng
+A small sign on the closed island while an app listens or watches	Một dấu nhỏ trên island khi có ứng dụng đang nghe hoặc quay
+Microphone and camera	Micrô và camera
+When an app starts to use them	Khi một ứng dụng bắt đầu dùng chúng
+Next event on the closed island	Sự kiện tiếp theo trên island khi đóng
+From an hour before it starts, while nothing plays	Từ một giờ trước khi bắt đầu, khi không phát gì
+Open Windows settings	Mở cài đặt Windows
+Notifications can't be read	Không đọc được thông báo
+This Windows keeps them in another way than expected	Windows này lưu thông báo theo cách khác với dự kiến
+Only on the island	Chỉ hiện trên island
+Windows' own in the corner stays away; calls and alarms still come there	Giấu thông báo ở góc màn hình của Windows; cuộc gọi và báo thức vẫn hiện ở đó

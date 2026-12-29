@@ -1,0 +1,21 @@
+As administrator	En administrateur
+Choose	Choisir
+Clear this list	Vider cette liste
+Desktop	Bureau
+Downloads	Téléchargements
+File	Fichier
+New window	Nouvelle fenêtre
+Nothing found	Aucun résultat
+Pictures	Images
+Result	Résultat
+Search apps, files and the web	Rechercher des apps, des fichiers et sur le web
+Search with {}	Rechercher avec {}
+Take off this list	Retirer de cette liste
+Videos	Vidéos
+Web	Web
+Windows settings	Paramètres Windows
+Search what you copied	Rechercher dans les copies
+1 item	1 élément
+{} items	{} éléments
+{} characters	{} caractères
+Right click for more	Clic droit pour plus

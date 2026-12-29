@@ -1,0 +1,29 @@
+Another app is using the clipboard	Буфер обмена занят другим приложением
+Arrow	Стрелка
+Blur	Размытие
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	Щёлкните цвет  ·  Стрелки сдвигают на один пиксель  ·  Esc
+Code from {}	Код от {}
+Colour	Цвет
+Ctrl+V puts it where you want it	Нажмите Ctrl+V в нужном месте
+Delete	Удалить
+Drag it anywhere	Перетащите в нужное место
+Draw on it	Рисовать на изображении
+How long they wait	Сколько они ждут
+It is no longer there	Элемент больше недоступен
+Keep nothing from {}	Ничего не хранить из {}
+Longer while the pointer is on one	Дольше, пока указатель на снимке
+Next kind	Следующий вид
+Not saved yet. Close it once more to leave it.	Ещё не сохранено. Закройте ещё раз, чтобы отказаться.
+Only copy	Только копировать
+Open link	Открыть ссылку
+Pen	Перо
+Picture	Изображение
+Rectangle	Прямоугольник
+Redo	Повторить
+Save	Сохранить
+Screenshots wait on the island	Снимки экрана ждут на острове
+The file was moved or deleted	Файл перемещён или удалён
+The picture can't be opened	Не удаётся открыть изображение
+Thickness	Толщина
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	Перетащить в чат, порисовать или удалить; также снимки Win+Shift+S
+Undo	Отменить

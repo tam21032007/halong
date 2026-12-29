@@ -1,0 +1,2 @@
+Win+Comma	Win+Virgül
+Opens and closes these settings	Bu ayarları açar ve kapatır

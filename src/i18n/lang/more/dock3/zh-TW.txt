@@ -1,0 +1,6 @@
+Menu	選單
+Restart Explorer	重新啟動檔案總管
+Restart Explorer? Open folders will close.	重新啟動檔案總管？開啟的資料夾會關閉。
+What is on the dock	Dock 上顯示什麼
+Windows tools	Windows 工具
+today	今天

@@ -1,0 +1,2 @@
+Win+Comma	Win+Komma
+Opens and closes these settings	Öffnet und schließt diese Einstellungen

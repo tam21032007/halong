@@ -1,0 +1,20 @@
+Click to copy	按一下即可複製
+Copied	已複製
+in {} min	{} 分鐘後
+starting now	現在開始
+Camera in use	攝影機正在使用
+Offer login codes	提供登入驗證碼
+A code from a message is one click from the clipboard	按一下即可複製訊息中的驗證碼
+Notification time	通知顯示時間
+How long a notification stays on the island	通知在靈動島上停留多久
+Microphone and camera in use	麥克風和攝影機使用提示
+A small sign on the closed island while an app listens or watches	有應用程式在聽或在看時，在收起的靈動島上顯示小圖示
+Microphone and camera	麥克風和攝影機
+When an app starts to use them	當應用程式開始使用它們時
+Next event on the closed island	收起的靈動島上顯示下一個活動
+From an hour before it starts, while nothing plays	開始前一小時起顯示，未播放內容時
+Open Windows settings	開啟 Windows 設定
+Notifications can't be read	無法讀取通知
+This Windows keeps them in another way than expected	此 Windows 儲存通知的方式與預期不同
+Only on the island	只在動態島顯示
+Windows' own in the corner stays away; calls and alarms still come there	隱藏 Windows 在角落的通知；來電和鬧鐘仍會在那裡顯示

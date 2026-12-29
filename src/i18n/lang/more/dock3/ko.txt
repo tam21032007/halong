@@ -1,0 +1,6 @@
+Menu	메뉴
+Restart Explorer	탐색기 다시 시작
+Restart Explorer? Open folders will close.	탐색기를 다시 시작할까요? 열린 폴더가 닫힙니다.
+What is on the dock	독에 표시할 항목
+Windows tools	Windows 도구
+today	오늘

@@ -1,0 +1,8 @@
+Movement	動き
+Springy swings a little past its end and back	「弾む」は少し行き過ぎてから戻ります
+Springy	弾む
+Bars follow the sound	バーが音に合わせて動く
+Off: they only look alive, and use no processor time	オフ：動いているように見せるだけで、プロセッサの時間は使いません
+Liquid	リキッド
+Edge like a lens	レンズのような縁
+Light follows the pointer	光がポインターを追う

@@ -1,0 +1,8 @@
+Movement	हलचल
+Springy swings a little past its end and back	लचीली अपने अंत से थोड़ा आगे जाकर लौटती है
+Springy	लचीली
+Bars follow the sound	बार ध्वनि के साथ चलते हैं
+Off: they only look alive, and use no processor time	बंद: वे केवल जीवंत दिखते हैं और प्रोसेसर का समय नहीं लेते
+Liquid	तरल
+Edge like a lens	लेंस जैसा किनारा
+Light follows the pointer	रोशनी पॉइंटर के साथ चले

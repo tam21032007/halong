@@ -1,0 +1,6 @@
+Menu	תפריט
+Restart Explorer	הפעלה מחדש של סייר הקבצים
+Restart Explorer? Open folders will close.	להפעיל מחדש את הסייר? תיקיות פתוחות ייסגרו.
+What is on the dock	מה מופיע בדוק
+Windows tools	כלי Windows
+today	היום

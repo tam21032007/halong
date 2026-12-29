@@ -1,0 +1,25 @@
+Smooth is still running	Smooth sigue en ejecución
+The dock starts by itself once Smooth has ended	El dock se inicia solo en cuanto Smooth termine
+Only one program can take the taskbar's place, so the dock waits	Solo un programa puede sustituir la barra de tareas, así que el dock espera
+Quit Smooth	Cerrar Smooth
+It starts again when you next sign in, unless you turn that off in its settings	Volverá a iniciarse en tu próximo inicio de sesión, salvo que lo desactives en su configuración
+Waiting for Smooth to end…	Esperando a que Smooth termine…
+Smooth didn't end. Quit it from its own menu.	Smooth no se cerró. Ciérralo desde su propio menú.
+Smooth has ended	Smooth ha terminado
+Settings from Smooth	Configuración de Smooth
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	Sus aplicaciones ancladas, barra, tiempo y límites de IA; sus archivos quedan como están
+Take over	Importar
+Nothing could be read from Smooth's settings	No se pudo leer nada de la configuración de Smooth
+{} settings taken over; the ones before are in the folder before-smooth	{} ajustes importados; los anteriores están en la carpeta before-smooth
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	Cierra primero Smooth. Ahora tiene la barra de tareas de Windows, y solo Halong sabe cómo estaba antes.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	Ahora mismo no se puede recuperar la barra de tareas de Windows, así que no se ha quitado nada. Inténtalo de nuevo en un minuto.
+Nothing was changed: what your status line was before can't be found any more.	No se cambió nada: ya no se encuentra cómo era antes tu línea de estado.
+A thin line covers no tabs	Una línea fina no tapa pestañas
+New songs briefly	Canción nueva un momento
+Music stays	La música se queda
+Reset settings	Restablecer la configuración
+Your data, pins, name, language and AI accounts stay	Se conservan tus datos, apps ancladas, nombre, idioma y cuentas de IA
+Reset	Restablecer
+Reset now	Restablecer ahora
+Everything else goes back to how it was at first. Go on?	Todo lo demás vuelve a estar como al principio. ¿Continuar?
+Reset. The settings from before are in the folder before-reset	Restablecido. Los ajustes anteriores están en la carpeta before-reset

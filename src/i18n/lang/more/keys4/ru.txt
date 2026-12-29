@@ -1,0 +1,2 @@
+Win+Comma	Win+Запятая
+Opens and closes these settings	Открывает и закрывает эти параметры

@@ -1,0 +1,62 @@
+resets in {}	đặt lại sau {}
+just reset	vừa được đặt lại
+runs out in {}	sẽ hết sau {}
+1 reset left to use	Còn 1 lượt đặt lại
+{} resets left to use	Còn {} lượt đặt lại
+No AI limits yet	Chưa có hạn mức AI
+They show here once Codex, the Claude app or Claude Code was used on this PC.	Hạn mức hiện ở đây khi Codex, ứng dụng Claude hoặc Claude Code đã được dùng trên máy này.
+Limit	Hạn mức
+Session	Phiên
+Week	Tuần
+{} d	{} ngày
+{} d {} h	{} ngày {} giờ
+{} ago	{} trước
+{}% left	còn {}%
+{}% used	đã dùng {}%
+limit is back	hạn mức đã có lại
+limit nearly used up	sắp hết hạn mức
+What is left of your plan, from what Codex writes down on this PC	Hạn mức còn lại của gói, theo những gì Codex ghi trên máy này
+What is left of your plan, from the Claude app and Claude Code on this PC	Hạn mức còn lại của gói, theo ứng dụng Claude và Claude Code trên máy này
+The plans of all accounts you use in it	Gói của mọi tài khoản bạn dùng trong đó
+Its status line also tells when limits start over. It never sees your account.	Dòng trạng thái của nó còn cho biết khi nào hạn mức được đặt lại. Tài khoản của bạn không bao giờ bị đọc.
+Limits from somewhere else	Hạn mức từ nguồn khác
+Accounts	Tài khoản
+Where each one is shown	Nơi hiện từng tài khoản
+Numbers and rings show	Số và vòng hiển thị
+What is left	Phần còn lại
+What is used	Phần đã dùng
+A plan can have several	Một gói có thể có nhiều hạn mức
+The most used	Dùng nhiều nhất
+Tell me about my limits	Nhắc tôi về hạn mức
+When one is nearly used up, and when it is back: while the dock shows them	Khi sắp hết và khi có lại, trong lúc dock đang hiện chúng
+Nothing was changed: its settings couldn't be saved.	Chưa có gì thay đổi: không lưu được cài đặt của nó.
+This copy is only for trying, so it can't be connected.	Bản này chỉ để dùng thử nên không thể kết nối.
+Claude Code was not found on this PC.	Không tìm thấy Claude Code trên máy này.
+Its settings file can't be read, so it is left alone.	Không đọc được tệp cài đặt của nó nên để nguyên.
+Not connected. Your own status line would go on, and can be put back at any time.	Chưa kết nối. Dòng trạng thái của bạn vẫn chạy tiếp và có thể khôi phục bất cứ lúc nào.
+Connected: limits update while you use it.	Đã kết nối: hạn mức cập nhật trong lúc bạn dùng.
+Smooth is connected, and what it is told is read here too.	Smooth đang kết nối, và những gì nó nhận được cũng được đọc ở đây.
+It is connected to a program that isn't there any more.	Nó đang kết nối với một chương trình không còn nữa.
+Connected through a command of your own.	Đã kết nối qua lệnh riêng của bạn.
+No limits in there	Không có hạn mức trong đó
+1 account	1 tài khoản
+{} accounts	{} tài khoản
+Copy a path or an address first, then press the button. An address is kept encrypted.	Trước tiên hãy sao chép đường dẫn hoặc địa chỉ rồi nhấn nút. Địa chỉ được lưu ở dạng mã hóa.
+Checking the address…	Đang kiểm tra địa chỉ…
+Found: its limits are in the list now.	Đã tìm thấy: hạn mức của nó đã có trong danh sách.
+The clipboard has no path of a file and no address.	Bảng nhớ tạm không có đường dẫn tệp hay địa chỉ.
+Only addresses that start with https:// work.	Chỉ những địa chỉ bắt đầu bằng https:// mới hoạt động.
+There is no such file.	Không có tệp này.
+There are no limits behind that address.	Địa chỉ đó không có hạn mức nào.
+That address didn't answer.	Địa chỉ đó không phản hồi.
+That one is here already.	Mục đó đã có ở đây rồi.
+Up to 8 addresses can be read.	Có thể đọc tối đa 8 địa chỉ.
+Paste path or address	Dán đường dẫn hoặc địa chỉ
+Copy an example	Sao chép ví dụ
+On the dock	Trên dock
+In the tab	Trong tab
+None found yet.	Chưa tìm thấy tài khoản nào.
+A click always shows everything	Một cú nhấp luôn hiển thị mọi thứ
+Only rings	Chỉ hiện vòng
+Numbers	Số
+Names too	Kèm tên

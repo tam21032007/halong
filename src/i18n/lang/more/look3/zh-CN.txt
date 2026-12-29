@@ -1,0 +1,47 @@
+Home	主页
+Dark colours	深色
+Capture	截图
+Pick colour	取色
+Airplane	飞行模式
+Hotspot	热点
+Nearby share	就近共享
+Captions	字幕
+HDR	HDR
+Show on the dock	显示在 Dock 上
+More sound settings	更多声音设置
+Windows hides the networks	Windows 隐藏了网络
+Windows may ask for your location first	Windows 可能会先询问您的位置
+Dark	深色
+Quiet	勿扰
+Refresh	刷新
+Play through	播放设备
+Mode	模式
+Plan	电源计划
+Nothing is playing	暂无播放内容
+No output	无输出设备
+Network	网络
+Pin icons	固定图标
+In the background	后台运行
+App in the background	后台应用
+{} is listening	{}正在使用麦克风
+Works the hardest	处理器占用最高
+Takes the most memory	内存占用最高
+in use	已用
+AI limits	AI 额度
+what is left	剩余额度
+what is used	已用额度
+Choose sources	选择来源
+Last seen {}	上次更新 {}
+at this pace runs out in {}	按当前速度，{}后用完
+Feels like	体感温度
+Wind	风速
+Humidity	湿度
+{} mph	{} 英里/时
+{} km/h	{} 公里/时
+{0} free of {1}	可用 {0}，共 {1}
+Free up space	释放空间
+Download	下载
+Upload	上传
+Nothing recorded that day	当天没有记录
+There are no pictures yet	还没有图片
+Personalisation	个性化

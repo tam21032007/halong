@@ -1,0 +1,6 @@
+Menu	मेन्यू
+Restart Explorer	Explorer फिर से शुरू करें
+Restart Explorer? Open folders will close.	Explorer फिर से शुरू करें? खुले फ़ोल्डर बंद हो जाएँगे।
+What is on the dock	डॉक पर क्या है
+Windows tools	Windows के टूल
+today	आज

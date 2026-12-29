@@ -1,0 +1,47 @@
+Home	Главная
+Dark colours	Тёмные цвета
+Capture	Снимок
+Pick colour	Пипетка
+Airplane	Самолёт
+Hotspot	Хот-спот
+Nearby share	Обмен
+Captions	Субтитры
+HDR	HDR
+Show on the dock	Показывать на панели
+More sound settings	Другие параметры звука
+Windows hides the networks	Windows скрывает сети
+Windows may ask for your location first	Сначала Windows может запросить местоположение
+Dark	Тёмная
+Quiet	Без звука
+Refresh	Обновить
+Play through	Вывод звука
+Mode	Режим
+Plan	План
+Nothing is playing	Ничего не воспроизводится
+No output	Нет устройства вывода
+Network	Сеть
+Pin icons	Закрепить значки
+In the background	В фоне
+App in the background	Фоновое приложение
+{} is listening	{} использует микрофон
+Works the hardest	Наибольшая нагрузка
+Takes the most memory	Больше всего памяти
+in use	используется
+AI limits	Лимиты ИИ
+what is left	остаток
+what is used	использовано
+Choose sources	Выбрать источники
+Last seen {}	Последний раз {}
+at this pace runs out in {}	в этом темпе закончится через {}
+Feels like	Ощущается как
+Wind	Ветер
+Humidity	Влажность
+{} mph	{} миль/ч
+{} km/h	{} км/ч
+{0} free of {1}	свободно {0} из {1}
+Free up space	Освободить место
+Download	Загрузка
+Upload	Отправка
+Nothing recorded that day	В этот день нет записей
+There are no pictures yet	Пока нет изображений
+Personalisation	Персонализация

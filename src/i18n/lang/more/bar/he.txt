@@ -1,0 +1,16 @@
+How full it is	כמה הוא מלא
+A ring for each plan that empties as you use it	טבעת לכל תוכנית, שמתרוקנת ככל שמשתמשים בה
+The drive Windows is on	הכונן שבו נמצאת Windows
+Disk shows	הדיסק מציג
+How much room is left, or how busy it is	כמה מקום נשאר, או כמה הוא עמוס
+Free space	מקום פנוי
+Activity	פעילות
+Shows while an app uses it	מוצג כל עוד יישום משתמש בה
+Icons bounce	סמלים קופצים
+When pressed, and until an app has opened	בלחיצה, ועד שהיישום נפתח
+Processor	מעבד
+{} active	{} פעיל
+free	פנויים
+When in the way	כשהיא מפריעה
+Processor and memory together	מעבד וזיכרון יחד
+On one island; off: one each	על אי אחד; כבוי: אחד לכל אחד

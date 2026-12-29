@@ -1,0 +1,19 @@
+Command	명령
+Tab on the island	아일랜드의 탭
+Timer: {}	타이머: {}
+{} s	{}초
+Colour picker	색상 선택기
+Game	게임
+Open window	열린 창
+Open in the browser	브라우저에서 열기
+Press again to confirm	확인하려면 다시 누르세요
+Open file location	파일 위치 열기
+App settings	앱 설정
+Copy the path	경로 복사
+Uninstall {}?	{} 항목을 제거할까요?
+It goes at once, with everything it has kept	저장한 내용과 함께 바로 제거됩니다
+Its own uninstaller opens	앱의 자체 제거 프로그램이 열립니다
+Uninstalling…	제거 중…
+Documents	문서
+Search the web with	웹 검색 엔진
+Stop the timer	타이머 중지

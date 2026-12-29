@@ -1,0 +1,21 @@
+As administrator	Yönetici olarak
+Choose	Seç
+Clear this list	Bu listeyi temizle
+Desktop	Masaüstü
+Downloads	İndirilenler
+File	Dosya
+New window	Yeni pencere
+Nothing found	Sonuç bulunamadı
+Pictures	Resimler
+Result	Sonuç
+Search apps, files and the web	Uygulamalarda, dosyalarda ve web’de ara
+Search with {}	{} ile ara
+Take off this list	Bu listeden çıkar
+Videos	Videolar
+Web	Web
+Windows settings	Windows ayarları
+Search what you copied	Kopyaladıklarında ara
+1 item	1 öğe
+{} items	{} öğe
+{} characters	{} karakter
+Right click for more	Daha fazlası için sağ tıkla

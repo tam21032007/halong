@@ -1,0 +1,18 @@
+Good morning	Доброе утро
+Good afternoon	Добрый день
+Good evening	Добрый вечер
+Good night	Доброй ночи
+{} agents wait for you	Агенты ждут вас: {}
+Nothing planned	Ничего не запланировано
+Add to today: lunch 13:00	На сегодня: обед 13:00
+Add to this day: lunch 13:00	На этот день: обед 13:00
+Later	Позже
+Earlier	Раньше
+Whole month	Весь месяц
+Nothing here yet	Здесь пока пусто
+What you copy waits here for you	Скопированное будет ждать вас здесь
+Show everything	Показать всё
+Stash	Скопировано
+All done	Всё выполнено
+Write down what you must not forget	Запишите то, что нельзя забыть
+Timer: 1h 30…	Таймер: 1ч 30…

@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	화면 위에는 음악, 메모, 타이머, 복사한 내용처럼 필요한 것으로 바뀌는 아일랜드가 있습니다.
+While "Replace the taskbar" is off, Windows' own Start opens.	"작업 표시줄 대체"가 꺼져 있는 동안에는 Windows의 시작이 열립니다.

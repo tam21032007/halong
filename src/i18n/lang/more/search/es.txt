@@ -1,0 +1,19 @@
+Command	Comando
+Tab on the island	Pestaña de la isla
+Timer: {}	Temporizador: {}
+{} s	{} s
+Colour picker	Cuentagotas
+Game	Juego
+Open window	Ventana abierta
+Open in the browser	Abrir en el navegador
+Press again to confirm	Pulsa otra vez para confirmar
+Open file location	Abrir ubicación del archivo
+App settings	Configuración de la aplicación
+Copy the path	Copiar la ruta
+Uninstall {}?	¿Desinstalar {}?
+It goes at once, with everything it has kept	Se elimina al momento, con todo lo que ha guardado
+Its own uninstaller opens	Se abre su propio desinstalador
+Uninstalling…	Desinstalando…
+Documents	Documentos
+Search the web with	Buscar en la web con
+Stop the timer	Detener el temporizador

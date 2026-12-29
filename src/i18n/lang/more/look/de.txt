@@ -1,0 +1,8 @@
+Movement	Bewegung
+Springy swings a little past its end and back	Federnd schwingt etwas über das Ziel und zurück
+Springy	Federnd
+Bars follow the sound	Balken folgen dem Klang
+Off: they only look alive, and use no processor time	Aus: Sie sehen nur lebendig aus und brauchen keine Rechenzeit
+Liquid	Flüssig
+Edge like a lens	Rand wie eine Linse
+Light follows the pointer	Licht folgt dem Zeiger

@@ -1,0 +1,47 @@
+Home	בית
+Dark colours	צבעים כהים
+Capture	צילום מסך
+Pick colour	בחירת צבע
+Airplane	מצב טיסה
+Hotspot	נקודה חמה
+Nearby share	שיתוף קרוב
+Captions	כתוביות
+HDR	HDR
+Show on the dock	הצגה ב-Dock
+More sound settings	הגדרות קול נוספות
+Windows hides the networks	Windows מסתיר את הרשתות
+Windows may ask for your location first	ייתכן ש-Windows יבקש קודם את המיקום
+Dark	כהה
+Quiet	שקט
+Refresh	רענון
+Play through	השמעה דרך
+Mode	מצב
+Plan	תוכנית
+Nothing is playing	שום דבר לא מתנגן
+No output	אין פלט
+Network	רשת
+Pin icons	הצמדת סמלים
+In the background	ברקע
+App in the background	אפליקציה ברקע
+{} is listening	{} מאזין
+Works the hardest	עובדים הכי קשה
+Takes the most memory	צורכים הכי הרבה זיכרון
+in use	בשימוש
+AI limits	מגבלות AI
+what is left	מה שנשאר
+what is used	מה שנוצל
+Choose sources	בחירת מקורות
+Last seen {}	נראה לאחרונה {}
+at this pace runs out in {}	בקצב הזה ייגמר בעוד {}
+Feels like	מרגיש כמו
+Wind	רוח
+Humidity	לחות
+{} mph	{} מייל/ש
+{} km/h	{} קמ״ש
+{0} free of {1}	{0} פנויים מתוך {1}
+Free up space	פינוי מקום
+Download	הורדה
+Upload	העלאה
+Nothing recorded that day	לא נרשם דבר באותו יום
+There are no pictures yet	אין עדיין תמונות
+Personalisation	התאמה אישית

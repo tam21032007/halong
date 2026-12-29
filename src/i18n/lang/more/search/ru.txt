@@ -1,0 +1,19 @@
+Command	Команда
+Tab on the island	Вкладка острова
+Timer: {}	Таймер: {}
+{} s	{} с
+Colour picker	Пипетка
+Game	Игра
+Open window	Открытое окно
+Open in the browser	Открыть в браузере
+Press again to confirm	Нажмите ещё раз для подтверждения
+Open file location	Расположение файла
+App settings	Настройки приложения
+Copy the path	Копировать путь
+Uninstall {}?	Удалить {}?
+It goes at once, with everything it has kept	Исчезнет сразу, вместе со всем, что сохранило
+Its own uninstaller opens	Откроется его собственная программа удаления
+Uninstalling…	Удаляется…
+Documents	Документы
+Search the web with	Поисковая система
+Stop the timer	Остановить таймер

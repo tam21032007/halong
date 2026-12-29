@@ -1,0 +1,21 @@
+As administrator	כמנהל
+Choose	בחירה
+Clear this list	ניקוי הרשימה
+Desktop	שולחן העבודה
+Downloads	הורדות
+File	קובץ
+New window	חלון חדש
+Nothing found	לא נמצא דבר
+Pictures	תמונות
+Result	תוצאה
+Search apps, files and the web	חיפוש אפליקציות, קבצים ובאינטרנט
+Search with {}	חיפוש ב-{}
+Take off this list	הסרה מהרשימה
+Videos	סרטונים
+Web	אינטרנט
+Windows settings	הגדרות Windows
+Search what you copied	חיפוש במה שהעתקת
+1 item	פריט אחד
+{} items	{} פריטים
+{} characters	{} תווים
+Right click for more	לחיצה ימנית לעוד

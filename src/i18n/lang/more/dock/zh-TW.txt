@@ -1,0 +1,14 @@
+This window stays where it is	這個視窗會留在原處
+It runs as administrator, so Windows does not let others move it.	它以系統管理員身分執行，因此 Windows 不允許其他程式移動它。
+Change icon…	變更圖示…
+Original icon	原始圖示
+Hide from the dock	從工作列隱藏
+Put under ^	放到 ^ 下
+Keep on the dock	留在工作列上
+Choose an icon	選擇圖示
+Pictures and programs	圖片和程式
+Today's total, while the Screen time tab counts it	今天的總時間，需「螢幕使用時間」分頁正在計時
+Hidden from the dock	已從工作列隱藏
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	以滑鼠右鍵按一下工作列上的應用程式即可隱藏。應用程式提醒您時會顯示，直到您查看為止。
+No app is hidden.	沒有隱藏的應用程式。
+Click to show it	按一下以顯示

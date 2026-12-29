@@ -1,0 +1,16 @@
+How full it is	यह कितनी भरी है
+A ring for each plan that empties as you use it	हर प्लान के लिए एक रिंग, जो इस्तेमाल के साथ खाली होती है
+The drive Windows is on	वह ड्राइव जिस पर Windows है
+Disk shows	डिस्क क्या दिखाए
+How much room is left, or how busy it is	कितनी जगह बची है, या यह कितनी व्यस्त है
+Free space	खाली जगह
+Activity	गतिविधि
+Shows while an app uses it	जब कोई ऐप इसका उपयोग करे तब दिखता है
+Icons bounce	आइकन उछलते हैं
+When pressed, and until an app has opened	दबाने पर, और ऐप खुलने तक
+Processor	प्रोसेसर
+{} active	{} सक्रिय
+free	खाली
+When in the way	जब रास्ते में आए
+Processor and memory together	प्रोसेसर और मेमोरी साथ में
+On one island; off: one each	एक आइलैंड पर; बंद: हर एक का अपना

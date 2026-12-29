@@ -1,0 +1,14 @@
+This window stays where it is	Cette fenêtre reste en place
+It runs as administrator, so Windows does not let others move it.	Elle s'exécute en administrateur, Windows ne laisse donc personne d'autre la déplacer.
+Change icon…	Changer l'icône…
+Original icon	Icône d'origine
+Hide from the dock	Masquer du dock
+Put under ^	Mettre sous ^
+Keep on the dock	Garder sur le dock
+Choose an icon	Choisir une icône
+Pictures and programs	Images et programmes
+Today's total, while the Screen time tab counts it	Le total du jour, tant que l'onglet Temps d'écran le compte
+Hidden from the dock	Masquées du dock
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	Clic droit sur une application du dock pour la masquer. Si elle appelle, elle se montre jusqu'à être vue.
+No app is hidden.	Aucune application n'est masquée.
+Click to show it	Cliquer pour l'afficher

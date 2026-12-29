@@ -1,0 +1,18 @@
+Good morning	בוקר טוב
+Good afternoon	צהריים טובים
+Good evening	ערב טוב
+Good night	לילה טוב
+{} agents wait for you	{} סוכנים מחכים לך
+Nothing planned	אין תוכניות
+Add to today: lunch 13:00	הוסף להיום: ארוחה 13:00
+Add to this day: lunch 13:00	הוסף ליום זה: ארוחה 13:00
+Later	מאוחר יותר
+Earlier	מוקדם יותר
+Whole month	כל החודש
+Nothing here yet	אין כאן עדיין כלום
+What you copy waits here for you	מה שתעתיק יחכה לך כאן
+Show everything	הצג הכול
+Stash	העתקות
+All done	הכול בוצע
+Write down what you must not forget	רשום מה שאסור לשכוח
+Timer: 1h 30…	טיימר: 1h 30…

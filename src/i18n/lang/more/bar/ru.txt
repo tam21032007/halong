@@ -1,0 +1,16 @@
+How full it is	Насколько она заполнена
+A ring for each plan that empties as you use it	Кольцо для каждого тарифа: пустеет по мере расхода
+The drive Windows is on	Диск, на котором стоит Windows
+Disk shows	Диск показывает
+How much room is left, or how busy it is	Сколько места осталось или насколько он загружен
+Free space	Свободное место
+Activity	Активность
+Shows while an app uses it	Видна, пока её использует приложение
+Icons bounce	Значки подпрыгивают
+When pressed, and until an app has opened	При нажатии и пока приложение не откроется
+Processor	Процессор
+{} active	нагрузка {}
+free	свободно
+When in the way	Когда мешает
+Processor and memory together	Процессор и память вместе
+On one island; off: one each	На одном островке; иначе у каждого свой

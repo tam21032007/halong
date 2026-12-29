@@ -1,0 +1,6 @@
+Menu	Меню
+Restart Explorer	Перезапустить Проводник
+Restart Explorer? Open folders will close.	Перезапустить Проводник? Открытые папки закроются.
+What is on the dock	Что в доке
+Windows tools	Средства Windows
+today	сегодня

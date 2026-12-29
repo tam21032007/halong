@@ -1,0 +1,21 @@
+As administrator	以系統管理員身分
+Choose	選擇
+Clear this list	清空此清單
+Desktop	桌面
+Downloads	下載
+File	檔案
+New window	新視窗
+Nothing found	找不到結果
+Pictures	圖片
+Result	結果
+Search apps, files and the web	搜尋應用程式、檔案和網頁
+Search with {}	使用 {} 搜尋
+Take off this list	從此清單移除
+Videos	影片
+Web	網頁
+Windows settings	Windows 設定
+Search what you copied	搜尋複製過的內容
+1 item	1 個項目
+{} items	{} 個項目
+{} characters	{} 個字元
+Right click for more	按右鍵查看更多

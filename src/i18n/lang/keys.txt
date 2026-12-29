@@ -1,0 +1,1291 @@
++{} background
++{} more
+0 min
+1 account
+1 event
+1 item
+1 reset left to use
+1 year
+12 h
+2 weeks
+2 years
+24 h
+3 months
+7 days
+A JSON file or an https:// address
+A click always shows everything
+A code from a message is one click from the clipboard
+A dock of glass in the taskbar's place, and an island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.
+A folder for the Wallpapers tab, besides Pictures\Wallpapers
+A note before events
+A plan can have several
+A ring for each plan that empties as you use it
+A round button in the corner of the screen, or a strip at the end of the dock
+A second page in the Widgets tab
+A small sign on the closed island while an app listens or watches
+A thin line covers no tabs
+AI
+AI apps on this PC, a website, or any program
+AI limits
+About this PC
+Accent colour
+Accessibility
+Account settings
+Accounts
+Activation
+Activity
+Add a calendar
+Add a task, e.g. Pay rent friday
+Add to this day: lunch 13:00
+Add to today: lunch 13:00
+Add your own
+Agents in T3 Code
+Airplane
+Airplane mode
+All
+All apps
+All day
+All done
+All on main
+All shortcuts
+Allow it in Windows Settings › Privacy & security › Notifications
+Along the edge of the glass, while the pointer is on it
+Also when done
+Alt+Space
+Alt+`
+Always
+Always show clock in fullscreen
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.
+Animation effects are switched off in Windows, so long titles stand still, and with "Same as Windows" everything appears at once.
+Animation speed
+Anime
+Another app is using the clipboard
+Another copy of this program is connected.
+Another player
+Any program or script can write one
+App
+App in the background
+App settings
+App with several windows
+Appearance
+Apps
+Apps in the background
+Apps not kept
+Apps show up here once they play something.
+Apps, Windows settings and your files, by name
+Area
+Arrow
+Arrow for the other icons
+As administrator
+Asking GitHub…
+Assistants
+At work
+Auto
+Auto-hide
+Automatic
+Back
+Background
+Backup
+Balanced
+Bars follow the sound
+Basics
+Battery
+Battery opens
+Be there right after signing in
+Beside the clock
+Beside the clock; asked for every half hour
+Beside the time; Windows means your short date
+Black
+Bluetooth
+Bluetooth and devices
+Bluetooth devices
+Bluetooth devices disconnecting
+Bluetooth is off
+Blur
+Bottom
+Brightness
+Brightness can't be changed on this screen
+Built-in screen
+Busy
+CPU
+Calendar
+Calendars
+Calm
+Camera
+Camera in use
+Can't be read
+Cancel
+Caps Lock
+Captions
+Capture
+Cast
+Centred
+Change
+Change icon…
+Changing…
+Check for updates
+Checking the address…
+Checking the link…
+Choose
+Choose a folder
+Choose an icon
+Choose files
+Choose sources
+City
+Claude Code was not found on this PC.
+Clear
+Clear all
+Clear all?
+Clear sky
+Clear this list
+Clear unpinned?
+Clear?
+Click
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc
+Click one to show or hide it in the AI tab
+Click to add
+Click to copy
+Click to show it
+Clicking an item also pastes it where you were typing
+Clipboard
+Clipboard history
+Clipboard history, screenshots and wallpapers
+Clipboard settings
+Clock
+Clock size
+Clock while music plays
+Close
+Close after leaving
+Close all windows
+Close the island
+Close window
+Closed corners
+Closed height
+Closed width
+Closing…
+Cloudy
+Code from {}
+Color filters
+Colors
+Colour
+Colour from the album cover
+Colour picker
+Command
+Compact status icons
+Connect
+Connected
+Connected through a command of your own.
+Connected, secured
+Connected: limits update while you use it.
+Continue
+Convert
+Convert files
+Converted
+Copied
+Copied, and kept in the Tools tab
+Copies from password managers are hidden and encrypted; the Clipboard page can leave them out
+Copy
+Copy a path or an address first, then press the button. An address is kept encrypted.
+Copy an example
+Copy screenshots
+Copy text, links, pictures or files and they show up here
+Copy the ICS link, then press Paste link.
+Copy the link, then press Paste link.
+Copy the path
+Copy “Secret address in iCal format”, then press Paste link.
+Couldn't be opened
+Couldn't connect: check the password
+Couldn't keep a copy of your own wallpaper, so nothing was changed
+Couldn't save the picture
+Couldn't save the picture: {}
+Counts an app's new notifications on its icon
+Ctrl+Print Screen
+Ctrl+Shift+S
+Ctrl+Shift+Space
+Ctrl+Space
+Ctrl+V puts it where you want it
+Cut
+DISK
+Daily
+Dark
+Dark colours
+Data & about
+Data folder
+Data usage
+Date and time
+Date on the island's clock
+Day and month
+Days
+Default apps
+Delete
+Delete it?
+Delete settings and history too
+Desktop
+Desktop PCs only
+Device Manager
+Disconnect
+Disconnected
+Disk Management
+Disk shows
+Disks
+Display
+Do not disturb
+Documents
+Down and up beside the icon, every second
+Down and up, every second
+Download
+Downloads
+Drag all
+Drag islands along the dock to arrange them.
+Drag it anywhere
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
+Draw on it
+Drive {}
+Drives
+Drizzle
+Drop down from the island
+Drop files here
+Drop pictures, videos or documents here
+Duplicate
+Dynamic Island and dock
+Earlier
+Edge like a lens
+Efficiency
+Empty Recycle Bin
+Empty pill
+End
+End task
+Energy saver
+Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
+Environment variables
+Every screen
+Everything else goes back to how it was at first. Go on?
+Everything here can be undone with one click.
+Export
+Extend
+Feels like
+Fetched from LRCLIB using only the song title and artist
+File
+File shelf
+Files
+Find an app
+Find files
+Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
+Finished
+Fit
+Fitted to its apps, or along the whole edge like Windows' taskbar
+Floating
+Floating panels
+Focus
+Focus is over
+Focus length
+Fog
+Folder
+Folder with 1 item
+Folder with 10,000 items or more
+Folder with your wallpapers
+Folder with {} items
+Follow mouse
+Fonts
+For the name under Weather and accounts
+For the themes without one of their own
+For the town under Weather and accounts
+For the wave, the line and the card of the music
+Force end
+Forest
+Found 1 event in {} ✓
+Found {} events in {} ✓
+Found: its limits are in the list now.
+Four drops
+Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft.
+Free space
+Free up space
+Frequent
+From an hour before it starts, while nothing plays
+From other programs
+From the section you switch "Daily" on for in the Wallpapers tab
+From the top
+From this PC
+Full over maximised windows
+Full width
+GPU
+Game
+Game Mode
+Games and videos get the whole screen
+Gap from edge
+Gap from top
+General
+Get LibreOffice
+Getting today's pictures…
+Ghibli
+GitHub activity
+GitHub couldn't be asked
+GitHub didn't answer
+GitHub has nobody by that name
+Glass
+Go on with its settings, and end it
+Good afternoon
+Good evening
+Good morning
+Good night
+Good to know
+Google Calendar, Outlook or Todoist, by their secret link
+Graphite
+Greeting
+Group Policy
+HDR
+Halong Settings
+Halong Setup
+Halong is removed
+Halong is running
+Halong is still in use: {}
+Halong is still running and couldn't be closed: {}
+Halong isn't in that folder any more
+Halong needs Windows 11, or Windows 10 version 2004 or later.
+Hang from the edge like the notch, or float above it
+Hanging
+Hanging joins the top edge like a laptop notch
+Heavy rain
+Hibernate
+Hidden
+Hidden (password). Click to copy it again.
+Hidden from the dock
+Hidden on screen and encrypted for your Windows account
+Hide by itself
+Hide from the dock
+Hide in fullscreen
+Hide the dock
+Hold it down and drag
+Home
+Home panel
+Hotspot
+Hours
+Hover
+How busy it is, with its last minute
+How deep should it go?
+How fast the dock and the island move
+How full it is
+How long a notification stays on the island
+How long the pointer rests before it opens
+How long they wait
+How long volume, caps lock… popups stay
+How much room is left, or how busy it is
+How much to show
+How should it look?
+How thick the dock is
+Humidity
+IME mode
+Icon by the clock
+Icon size
+Icon zoom
+Icons bounce
+Icons by the clock
+Icons grow under the pointer
+Icons on a side dock
+If yours is broken: for Start and every shortcut
+Images
+In Explorer and on the desktop; arrow keys go on, Space or Esc closes
+In place of the Windows key
+In the background
+In the greeting; empty: as your account is called
+In the tab
+In {} days
+Install
+Install and restart
+Install update
+Installed apps
+Installing. Windows asks for your permission for notifications…
+Installing…
+Instead of the one with {} left
+Into Word it needs Office or LibreOffice
+Into another format
+Island
+Island in the music's colour
+Islands
+It couldn't be put in that folder: {}
+It couldn't be saved
+It couldn't be started: {}
+It goes at once, with everything it has kept
+It is connected to a program that isn't there any more.
+It is in the AI tab already.
+It is in {}
+It is no longer there
+It runs as administrator, so Windows does not let others move it.
+It starts again when you next sign in, unless you turn that off in its settings
+It starts with Windows, for this account only.
+It stays on your PC. Off in Settings, Tabs.
+Items to keep
+Its icon and percentage
+Its level; a click opens the volume, the wheel over it turns it
+Its own
+Its own is one panel for both, with your pins, all apps and power
+Its own uninstaller opens
+Its pinned apps, bar, weather and AI limits; its own files stay as they are
+Its settings and history are gone too.
+Its settings are here now, and it ends
+Its settings are kept for the next time.
+Its settings file can't be read, so it is left alone.
+Its status line also tells when limits start over. It never sees your account.
+Keep closed-island lyrics visible instead of shrinking to a thin line
+Keep no copies of this app
+Keep nothing from {}
+Keep on the dock
+Keep on the shelf
+Keep password copies
+Keep pill
+Keep room for the island
+Keep screen time
+Keep what you copy
+Keeps the clock pill visible even when a fullscreen app is open
+Kept in the Tools tab
+Keyboard language
+Keys of its own
+Language
+Language and region
+Large
+Larger
+Last seen {}
+Last: {}
+Last: {} · {}
+Later
+Left
+Left Alt
+Length
+Less space between the status icons, without smaller icons
+Let me choose
+Let's go
+LibreOffice couldn't convert that file
+LibreOffice isn't there any more
+LibreOffice took too long
+Light
+Light follows the pointer
+Light under the pointer
+Limit
+Limits from somewhere else
+Line on Show desktop
+Links
+Liquid
+Live
+Live blurs what is behind; wallpaper costs less
+Live captions
+Live window switcher; type to filter, Del closes
+Loading controls…
+Local Security Policy
+Location
+Lock
+Lock screen
+Longer while the pointer is on one
+Look for updates
+Looking for apps on this PC…
+Looking outside…
+Looking…
+Lower shows more of what is behind the island and the dock
+Lyrics
+Lyrics on closed island
+Magnifier
+Main screen
+Make it…
+Make them… (one PDF for all)
+Maximised and snapped windows stop below it
+Maximised windows fill the screen
+Measuring…
+Memory
+Menu
+Microphone
+Microphone and camera
+Microphone and camera in use
+Microphone in use
+Microphone is muted
+Microphone mute
+Middle-click closes an app
+Minimal
+Mirror Windows notifications in the island
+Mobile hotspot
+Mobile hotspot isn't available on this connection
+Mode
+Monday
+Mono
+Mono audio
+Month
+More
+More Bluetooth settings
+More Wi-Fi settings
+More accessibility settings
+More apps
+More display settings
+More files
+More power settings
+More sound settings
+Mostly clear
+Motion
+Mouse
+Move
+Move to front
+Movement
+Multitasking
+Music
+Music stays
+Mute
+Mute this app
+Muted
+Muted apps
+NET
+NPU
+Name of an installed font; empty for the system one
+Name on GitHub
+Names too
+Narrator
+Nature
+Nearby share
+Nearby sharing
+Needs Office or LibreOffice (free)
+Needs a password: opening Windows' Wi-Fi list
+Network
+Network and internet
+Network connections
+Network speed
+Network speed always shown
+Never
+New note
+New notifications from your apps show up here
+New songs briefly
+New wallpaper every day
+New window
+New window of that app
+Next
+Next event on the closed island
+Next kind
+Next month
+Next one
+Next to the original, which is unchanged
+Next: {}
+Night light
+Night light can't be changed on this Windows build
+No AI apps found on this PC.
+No AI limits yet
+No Wi-Fi adapter
+No account, no tracking, everything stays on this PC
+No app has an icon there now.
+No app is hidden.
+No app matches
+No limits in there
+No lyrics for this track
+No matches
+No more fit
+No networks found
+No notifications meanwhile, and Windows' Do Not Disturb is on
+No output
+No output device
+No paired devices
+No pictures were found on this PC
+No place by that name
+No screenshot
+No sound device
+No wireless displays found
+None chosen
+None found yet.
+None. Right-click a clipboard item to skip its app.
+None. Use the bell-off button on a notification to mute its app.
+Normal
+Not all converted
+Not available
+Not connected
+Not connected. Your own status line would go on, and can be put back at any time.
+Not converted
+Not converted: {}
+Not converted: {} and {} more
+Not read yet
+Not saved yet. Close it once more to leave it.
+Not saved. There is a mistake in config.toml.
+Not saved. This program can't write to its folder: {}
+Not set up
+Not supported on this Windows build
+Not there now
+Notch
+Notes
+Nothing came out of that file
+Nothing copied yet
+Nothing could be read from Smooth's settings
+Nothing counted here yet
+Nothing found
+Nothing here yet
+Nothing is playing
+Nothing planned
+Nothing playing
+Nothing recorded that day
+Nothing to show yet
+Nothing was changed: its settings couldn't be saved.
+Nothing was changed: what your status line was before can't be found any more.
+Notification access is off
+Notification time
+Notifications
+Notifications aren't set up: {}. You can do it later in the Notifications tab.
+Notifications can't be read
+Notifications couldn't be set up: {}
+Notifications in the island
+Notifications need your permission
+Notifications: not set up yet: see the Notifications tab
+Notifications: set up
+Numbers
+Numbers and rings show
+Ocean
+Of the island, the dock and this window
+Off
+Off: a thin line
+Off: it opens a new window, as on Windows' taskbar
+Off: nothing is counted. It never leaves your PC.
+Off: the Windows key still opens Start
+Off: they only look alive, and use no processor time
+Offer login codes
+Office couldn't be started
+Office couldn't convert that file
+Office took too long
+Older days go at the next start or the next day
+On
+On GitHub, every hour; they are installed when you say so
+On battery
+On every screen
+On one island; off: one each
+On the closed island, between the cover and the bars
+On the dock
+On the dock of each screen
+On the island, 10 minutes before each one starts
+On the left, under “Settings for my calendars”, pick a calendar.
+On this PC
+One moment
+Only addresses that start with https:// work.
+Only copy
+Only icons on the buttons
+Only its own
+Only on the island
+Only one program can take the taskbar's place, so the dock waits
+Only open apps
+Only read: your calendar is never changed.
+Only rings
+Only what you switch on or add yourself: the weather (Open-Meteo), lyrics (LRCLIB), calendars and limits at the addresses you add, public contributions from GitHub, and wallpapers from Wallhaven, Picsum and Bing while you look at them. Web searches open in your browser.
+Opacity
+Open
+Open Google Calendar's settings with the button below.
+Open Outlook's shared calendar settings with the button below.
+Open Start and the window switcher from here
+Open Todoist's integration settings with the button below.
+Open Windows settings
+Open a result as administrator
+Open after hovering
+Open apps
+Open config file
+Open corners
+Open data folder
+Open file location
+Open folder
+Open height
+Open in the browser
+Open island
+Open island key
+Open link
+Open network
+Open or switch to an app on the dock
+Open panels without moving the icons on the dock
+Open settings
+Open the island
+Open the player
+Open width
+Open window
+Open {}
+Opening and closing
+Opens Start and search from here, and so does Win+S
+Opens and closes these settings
+Opens or closes the island from any app
+Opens the Search tab from any app
+Opens with a click; drop files on it to delete them
+Or copy a website's link or a program's path, then press Paste link.
+Original icon
+Other screen
+Over maximised windows
+PC screen only
+Page {}
+Paired
+Partly cloudy
+Password
+Paste
+Paste link
+Paste on click
+Paste path or address
+Pause notch
+Paused
+Pen
+Performance
+Permission wasn't given
+Personalisation
+Photos
+Pick an area or a window, from any app
+Pick colour
+Picture
+Pictures
+Pictures and programs
+Pin
+Pin icons
+Pin lyrics
+Pin lyrics over maximised windows
+Pin to Start
+Pin to taskbar
+Pinned
+Pinned items are always kept
+Place on the screen
+Plan
+Play or pause
+Play through
+Player doesn't report progress
+Player to follow
+Plugged in
+Point at the closed island, or click it
+Pop up when Windows' banners are off
+Popup time
+Position
+Position in the song
+Power
+Power and battery
+Power plans
+Press Enter to save
+Press again to confirm
+Preview files with Space
+Previous
+Previous month
+Printers and scanners
+Privacy
+Privacy and security
+Private .ics address from Google, Outlook or Apple
+Processor
+Processor and memory together
+Programs and Features
+Project
+Push the pointer against the edge to bring the dock back
+Put under ^
+Quick
+Quick Controls
+Quick settings
+Quick settings button
+Quiet
+Quiet while you focus
+Quit
+Quit Smooth
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.
+Quit at any time and your taskbar comes back
+RAM
+Rain
+Ready to paste; each one is saved in your Screenshots folder too
+Recent
+Recovery
+Rectangle
+Recycle Bin
+Redo
+Refresh
+Remember what I copy
+Remembers what you copied
+Reminder
+Remote Desktop
+Remove
+Remove Halong
+Remove Halong from this PC?
+Removing. Windows may ask for your permission…
+Replace the taskbar
+Replace the taskbar to choose them here.
+Reset
+Reset now
+Reset settings
+Reset. The settings from before are in the folder before-reset
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
+Restart
+Restart Explorer
+Restart Explorer? Open folders will close.
+Restart this program
+Restore
+Restore and restart
+Result
+Right
+Right Alt
+Right Ctrl
+Right click for more
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.
+Right-click an app to pin it here
+Rose
+Run as administrator
+Same as Windows
+Same as before
+Save
+Saved as {}
+Saved just now
+Saved {} ago
+Saved. Anyone who has the file can read the notes in it.
+Say Yes when Windows asks
+Screen
+Screen time
+Screen {}
+Screens
+Screenshot
+Screenshot key
+Screenshot taken
+Screenshots
+Screenshots wait on the island
+Scroll long titles
+Scroll over the dock to turn the volume
+Search
+Search apps, files and the web
+Search for a town
+Search key
+Search on the dock
+Search the web for “{}”
+Search the web with
+Search what you copied
+Search with {}
+Second screen only
+Secured
+Select all
+Session
+Set up
+Setting up
+Settings
+Settings and clipboard history live here
+Settings error
+Settings from Smooth
+Settings, notes, tasks and reminders in one file
+Shape
+Shape and size
+Shortcuts
+Show Windows taskbar
+Show Windows' taskbar
+Show all apps
+Show desktop
+Show everything
+Show hidden icons
+Show in folder
+Show it
+Show names while pointing
+Show notch
+Show notifications
+Show on the dock
+Show password
+Show recent files
+Show the current line on the closed island while playing
+Show tray icon
+Showers
+Shown when you have more than one; a click switches
+Shows public contributions of this user
+Shows when it's muted or in use
+Shows while an app uses it
+Shut down
+Sign out
+Sign-in options
+Size
+Sleep
+Slow
+Small
+Smooth didn't end. Quit it from its own menu.
+Smooth has ended
+Smooth is connected, and what it is told is read here too.
+Smooth is on this PC
+Smooth is still running
+Snow
+Solid
+Solid when closed
+Some files are still in use: {}
+Something else
+Song title on the closed island
+Sound
+Sound devices
+Space
+Speakers
+Springy
+Springy swings a little past its end and back
+Start
+Start and Search open
+Start and search
+Start at the top and add below, or centred along the side
+Start on the dock
+Start settings
+Start with Windows
+Start's mark
+Starts from here, Quick Controls or Search
+Startup apps
+Stash
+Stay visible on notifications
+Sticky keys
+Sticky keys aren't available
+Stop
+Stop the timer
+Stopped
+Stopped by an error
+Stopped; the rest wasn't converted
+Storage
+Streak
+Sunday
+Sunset
+Switch windows
+Synced lyrics
+System properties
+Tab on the island
+Tabs
+Take off this list
+Take over
+Taken over from Windows
+Takes the most memory
+Task Manager
+Task Manager order
+Task Manager rows
+Taskbar
+Taskbar settings
+Tasks
+Tell me about my limits
+Temperature
+Text
+Text size
+That PDF can't be read
+That address didn't answer.
+That calendar is here already.
+That device can only be connected from Windows' Bluetooth settings
+That didn't work
+That file can't be read
+That file has a password
+That file has no name
+That folder can't be written to
+That isn't a calendar link: copy the link first, then press Paste link.
+That kind of file can't be converted
+That link gives a web page, not a calendar: copy the secret (iCal) address.
+That one is here already.
+That picture couldn't be written
+That time is over
+The AI apps on this PC are all in the AI tab.
+The AI tab
+The AI tab is full: hide one to add another.
+The Windows key opens Start and search
+The Windows taskbar comes back at once
+The Windows taskbar hides while this runs
+The ^ beside the clock; without it they are under Quick Controls
+The backup couldn't be restored. Nothing was changed.
+The backup couldn't be saved.
+The button beside Start
+The clipboard has no link or program path.
+The clipboard has no path of a file and no address.
+The clock opens
+The closed island stays a thin line; hover it to see the music
+The dock sits in the middle of this edge
+The dock starts by itself once Smooth has ended
+The drive Windows is on
+The file was moved or deleted
+The island opens on
+The island shows the volume instead of the Windows bubble
+The last ones show here
+The last tab
+The light square behind the icon you point at
+The link didn't answer: check the internet connection, or copy it again.
+The most used
+The one playing
+The picture can't be opened
+The picture on the desktop; a click shows others
+The picture service didn't answer
+The plans of all accounts you use in it
+The shelf is full
+The update couldn't be put in place. Nothing has changed.
+The update is being fetched again
+The weather service didn't answer
+The window couldn't be opened.
+Their copies stay out of the history
+Theme
+Themes
+Then go to another folder or app and drag them out again
+There are no limits behind that address.
+There are no pictures yet
+There is no account and no tracking. Notes, clipboard and screen time live in one folder on this PC and are never sent anywhere.
+There is no room for the pictures
+There is no room to work in
+There is no such file.
+There is no update
+There is no wallpaper of your own to go back to
+These never pop up
+They show here once Codex, the Claude app or Claude Code was used on this PC.
+Thickness
+Thin line
+Thin line thickness
+Thin line while music plays
+This Windows keeps them in another way than expected
+This copy is only for trying, so it can't be connected.
+This file can't be made into that format
+This file can't be read: {}
+This file couldn't be converted
+This file isn't whole ({} names)
+This is Halong {}
+This is no Halong backup, or it is damaged.
+This is the newest
+This needs Microsoft Office or LibreOffice
+This picture isn't there any more
+This replaces your settings, notes, tasks and reminders.
+This window stays where it is
+Thunderstorm
+Ticked ones stay on the dock, the others go under ^. Shift+right-click an icon to move it.
+Time's up
+Timer
+Timer and focus
+Timer: 1h 30…
+Timer: {}
+To do
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools
+To drag out again anywhere
+To {}  ·  {}%
+Today
+Today {} to {}
+Today's
+Today's total, while the Screen time tab counts it
+Todo
+Tomorrow
+Tools
+Top
+Touchpad
+Town
+Town or city
+Tray icons
+Troubleshoot
+Try again
+Try another word, or another tab
+Turn auto-hide off
+Turn auto-hide on
+Turn off an app's banners in Windows to see it only here
+Turn on location for desktop apps to see networks
+Turn on the color filter shortcut in Settings once
+Type a sum to calculate it, “timer 10” to start a timer, “yt”, “gh”, “wiki” or “maps” and a few words to search there.
+Type your town to see it here
+Typeface
+Typing
+Under the record: the apps' icons, without their names
+Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.
+Undo
+Uninstall
+Uninstall {}?
+Uninstalled
+Uninstalling…
+Unknown title
+Unpin
+Unpin from Start
+Unpin from taskbar
+Unread badges
+Until {}
+Untitled window
+Up to 8 addresses can be read.
+Up to 8 calendars can be followed.
+Update
+Update ready
+Updated
+Updates
+Updates come from the Microsoft Store
+Upload
+Use Halong's taskbar
+User name
+Uses the index Windows already keeps
+VPN
+Version {}
+Videos
+Violet
+Voice access
+Volume
+Volume keys
+Volume mixer
+Volume per app
+Volume with the wheel
+Volume, Wi-Fi and more in one click
+Wait for this one first
+Waiting for Smooth to end…
+Waiting for your answer
+Waiting for your permission
+Wallpaper
+Wallpapers
+Weather
+Weather and accounts
+Weather comes from Open-Meteo once you choose one
+Weather on the closed island
+Web
+Website
+Week
+Week starts on
+Weekday
+Welcome
+What a click does
+What goes online
+What is left
+What is left of your plan, from the Claude app and Claude Code on this PC
+What is left of your plan, from what Codex writes down on this PC
+What is on it
+What is on the dock
+What is used
+What stays here
+What the closed island shows
+What they do
+What to call you
+What you copied
+What you copied, with pictures and a search
+What you copy waits here for you
+What's new
+Whatever you start shows up here
+When a network connects or disconnects
+When an app starts to use them
+When in the way
+When it shows
+When needed
+When nothing is playing
+When one asks something or fails
+When one is nearly used up, and when it is back: while the dock shows them
+When pressed, and until an app has opened
+When several apps have music, the island shows this one
+Where Halong goes
+Where each one is shown
+Where the numbers come from
+Whether a Chinese, Japanese or Korean keyboard types its own letters or English
+Which limit
+Which monitor shows the island
+Which one?
+While "Replace the taskbar" is off, Windows' own Start opens.
+While a window that runs as administrator is in front, Windows keeps these keys to itself.
+While an app has an unread notification or flashes
+While it is closed
+While something plays
+Whole month
+Whose contributions?
+Wi-Fi
+Wi-Fi is off
+Wi-Fi or cable
+Wider while music plays, with the title and artist beside the cover
+Widgets
+Win+Comma
+Win+Ctrl+V
+Wind
+Wind {} km/h, humidity {}%
+Wind {} mph, humidity {}%
+Windows
+Windows Security
+Windows Update
+Windows asks for your permission once
+Windows asks once; Halong then restarts
+Windows behind don't show through; music colours still do
+Windows blue
+Windows can't read that picture
+Windows couldn't join {}
+Windows couldn't list Wi-Fi networks
+Windows couldn't switch the display mode
+Windows didn't allow it just now
+Windows didn't change it
+Windows didn't change the mobile hotspot
+Windows didn't take the certificate
+Windows didn't take the picture
+Windows didn't turn {} on
+Windows features
+Windows go under the dock
+Windows has no support for this file's format
+Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.
+Windows hides the networks
+Windows keeps the password, Halong doesn't
+Windows kept {} on
+Windows key
+Windows key and Alt+Tab
+Windows logo
+Windows may ask for your location first
+Windows refused the change
+Windows refused the change ({})
+Windows settings
+Windows shows its own banners too
+Windows tool
+Windows tools
+Windows' folder wasn't found
+Windows' own
+Windows' own in the corner stays away; calls and alarms still come there
+Windows' own switch: new ones wait quietly
+Windows' picture support is missing
+Windows' search isn't running, so files are left out
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.
+Wired
+Without it, right-click the island for Settings and Quit
+Without it, the strip lights up only under the pointer
+Without them only the pinned ones; search still finds everything
+Working on it…
+Works the hardest
+Write down what you must not forget
+Write something down…
+W{}
+Year
+Yesterday
+You can change all of this later in settings.
+You can switch them off there
+You're all caught up
+Your calendars
+Your data
+Your data, pins, name, language and AI accounts stay
+Your info
+Your own wallpapers
+Your {} minute timer
+Yours
+admin
+at this pace runs out in {}
+free
+in use
+in {} min
+just reset
+limit is back
+limit nearly used up
+min
+not on this PC yet
+now
+open
+permission wasn't given
+resets in {}
+runs out in {}
+starting now
+there is no app to update
+today
+under 1 min
+what is left
+what is used
+{0} free of {1}
+{} PDFs
+{} a day
+{} accounts
+{} active
+{} agents wait for you
+{} ago
+{} bytes
+{} characters
+{} d
+{} d {} h
+{} days ago
+{} documents
+{} done
+{} events
+{} files saved
+{} free
+{} h
+{} h {} min
+{} is listening
+{} is out of range
+{} is ready
+{} is taken by another app. Pick other keys in Settings.
+{} items
+{} km/h
+{} left
+{} min
+{} more, scroll here
+{} mph
+{} on the shelf
+{} pictures
+{} presentations
+{} resets left to use
+{} s
+{} settings taken over; the ones before are in the folder before-smooth
+{} sound files
+{} spreadsheets
+{} videos
+{} — {} windows
+{}% left
+{}% less
+{}% more
+{}% used
+{}, feels like {}
+{}: open the island and click Update
+{}d
+{}h
+{}m

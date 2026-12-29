@@ -1,0 +1,14 @@
+This window stays where it is	यह विंडो अपनी जगह पर ही रहेगी
+It runs as administrator, so Windows does not let others move it.	यह व्यवस्थापक के रूप में चल रही है, इसलिए Windows दूसरों को इसे हिलाने नहीं देता।
+Change icon…	आइकन बदलें…
+Original icon	मूल आइकन
+Hide from the dock	डॉक से छिपाएँ
+Put under ^	^ के नीचे रखें
+Keep on the dock	डॉक पर रखें
+Choose an icon	आइकन चुनें
+Pictures and programs	चित्र और प्रोग्राम
+Today's total, while the Screen time tab counts it	आज का कुल समय, जब तक स्क्रीन टाइम टैब गिनता है
+Hidden from the dock	डॉक से छिपे हुए
+Right-click an app on the dock to hide it. One that calls shows until you have seen it.	छिपाने के लिए डॉक पर ऐप पर राइट-क्लिक करें। ध्यान माँगने वाला ऐप तब तक दिखता है जब तक आप उसे देख न लें।
+No app is hidden.	कोई ऐप छिपा नहीं है।
+Click to show it	दिखाने के लिए क्लिक करें

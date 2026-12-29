@@ -1,0 +1,62 @@
+resets in {}	מתאפס בעוד {}
+just reset	אופס כרגע
+runs out in {}	ייגמר בעוד {}
+1 reset left to use	נותר איפוס אחד
+{} resets left to use	נותרו {} איפוסים
+No AI limits yet	אין עדיין מגבלות בינה מלאכותית
+They show here once Codex, the Claude app or Claude Code was used on this PC.	הן יוצגו כאן אחרי שימוש ב-Codex, באפליקציית Claude או ב-Claude Code במחשב הזה.
+Limit	מגבלה
+Session	הפעלה
+Week	שבוע
+{} d	{} ימ'
+{} d {} h	{} ימ' {} שע'
+{} ago	לפני {}
+{}% left	נותרו {}%
+{}% used	נוצלו {}%
+limit is back	המגבלה התאפסה
+limit nearly used up	המגבלה כמעט נוצלה
+What is left of your plan, from what Codex writes down on this PC	מה נשאר מהתוכנית שלך, לפי מה ש-Codex רושם במחשב הזה
+What is left of your plan, from the Claude app and Claude Code on this PC	מה נשאר מהתוכנית שלך, לפי אפליקציית Claude ו-Claude Code במחשב הזה
+The plans of all accounts you use in it	התוכניות של כל החשבונות שבשימוש בו
+Its status line also tells when limits start over. It never sees your account.	שורת המצב שלו אומרת גם מתי המגבלות מתאפסות. החשבון שלך לעולם לא נקרא.
+Limits from somewhere else	מגבלות ממקור אחר
+Accounts	חשבונות
+Where each one is shown	היכן כל אחד מוצג
+Numbers and rings show	המספרים והטבעות מציגים
+What is left	מה שנשאר
+What is used	מה שנוצל
+A plan can have several	לתוכנית יכולות להיות כמה
+The most used	הכי מנוצלת
+Tell me about my limits	עדכן אותי על המגבלות שלי
+When one is nearly used up, and when it is back: while the dock shows them	כשמגבלה כמעט נוצלה וכשהיא מתאפסת: כל עוד תחנת העגינה מציגה אותן
+Nothing was changed: its settings couldn't be saved.	דבר לא השתנה: לא ניתן היה לשמור את ההגדרות שלו.
+This copy is only for trying, so it can't be connected.	העותק הזה מיועד לניסיון בלבד, ולכן לא ניתן לחבר אותו.
+Claude Code was not found on this PC.	Claude Code לא נמצא במחשב הזה.
+Its settings file can't be read, so it is left alone.	לא ניתן לקרוא את קובץ ההגדרות שלו, ולכן הוא נשאר כמות שהוא.
+Not connected. Your own status line would go on, and can be put back at any time.	לא מחובר. שורת המצב שלך תמשיך לפעול, וניתן להחזיר אותה בכל עת.
+Connected: limits update while you use it.	מחובר: המגבלות מתעדכנות בזמן השימוש.
+Smooth is connected, and what it is told is read here too.	Smooth מחובר, ומה שנאמר לו נקרא גם כאן.
+It is connected to a program that isn't there any more.	הוא מחובר לתוכנה שכבר איננה.
+Connected through a command of your own.	מחובר דרך פקודה משלך.
+No limits in there	אין שם מגבלות
+1 account	חשבון אחד
+{} accounts	{} חשבונות
+Copy a path or an address first, then press the button. An address is kept encrypted.	העתק תחילה נתיב או כתובת ואז לחץ על הלחצן. כתובת נשמרת מוצפנת.
+Checking the address…	בודק את הכתובת…
+Found: its limits are in the list now.	נמצא: המגבלות שלו ברשימה כעת.
+The clipboard has no path of a file and no address.	אין בלוח ההעתקה נתיב של קובץ או כתובת.
+Only addresses that start with https:// work.	רק כתובות שמתחילות ב-https:// פועלות.
+There is no such file.	אין קובץ כזה.
+There are no limits behind that address.	אין מגבלות בכתובת הזו.
+That address didn't answer.	הכתובת הזו לא הגיבה.
+That one is here already.	זה כבר נמצא כאן.
+Up to 8 addresses can be read.	ניתן לקרוא עד 8 כתובות.
+Paste path or address	הדבק נתיב או כתובת
+Copy an example	העתק דוגמה
+On the dock	בתחנת העגינה
+In the tab	בכרטיסייה
+None found yet.	עדיין לא נמצאו.
+A click always shows everything	לחיצה תמיד מציגה הכול
+Only rings	טבעות בלבד
+Numbers	מספרים
+Names too	גם שמות

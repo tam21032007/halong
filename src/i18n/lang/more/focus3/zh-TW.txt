@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	螢幕頂端有一個島，會變成你需要的東西：音樂、筆記、計時器、複製過的內容。
+While "Replace the taskbar" is off, Windows' own Start opens.	「取代工作列」關閉時，開啟的是 Windows 自己的「開始」。

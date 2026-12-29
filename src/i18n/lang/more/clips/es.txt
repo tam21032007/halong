@@ -1,0 +1,29 @@
+Another app is using the clipboard	Otra aplicación está usando el portapapeles
+Arrow	Flecha
+Blur	Difuminar
+Click a colour  ·  Arrow keys go on by a pixel  ·  Esc	Haz clic en un color  ·  Las flechas avanzan un píxel  ·  Esc
+Code from {}	Código de {}
+Colour	Color
+Ctrl+V puts it where you want it	Ctrl+V lo pone donde quieras
+Delete	Eliminar
+Drag it anywhere	Arrástrala donde quieras
+Draw on it	Dibujar sobre ella
+How long they wait	Cuánto esperan
+It is no longer there	Ya no está ahí
+Keep nothing from {}	No guardar nada de {}
+Longer while the pointer is on one	Más tiempo mientras el puntero esté encima
+Next kind	Siguiente tipo
+Not saved yet. Close it once more to leave it.	Aún no se ha guardado. Ciérrala otra vez para descartarlo.
+Only copy	Solo copiar
+Open link	Abrir enlace
+Pen	Lápiz
+Picture	Imagen
+Rectangle	Rectángulo
+Redo	Rehacer
+Save	Guardar
+Screenshots wait on the island	Las capturas esperan en la isla
+The file was moved or deleted	El archivo se movió o se eliminó
+The picture can't be opened	No se puede abrir la imagen
+Thickness	Grosor
+To drag into a chat, draw on or delete; also those of Win+Shift+S and other tools	Para un chat, dibujar o eliminar; también las de Win+Mayús+S y otras
+Undo	Deshacer

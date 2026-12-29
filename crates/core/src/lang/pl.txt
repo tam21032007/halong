@@ -1,0 +1,11 @@
+@add_today = dzisiaj, dziś, dzis
+@add_tomorrow = jutro
+@add_after_tomorrow = pojutrze
+@add_days = poniedziałek, poniedzialek, pon | wtorek, wt | środa, środę, sroda, srode, śr | czwartek, czw | piątek, piatek, pt | sobota, sobotę, sobote, sob | niedziela, niedzielę, niedziele, nd
+@add_short = pon, wt, śr, czw, pt, sob, nd
+@add_joiners = o, w, we, na
+@add_at = o
+@add_hours = godz, g, godzina, godzinę, godziny, godzin
+@add_minutes = minut, minuta, minutę, minuty
+@add_seconds = sek, sekund, sekunda, sekundę, sekundy
+@add_timer = minutnik

@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	आइलैंड, डॉक और इस विंडो का
+Small	छोटा
+Large	बड़ा
+Larger	और बड़ा
+In place of the Windows key	Windows कुंजी की जगह
+If yours is broken: for Start and every shortcut	अगर आपकी ख़राब है: Start और सभी शॉर्टकट के लिए
+Right Alt	दायाँ Alt
+Left Alt	बायाँ Alt
+Right Ctrl	दायाँ Ctrl

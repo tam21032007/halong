@@ -1,0 +1,20 @@
+Focus	Tập trung
+Focus is over	Đã hết giờ tập trung
+Focus length	Thời lượng tập trung
+Quiet while you focus	Im lặng khi tập trung
+No notifications meanwhile, and Windows' Do Not Disturb is on	Không hiện thông báo, đồng thời bật chế độ Không làm phiền của Windows
+Weather on the closed island	Thời tiết trên island khi đóng
+GitHub activity	Hoạt động GitHub
+Hours	Theo giờ
+Days	Theo ngày
+Wind {} km/h, humidity {}%	Gió {} km/h, độ ẩm {}%
+Wind {} mph, humidity {}%	Gió {} dặm/giờ, độ ẩm {}%
+Streak	Chuỗi ngày
+Whose contributions?	Xem đóng góp của ai?
+Asking GitHub…	Đang hỏi GitHub…
+GitHub has nobody by that name	Không có ai trên GitHub mang tên này
+GitHub didn't answer	GitHub không trả lời
+Nothing to show yet	Chưa có gì để hiển thị
+Name on GitHub	Tên người dùng GitHub
+Instead of the one with {} left	Thay cho lần hẹn trước còn {}
+Stopped	Đã dừng

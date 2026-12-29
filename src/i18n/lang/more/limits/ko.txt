@@ -1,0 +1,62 @@
+resets in {}	{} 후 초기화
+just reset	방금 초기화됨
+runs out in {}	{} 후 소진
+1 reset left to use	남은 초기화 1회
+{} resets left to use	남은 초기화 {}회
+No AI limits yet	아직 AI 한도가 없습니다
+They show here once Codex, the Claude app or Claude Code was used on this PC.	이 PC에서 Codex, Claude 앱 또는 Claude Code를 사용하면 여기에 표시됩니다.
+Limit	한도
+Session	세션
+Week	주
+{} d	{}일
+{} d {} h	{}일 {}시간
+{} ago	{} 전
+{}% left	{}% 남음
+{}% used	{}% 사용
+limit is back	한도가 초기화되었습니다
+limit nearly used up	한도에 거의 도달했습니다
+What is left of your plan, from what Codex writes down on this PC	Codex가 이 PC에 기록한 내용으로 요금제의 남은 양을 보여 줍니다
+What is left of your plan, from the Claude app and Claude Code on this PC	이 PC의 Claude 앱과 Claude Code에서 요금제의 남은 양을 읽습니다
+The plans of all accounts you use in it	여기서 사용하는 모든 계정의 요금제
+Its status line also tells when limits start over. It never sees your account.	상태 줄은 한도가 언제 초기화되는지도 알려 줍니다. 계정은 절대 읽지 않습니다.
+Limits from somewhere else	다른 곳의 한도
+Accounts	계정
+Where each one is shown	각 계정을 표시할 위치
+Numbers and rings show	숫자와 링에 표시할 내용
+What is left	남은 양
+What is used	사용한 양
+A plan can have several	요금제 하나에 여러 개가 있을 수 있습니다
+The most used	가장 많이 쓴 것
+Tell me about my limits	한도 알림 받기
+When one is nearly used up, and when it is back: while the dock shows them	한도에 거의 도달하거나 초기화될 때: 독에 표시되는 동안
+Nothing was changed: its settings couldn't be saved.	아무것도 변경되지 않았습니다: 설정을 저장할 수 없었습니다.
+This copy is only for trying, so it can't be connected.	이 복사본은 시험용이므로 연결할 수 없습니다.
+Claude Code was not found on this PC.	이 PC에서 Claude Code를 찾을 수 없습니다.
+Its settings file can't be read, so it is left alone.	설정 파일을 읽을 수 없어 그대로 둡니다.
+Not connected. Your own status line would go on, and can be put back at any time.	연결되지 않음. 기존 상태 줄은 계속 작동하며 언제든지 되돌릴 수 있습니다.
+Connected: limits update while you use it.	연결됨: 사용 중에 한도가 업데이트됩니다.
+Smooth is connected, and what it is told is read here too.	Smooth가 연결되어 있으며, 전달된 내용은 여기서도 읽습니다.
+It is connected to a program that isn't there any more.	더 이상 없는 프로그램에 연결되어 있습니다.
+Connected through a command of your own.	사용자의 자체 명령을 통해 연결되어 있습니다.
+No limits in there	한도 정보가 없습니다
+1 account	계정 1개
+{} accounts	계정 {}개
+Copy a path or an address first, then press the button. An address is kept encrypted.	먼저 경로나 주소를 복사한 다음 단추를 누르세요. 주소는 암호화하여 보관합니다.
+Checking the address…	주소 확인 중…
+Found: its limits are in the list now.	찾았습니다: 이제 목록에 한도가 있습니다.
+The clipboard has no path of a file and no address.	클립보드에 파일 경로나 주소가 없습니다.
+Only addresses that start with https:// work.	https://로 시작하는 주소만 사용할 수 있습니다.
+There is no such file.	파일을 찾을 수 없습니다.
+There are no limits behind that address.	해당 주소에는 한도 정보가 없습니다.
+That address didn't answer.	해당 주소가 응답하지 않습니다.
+That one is here already.	이미 추가되어 있습니다.
+Up to 8 addresses can be read.	주소는 최대 8개까지 읽을 수 있습니다.
+Paste path or address	경로 또는 주소 붙여넣기
+Copy an example	예시 복사
+On the dock	독
+In the tab	탭
+None found yet.	아직 찾은 계정이 없습니다.
+A click always shows everything	클릭하면 모든 정보가 표시됩니다
+Only rings	링만 표시
+Numbers	숫자 표시
+Names too	이름도 표시

@@ -1,0 +1,25 @@
+Smooth is still running	Smooth 仍在运行
+The dock starts by itself once Smooth has ended	Smooth 结束后，程序坞会自动启动
+Only one program can take the taskbar's place, so the dock waits	只能有一个程序替换任务栏，因此程序坞正在等待
+Quit Smooth	退出 Smooth
+It starts again when you next sign in, unless you turn that off in its settings	除非在它的设置中关闭，否则下次登录时它会再次启动
+Waiting for Smooth to end…	正在等待 Smooth 结束…
+Smooth didn't end. Quit it from its own menu.	Smooth 没有结束。请从它自己的菜单中退出。
+Smooth has ended	Smooth 已结束
+Settings from Smooth	来自 Smooth 的设置
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	它固定的应用、栏、天气和 AI 限额；它自己的文件保持不变
+Take over	接管
+Nothing could be read from Smooth's settings	无法从 Smooth 的设置中读取任何内容
+{} settings taken over; the ones before are in the folder before-smooth	已接管 {} 项设置；之前的设置在 before-smooth 文件夹中
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	请先退出 Smooth。Windows 任务栏现在由它接管，只有 Halong 知道它原来的样子。
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	目前无法恢复 Windows 任务栏，因此没有删除任何内容。请一分钟后再试。
+Nothing was changed: what your status line was before can't be found any more.	未做任何更改：已找不到你之前的状态行。
+A thin line covers no tabs	细线不会遮挡标签页
+New songs briefly	新歌短暂显示
+Music stays	音乐保留
+Reset settings	重置设置
+Your data, pins, name, language and AI accounts stay	您的数据、固定的应用、名称、语言和 AI 账户会保留
+Reset	重置
+Reset now	立即重置
+Everything else goes back to how it was at first. Go on?	其他所有设置都会恢复到最初的样子。要继续吗？
+Reset. The settings from before are in the folder before-reset	已重置。之前的设置在 before-reset 文件夹中

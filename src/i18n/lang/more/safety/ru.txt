@@ -1,0 +1,25 @@
+Smooth is still running	Smooth ещё работает
+The dock starts by itself once Smooth has ended	Док запустится сам, как только Smooth завершится
+Only one program can take the taskbar's place, so the dock waits	Заменить панель задач может только одна программа, поэтому док ждёт
+Quit Smooth	Закрыть Smooth
+It starts again when you next sign in, unless you turn that off in its settings	Он снова запустится при следующем входе в систему, если не отключить это в его настройках
+Waiting for Smooth to end…	Ожидание завершения Smooth…
+Smooth didn't end. Quit it from its own menu.	Smooth не завершился. Закройте его из его собственного меню.
+Smooth has ended	Smooth завершён
+Settings from Smooth	Настройки из Smooth
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	Закреплённые приложения, панель, погода и лимиты ИИ; сами файлы Smooth не меняются
+Take over	Перенести
+Nothing could be read from Smooth's settings	Из настроек Smooth ничего не удалось прочитать
+{} settings taken over; the ones before are in the folder before-smooth	Перенесено настроек: {}; прежние лежат в папке before-smooth
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	Сначала закройте Smooth. Сейчас панель задач Windows у него, и только Halong знает, какой она была раньше.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	Сейчас панель задач Windows вернуть нельзя, поэтому ничего не удалено. Попробуйте ещё раз через минуту.
+Nothing was changed: what your status line was before can't be found any more.	Ничего не изменено: прежнюю строку состояния больше не найти.
+A thin line covers no tabs	Тонкая линия не закрывает вкладки
+New songs briefly	Новая песня ненадолго
+Music stays	Музыка остаётся
+Reset settings	Сбросить параметры
+Your data, pins, name, language and AI accounts stay	Данные, закрепленные приложения, имя, язык и учетные записи ИИ останутся
+Reset	Сбросить
+Reset now	Сбросить сейчас
+Everything else goes back to how it was at first. Go on?	Все остальное станет как в начале. Продолжить?
+Reset. The settings from before are in the folder before-reset	Готово. Прежние параметры лежат в папке before-reset

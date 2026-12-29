@@ -1,0 +1,6 @@
+Menu	Menü
+Restart Explorer	Explorer neu starten
+Restart Explorer? Open folders will close.	Explorer neu starten? Offene Ordner schließen sich.
+What is on the dock	Was im Dock steht
+Windows tools	Windows-Tools
+today	heute

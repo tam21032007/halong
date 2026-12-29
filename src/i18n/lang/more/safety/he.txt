@@ -1,0 +1,25 @@
+Smooth is still running	Smooth עדיין פועל
+The dock starts by itself once Smooth has ended	תחנת העגינה תופעל מעצמה ברגע ש-Smooth ייסגר
+Only one program can take the taskbar's place, so the dock waits	רק תוכנית אחת יכולה להחליף את שורת המשימות, ולכן תחנת העגינה ממתינה
+Quit Smooth	סגור את Smooth
+It starts again when you next sign in, unless you turn that off in its settings	הוא יופעל שוב בכניסה הבאה שלך, אלא אם תכבה זאת בהגדרות שלו
+Waiting for Smooth to end…	ממתין לסגירה של Smooth…
+Smooth didn't end. Quit it from its own menu.	Smooth לא נסגר. סגור אותו מהתפריט שלו.
+Smooth has ended	Smooth נסגר
+Settings from Smooth	הגדרות מ-Smooth
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	האפליקציות המוצמדות, הסרגל, מזג האוויר ומגבלות ה-AI; הקבצים שלו נשארים כפי שהם
+Take over	ייבא
+Nothing could be read from Smooth's settings	לא ניתן היה לקרוא דבר מההגדרות של Smooth
+{} settings taken over; the ones before are in the folder before-smooth	{} הגדרות יובאו; הקודמות נמצאות בתיקייה before-smooth
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	סגור קודם את Smooth. שורת המשימות של Windows אצלו כעת, ורק Halong יודע איך היא הייתה קודם.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	לא ניתן להחזיר כרגע את שורת המשימות של Windows, ולכן דבר לא הוסר. נסה שוב בעוד דקה.
+Nothing was changed: what your status line was before can't be found any more.	דבר לא השתנה: כבר לא ניתן למצוא מה הייתה שורת המצב שלך קודם.
+A thin line covers no tabs	קו דק לא מסתיר כרטיסיות
+New songs briefly	שיר חדש לרגע
+Music stays	המוזיקה נשארת
+Reset settings	איפוס ההגדרות
+Your data, pins, name, language and AI accounts stay	הנתונים, הנעיצות, השם, השפה וחשבונות ה-AI נשארים
+Reset	איפוס
+Reset now	אפס עכשיו
+Everything else goes back to how it was at first. Go on?	כל השאר יחזור למצב ההתחלתי. להמשיך?
+Reset. The settings from before are in the folder before-reset	האיפוס הושלם. ההגדרות הקודמות נמצאות בתיקייה before-reset

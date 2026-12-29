@@ -1,0 +1,20 @@
+Focus	Odaklan
+Focus is over	Odaklanma bitti
+Focus length	Odaklanma süresi
+Quiet while you focus	Odaklanırken sessiz
+No notifications meanwhile, and Windows' Do Not Disturb is on	Bu sırada bildirim gelmez ve Windows'un Rahatsız Etmeyin modu açıktır
+Weather on the closed island	Kapalı adada hava durumu
+GitHub activity	GitHub etkinliği
+Hours	Saatler
+Days	Günler
+Wind {} km/h, humidity {}%	Rüzgâr {} km/sa, nem %{}
+Wind {} mph, humidity {}%	Rüzgâr {} mil/sa, nem %{}
+Streak	Seri
+Whose contributions?	Kimin katkıları?
+Asking GitHub…	GitHub'a soruluyor…
+GitHub has nobody by that name	GitHub'da bu adda kimse yok
+GitHub didn't answer	GitHub yanıt vermedi
+Nothing to show yet	Henüz gösterilecek bir şey yok
+Name on GitHub	GitHub'daki ad
+Instead of the one with {} left	Kalan süresi {} olanın yerine
+Stopped	Durduruldu

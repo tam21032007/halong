@@ -1,0 +1,47 @@
+Home	ホーム
+Dark colours	暗い配色
+Capture	キャプチャ
+Pick colour	色を採取
+Airplane	機内モード
+Hotspot	テザリング
+Nearby share	近距離共有
+Captions	字幕
+HDR	HDR
+Show on the dock	ドックに表示
+More sound settings	その他のサウンド設定
+Windows hides the networks	Windows がネットワークを隠しています
+Windows may ask for your location first	先に Windows が位置情報の許可を求めることがあります
+Dark	ダーク
+Quiet	応答不可
+Refresh	更新
+Play through	出力先
+Mode	モード
+Plan	プラン
+Nothing is playing	再生中のものはありません
+No output	出力先なし
+Network	ネットワーク
+Pin icons	アイコンを固定
+In the background	バックグラウンド
+App in the background	バックグラウンドのアプリ
+{} is listening	{} がマイクを使用中
+Works the hardest	CPU使用率が高いアプリ
+Takes the most memory	メモリ使用量が多いアプリ
+in use	使用中
+AI limits	AIの利用枠
+what is left	残量
+what is used	使用量
+Choose sources	取得元を選ぶ
+Last seen {}	最終確認: {}
+at this pace runs out in {}	このペースだと{}で使い切ります
+Feels like	体感
+Wind	風
+Humidity	湿度
+{} mph	{} mph
+{} km/h	{} km/h
+{0} free of {1}	{1} 中 {0} 空き
+Free up space	空き領域を増やす
+Download	ダウンロード
+Upload	アップロード
+Nothing recorded that day	この日の記録はありません
+There are no pictures yet	画像はまだありません
+Personalisation	個人用設定

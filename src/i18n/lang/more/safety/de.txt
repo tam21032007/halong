@@ -1,0 +1,25 @@
+Smooth is still running	Smooth läuft noch
+The dock starts by itself once Smooth has ended	Das Dock startet von selbst, sobald Smooth beendet ist
+Only one program can take the taskbar's place, so the dock waits	Nur ein Programm kann die Taskleiste ersetzen, daher wartet das Dock
+Quit Smooth	Smooth beenden
+It starts again when you next sign in, unless you turn that off in its settings	Es startet bei der nächsten Anmeldung wieder, außer du schaltest das in seinen Einstellungen aus
+Waiting for Smooth to end…	Warten, bis Smooth beendet ist…
+Smooth didn't end. Quit it from its own menu.	Smooth wurde nicht beendet. Beende es über sein eigenes Menü.
+Smooth has ended	Smooth ist beendet
+Settings from Smooth	Einstellungen aus Smooth
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	Angeheftete Apps, Leiste, Wetter und KI-Limits; die Dateien von Smooth bleiben, wie sie sind
+Take over	Übernehmen
+Nothing could be read from Smooth's settings	Aus den Einstellungen von Smooth konnte nichts gelesen werden
+{} settings taken over; the ones before are in the folder before-smooth	{} Einstellungen übernommen; die vorherigen liegen im Ordner before-smooth
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	Beende zuerst Smooth. Es hat gerade die Windows-Taskleiste, und nur Halong weiß, wie sie vorher war.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	Die Windows-Taskleiste lässt sich gerade nicht zurückholen, daher wurde nichts entfernt. Versuche es in einer Minute noch einmal.
+Nothing was changed: what your status line was before can't be found any more.	Nichts wurde geändert: Wie deine Statuszeile vorher war, ist nicht mehr zu finden.
+A thin line covers no tabs	Eine dünne Linie verdeckt keine Tabs
+New songs briefly	Neue Titel kurz
+Music stays	Musik bleibt
+Reset settings	Einstellungen zurücksetzen
+Your data, pins, name, language and AI accounts stay	Ihre Daten, angehefteten Apps, Name, Sprache und KI-Konten bleiben
+Reset	Zurücksetzen
+Reset now	Jetzt zurücksetzen
+Everything else goes back to how it was at first. Go on?	Alles andere wird wieder wie am Anfang. Fortfahren?
+Reset. The settings from before are in the folder before-reset	Zurückgesetzt. Die vorherigen Einstellungen liegen im Ordner before-reset

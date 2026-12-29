@@ -1,0 +1,6 @@
+Menu	Menu
+Restart Explorer	Khởi động lại Explorer
+Restart Explorer? Open folders will close.	Khởi động lại Explorer? Các thư mục đang mở sẽ đóng.
+What is on the dock	Tùy chỉnh dock
+Windows tools	Công cụ của Windows
+today	hôm nay

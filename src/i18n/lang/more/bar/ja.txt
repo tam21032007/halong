@@ -1,0 +1,16 @@
+How full it is	どれだけ使われているか
+A ring for each plan that empties as you use it	プランごとのリング。使うほど減っていきます
+The drive Windows is on	Windows が入っているドライブ
+Disk shows	ディスクの表示
+How much room is left, or how busy it is	残りの空き容量、または使用率
+Free space	空き容量
+Activity	アクティビティ
+Shows while an app uses it	アプリが使用している間だけ表示します
+Icons bounce	アイコンが弾む
+When pressed, and until an app has opened	押したとき、およびアプリが開くまで
+Processor	CPU
+{} active	使用率 {}
+free	空き
+When in the way	重なるとき
+Processor and memory together	プロセッサとメモリをまとめる
+On one island; off: one each	1 つのアイランドに表示。オフでは別々

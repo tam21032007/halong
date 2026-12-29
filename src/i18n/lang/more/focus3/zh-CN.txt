@@ -1,0 +1,2 @@
+An island at the top of the screen that turns into what you need: music, notes, a timer, what you copied.	屏幕顶部有一个岛，会变成你需要的东西：音乐、便笺、计时器、复制过的内容。
+While "Replace the taskbar" is off, Windows' own Start opens.	“替换任务栏”关闭时，打开的是 Windows 自己的“开始”。

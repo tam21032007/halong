@@ -1,0 +1,25 @@
+Smooth is still running	Smooth가 아직 실행 중입니다
+The dock starts by itself once Smooth has ended	Smooth가 종료되면 독이 자동으로 시작됩니다
+Only one program can take the taskbar's place, so the dock waits	작업 표시줄은 한 프로그램만 대신할 수 있어서 독이 기다립니다
+Quit Smooth	Smooth 종료
+It starts again when you next sign in, unless you turn that off in its settings	Smooth 설정에서 끄지 않으면 다음 로그인 때 다시 시작됩니다
+Waiting for Smooth to end…	Smooth가 종료되기를 기다리는 중…
+Smooth didn't end. Quit it from its own menu.	Smooth가 종료되지 않았습니다. Smooth의 메뉴에서 종료하세요.
+Smooth has ended	Smooth가 종료되었습니다
+Settings from Smooth	Smooth의 설정
+Its pinned apps, bar, weather and AI limits; its own files stay as they are	고정한 앱, 막대, 날씨, AI 한도. Smooth의 파일은 그대로 유지됩니다
+Take over	가져오기
+Nothing could be read from Smooth's settings	Smooth 설정에서 아무것도 읽을 수 없었습니다
+{} settings taken over; the ones before are in the folder before-smooth	설정 {}개를 가져왔습니다. 이전 설정은 before-smooth 폴더에 있습니다
+Quit Smooth first. It has Windows' taskbar now, and only Halong knows how that was before.	먼저 Smooth를 종료하세요. 지금은 Smooth가 Windows 작업 표시줄을 쓰고 있고, 원래 상태는 Halong만 알고 있습니다.
+Windows' taskbar can't be brought back at the moment, so nothing was removed. Try again in a minute.	지금은 Windows 작업 표시줄을 되돌릴 수 없어 아무것도 제거하지 않았습니다. 1분 뒤에 다시 시도하세요.
+Nothing was changed: what your status line was before can't be found any more.	아무것도 변경되지 않았습니다: 이전 상태 줄을 더 이상 찾을 수 없습니다.
+A thin line covers no tabs	얇은 선은 탭을 가리지 않습니다
+New songs briefly	새 곡만 잠깐
+Music stays	음악은 유지
+Reset settings	설정 초기화
+Your data, pins, name, language and AI accounts stay	데이터, 고정한 앱, 이름, 언어, AI 계정은 그대로 유지됩니다
+Reset	초기화
+Reset now	지금 초기화
+Everything else goes back to how it was at first. Go on?	나머지는 모두 처음 상태로 돌아갑니다. 계속할까요?
+Reset. The settings from before are in the folder before-reset	초기화했습니다. 이전 설정은 before-reset 폴더에 있습니다

@@ -1,0 +1,16 @@
+@add_today = today
+@add_tomorrow = tomorrow
+@add_days = monday, mon | tuesday, tue | wednesday, wed | thursday, thu | friday, fri | saturday, sat | sunday, sun
+@add_short = mon, tue, wed, thu, fri, sat, sun
+@add_joiners = at, on, @
+@add_at = at, @
+@add_am = am
+@add_pm = pm
+@add_before = in
+@add_lengths = half an hour, half hour: 30 | an hour: 60 | a quarter of an hour: 15 | a week: 10080
+@add_units = day, days: 1 | week, weeks: 7 | month, months: 30
+@add_leads = remind me to, remind me, reminder
+@add_hours = h, hr, hrs, hour, hours
+@add_minutes = m, min, mins, minute, minutes
+@add_seconds = s, sec, secs, second, seconds
+@add_timer = timer

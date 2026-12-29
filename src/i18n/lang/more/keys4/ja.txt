@@ -1,0 +1,2 @@
+Win+Comma	Win+カンマ
+Opens and closes these settings	この設定を開閉します

@@ -1,0 +1,52 @@
+Power	Питание
+Efficiency	Экономия
+Balanced	Баланс
+Performance	Быстродействие
+More power settings	Другие параметры питания
+Plugged in	Подключено к сети
+On battery	От батареи
+{} left	осталось {}
+Windows didn't change it	Windows не изменила это
+Password	Пароль
+Show password	Показать пароль
+Couldn't connect: check the password	Не удалось подключиться: проверьте пароль
+Windows keeps the password, Halong doesn't	Пароль хранит Windows, а не Halong
+More	Ещё
+Page {}	Страница {}
+On this PC	На этом ПК
+Choose a folder	Выбрать папку
+Folder with your wallpapers	Папка с вашими обоями
+Your own wallpapers	Свои обои
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	Папка для вкладки «Обои», кроме Pictures\Wallpapers
+None chosen	Не выбрана
+No pictures were found on this PC	На этом ПК не найдено изображений
+This picture isn't there any more	Этого изображения больше нет
+For the themes without one of their own	Для тем без собственного акцента
+Agents in T3 Code	Агенты в T3 Code
+When one asks something or fails	Когда агент спрашивает или даёт сбой
+When needed	Когда нужен ответ
+Also when done	И по завершении
+Waiting for your answer	Ожидает вашего ответа
+Waiting for your permission	Ожидает вашего разрешения
+Stopped by an error	Остановлен из-за ошибки
+Finished	Завершено
+At work	Работает
+Open the island	Открыть остров
+Close the island	Закрыть остров
+Play or pause	Воспроизвести или приостановить
+Next	Далее
+Previous	Назад
+Next month	Следующий месяц
+Previous month	Предыдущий месяц
+Position in the song	Позиция в песне
+Another player	Другой плеер
+Open the player	Открыть плеер
+Mute	Выключить звук
+Mute this app	Отключить уведомления этого приложения
+Pin	Закрепить
+Unpin	Открепить
+Keep no copies of this app	Не сохранять копии из этого приложения
+Stop	Остановить
+open	открыто
+Battery	Батарея
+Icon by the clock	Значок рядом с часами

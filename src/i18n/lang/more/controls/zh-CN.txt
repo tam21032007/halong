@@ -1,0 +1,52 @@
+Power	电源
+Efficiency	最佳能效
+Balanced	平衡
+Performance	最佳性能
+More power settings	更多电源设置
+Plugged in	已接通电源
+On battery	使用电池
+{} left	剩余 {}
+Windows didn't change it	Windows 未更改此项
+Password	密码
+Show password	显示密码
+Couldn't connect: check the password	无法连接：请检查密码
+Windows keeps the password, Halong doesn't	密码由 Windows 保存，Halong 不会保存
+More	更多
+Page {}	第 {} 页
+On this PC	此电脑上
+Choose a folder	选择文件夹
+Folder with your wallpapers	存放壁纸的文件夹
+Your own wallpapers	你自己的壁纸
+A folder for the Wallpapers tab, besides Pictures\Wallpapers	供“壁纸”标签页使用的文件夹，Pictures\Wallpapers 之外
+None chosen	未选择
+No pictures were found on this PC	在此电脑上未找到图片
+This picture isn't there any more	这张图片已不存在
+For the themes without one of their own	用于没有自己强调色的主题
+Agents in T3 Code	T3 Code 中的智能体
+When one asks something or fails	当智能体提问或失败时
+When needed	需要时
+Also when done	完成时也提醒
+Waiting for your answer	等待你回复
+Waiting for your permission	等待你授权
+Stopped by an error	出错，已停止
+Finished	已完成
+At work	工作中
+Open the island	打开灵动岛
+Close the island	关闭灵动岛
+Play or pause	播放或暂停
+Next	下一个
+Previous	上一个
+Next month	下个月
+Previous month	上个月
+Position in the song	歌曲播放进度
+Another player	其他播放器
+Open the player	打开播放器
+Mute	静音
+Mute this app	将此应用静音
+Pin	固定
+Unpin	取消固定
+Keep no copies of this app	不保留此应用的复制内容
+Stop	停止
+open	已打开
+Battery	电池
+Icon by the clock	时钟旁的图标

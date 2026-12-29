@@ -1,0 +1,2 @@
+Win+Comma	Win+Virgule
+Opens and closes these settings	Ouvre et ferme ces paramètres

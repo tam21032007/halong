@@ -1,0 +1,18 @@
+Good morning	Bonjour
+Good afternoon	Bon après-midi
+Good evening	Bonsoir
+Good night	Bonne nuit
+{} agents wait for you	{} agents vous attendent
+Nothing planned	Rien de prévu
+Add to today: lunch 13:00	Ajouter à aujourd'hui : déjeuner 13h
+Add to this day: lunch 13:00	Ajouter à ce jour : déjeuner 13h
+Later	Plus tard
+Earlier	Plus tôt
+Whole month	Mois entier
+Nothing here yet	Rien ici pour l'instant
+What you copy waits here for you	Ce que vous copiez vous attend ici
+Show everything	Tout afficher
+Stash	Copies
+All done	Tout est fait
+Write down what you must not forget	Notez ce que vous ne devez pas oublier
+Timer: 1h 30…	Minuteur : 1h 30…

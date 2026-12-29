@@ -1,0 +1,10 @@
+Win+Ctrl+V	Win+Ctrl+V
+Of the island, the dock and this window	Adanın, dock'un ve bu pencerenin
+Small	Küçük
+Large	Büyük
+Larger	Daha büyük
+In place of the Windows key	Windows tuşunun yerine
+If yours is broken: for Start and every shortcut	Sizinki bozuksa: Başlat ve tüm kısayollar için
+Right Alt	Sağ Alt
+Left Alt	Sol Alt
+Right Ctrl	Sağ Ctrl
