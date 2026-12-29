@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{BOOL, w};
 
 use super::flyout::FlyoutKind;
-use super::hide::{Hiding, Place, Seen, cover_of, near_edge};
+use super::hide::{Hiding, Place, Seen, around, cover_of};
 use super::touch::Touch;
 use super::{Host, winwatch};
 use crate::config::BarWidth;
@@ -255,7 +255,7 @@ impl Host {
         let b = &self.bars[i];
         let out = b.hiding.place() == Place::Out;
         (out && pointer_in(b.body()))
-            || (out && b.hiding.watching() && pointer_in(near_edge(b.monitor.rect, b.monitor.scale, b.side)))
+            || (out && b.hiding.watching() && pointer_in(around(b.body(), b.monitor.scale)))
             || (out && pointer_in(b.keep_open_strip()))
             || self.flyout.as_ref().is_some_and(|f| f.bar == i)
             || b.panel.is_some()
@@ -404,7 +404,12 @@ impl Host {
     }
 
     pub(super) fn on_away_timer(&mut self, i: usize) {
-        let next = self.bars[i].hiding.look(self.in_use(i));
+        let used = self.in_use(i);
+        let mut next = self.bars[i].hiding.look(used);
+        // Pressed on something else: the dock isn't wanted any more, and may lie on it.
+        if !used && monitors::button_down() {
+            next = next.look(false);
+        }
         self.apply_hiding(i, next);
     }
 }

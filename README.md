@@ -24,8 +24,9 @@ thanh tác vụ. Tên lấy theo vịnh Hạ Long: mặt nước có nhiều đ�
 ## Tải và cài
 
 1. Tải **[Halong-Setup.exe](https://github.com/tam21032007/halong/releases/latest/download/Halong-Setup.exe)** rồi mở lên.
-2. Windows có thể báo "Windows đã bảo vệ PC của bạn", vì file chưa mua chứng chỉ ký.
-   Bấm **Thông tin thêm**, rồi **Vẫn chạy**.
+2. Windows có thể hiện bảng xanh hoặc đỏ **"Windows protected your PC"** ("Windows đã bảo vệ PC
+   của bạn"). Bảng này hiện với mọi chương trình mới chưa mua chứng chỉ ký, không phải là có virus.
+   Bấm dòng chữ nhỏ **More info** (Thông tin thêm), rồi nút **Run anyway** (Vẫn chạy).
 3. Chọn thư mục nếu muốn, bấm **Cài đặt**. Không cần quyền quản trị viên.
 4. Muốn thấy thông báo của Windows trên đảo thì Windows hỏi quyền một lần, bấm **Có**.
    Bấm **Không** thì mọi thứ khác vẫn chạy.

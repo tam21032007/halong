@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. Up to 1.4.2 these are the notes of the original PixelPerch's releases on GitHub. The app shows them in Settings, Data & about, What's new.
 
+# 2.0.1 (2026-12-29)
+
+- **The dock goes as soon as the pointer is off it.** Before, it stayed while the pointer was anywhere near the bottom of the screen, and lay on the box one types into in a chat. A click on something else sends it away at once
+
 # 2.0.0 (2026-12-29)
 
 **One program out of two:** PixelPerch 1.4.2 is the frame, and Smooth 0.6.0 gives it its glass and its movement.

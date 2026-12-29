@@ -177,20 +177,15 @@ impl Hiding {
     }
 }
 
-/// How near to its edge of the screen the pointer has to be for a dock that was
-/// called to stay out (DIP), as in Smooth: a hand that slips off it by a little
-/// doesn't lose it.
-pub const NEAR: f32 = 80.0;
+/// How far beside a dock that was called the pointer may be for it to stay out
+/// (DIP): a hand that slips off it by a little doesn't lose it. No further, as
+/// apps have what one types into right above it.
+const SLIP: f32 = 8.0;
 
-/// That part of the screen (px), all along the edge.
-pub fn near_edge(screen: RectI, scale: f32, side: Side) -> RectI {
-    let by = (NEAR * scale).round() as i32;
-    match side {
-        Side::Bottom => RectI { top: screen.bottom - by, ..screen },
-        Side::Top => RectI { bottom: screen.top + by, ..screen },
-        Side::Left => RectI { right: screen.left + by, ..screen },
-        Side::Right => RectI { left: screen.right - by, ..screen },
-    }
+/// The dock with that room around it (px).
+pub fn around(dock: RectI, scale: f32) -> RectI {
+    let by = (SLIP * scale).round() as i32;
+    RectI { left: dock.left - by, top: dock.top - by, right: dock.right + by, bottom: dock.bottom + by }
 }
 
 /// Once open, keep the dock out across the entire gap to its calling
@@ -234,11 +229,12 @@ mod tests {
     }
 
     #[test]
-    fn a_called_dock_stays_while_the_pointer_is_near_its_edge() {
-        let screen = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
-        assert_eq!(near_edge(screen, 1.25, Side::Bottom), RectI { top: 980, ..screen });
-        assert_eq!(near_edge(screen, 1.0, Side::Left), RectI { right: 80, ..screen });
-        assert!(near_edge(screen, 1.0, Side::Top).contains(1900, 79) && !near_edge(screen, 1.0, Side::Top).contains(1900, 81));
+    fn a_called_dock_stays_only_with_the_pointer_on_it_or_just_beside_it() {
+        let dock = RectI { left: 310, top: 1000, right: 1610, bottom: 1070 };
+        let near = around(dock, 1.25);
+        assert_eq!(near, RectI { left: 300, top: 990, right: 1620, bottom: 1080 });
+        // The box one types into, right above the dock, and the corner beside it.
+        assert!(!near.contains(900, 980) && !near.contains(100, 1060));
     }
 
     #[test]
