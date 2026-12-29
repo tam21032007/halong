@@ -17,7 +17,7 @@ use windows::UI::Composition::{
 };
 use windows::core::{HSTRING, Interface, Result};
 
-use super::fades::color;
+use super::fades::{color, fade};
 use super::spring;
 use crate::config::{Rgba, Theme};
 use crate::layout::RectF;
@@ -90,11 +90,7 @@ impl Blooms {
         }
         let s = &self.spots[self.next];
         self.next = (self.next + 1) % MOST;
-        s.place.SetOffset(v3(r.x, r.y))?;
-        s.place.SetSize(v2(r.w, r.h))?;
-        s.shape.SetSize(v2(r.w, r.h))?;
-        let round = radius.min(r.w / 2.0).min(r.h / 2.0);
-        s.shape.SetCornerRadius(v2(round, round))?;
+        s.put(r, radius)?;
         let (x, y) = (at.0 - r.x, at.1 - r.y);
         let far = reach((r.w, r.h), (x, y));
         s.light.SetSize(v2(far * 2.0, far * 2.0))?;
@@ -117,6 +113,80 @@ impl Spot {
         light.SetOpacity(0.0)?;
         place.Children()?.InsertAtTop(&light)?;
         Ok(Spot { place, shape, light })
+    }
+
+    /// Light is to be seen only in `r`, whose corners are `radius` round.
+    fn put(&self, r: RectF, radius: f32) -> Result<()> {
+        self.place.SetOffset(v3(r.x, r.y))?;
+        self.place.SetSize(v2(r.w, r.h))?;
+        self.shape.SetSize(v2(r.w, r.h))?;
+        let round = radius.min(r.w / 2.0).min(r.h / 2.0);
+        self.shape.SetCornerRadius(v2(round, round))
+    }
+}
+
+/// How bright the light behind an app that was started gets: the accent, this opaque.
+const STARTED: f32 = 0.42;
+
+/// That light on glass of this theme. The one under the pointer and those of clicks are
+/// white or black, so it can't be taken for one of them.
+pub fn started_on(t: &Theme) -> Rgba {
+    t.accent.alpha(STARTED)
+}
+
+/// How long it takes to come up and to go out again. Out as slowly as the light of the
+/// click that may lie over it, or nobody would see one beside the other.
+pub fn shines_for() -> (Duration, Duration) {
+    let m = spring::motion();
+    (m.content_in(), m.bloom())
+}
+
+/// Light that comes up behind something and goes out again, once and by itself. Its
+/// visuals stay and are used again.
+pub struct Shines {
+    /// Where they are in the tree is up to whoever has them.
+    pub layer: ContainerVisual,
+    compositor: Compositor,
+    spots: Vec<(String, Spot)>,
+    next: usize,
+}
+
+impl Shines {
+    pub fn new(c: &Compositor) -> Result<Shines> {
+        Ok(Shines { layer: c.CreateContainerVisual()?, compositor: c.clone(), spots: Vec::new(), next: 0 })
+    }
+
+    /// One behind what is called `key`: in `r`, whose corners are `radius` round. It
+    /// comes and goes within these times, `pace` times as long.
+    pub fn shine(&mut self, key: &str, (r, radius): (RectF, f32), light: Rgba, (comes, goes): (Duration, Duration), pace: f32) -> Result<()> {
+        if self.spots.len() < MOST {
+            let s = Spot::new(&self.compositor)?;
+            self.layer.Children()?.InsertAtTop(&s.place)?;
+            self.spots.push((String::new(), s));
+            self.next = self.spots.len() - 1;
+        }
+        let (name, s) = &mut self.spots[self.next];
+        self.next = (self.next + 1) % MOST;
+        *name = key.into();
+        s.put(r, radius)?;
+        s.light.SetOffset(v3(0.0, 0.0))?;
+        s.light.SetSize(v2(r.w, r.h))?;
+        s.light.SetBrush(&self.compositor.CreateColorBrushWithColor(color(light))?)?;
+        let a = self.compositor.CreateScalarKeyFrameAnimation()?;
+        for (t, k) in [(0.0, 0.0), (comes.as_secs_f32() / (comes + goes).as_secs_f32().max(0.001), 1.0), (1.0, 0.0)] {
+            a.InsertKeyFrame(t, k)?;
+        }
+        a.SetDuration(spring::span(comes + goes, pace))?;
+        s.light.StartAnimation(&HSTRING::from("Opacity"), &a)
+    }
+
+    /// The one behind `key` goes out within `time`, wherever it is.
+    pub fn dim(&mut self, key: &str, time: Duration, pace: f32) -> Result<()> {
+        for (name, s) in self.spots.iter_mut().filter(|(name, _)| name == key) {
+            name.clear();
+            s.light.StartAnimation(&HSTRING::from("Opacity"), &fade(&self.compositor, None, 0.0, time.as_secs_f32() * 1000.0 * pace, 0.0)?)?;
+        }
+        Ok(())
     }
 }
 
@@ -448,6 +518,34 @@ mod tests {
                 // Its rim is dark: what is to be seen of it goes over the corner.
                 assert!((x - at.0).hypot(y - at.1) < far * 0.75, "{at:?}");
             }
+        }
+    }
+
+    /// With Windows' own compositor, in no window.
+    #[test]
+    fn the_lights_behind_started_apps_are_used_again_and_go_out_by_name() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = crate::render::device::RenderDevice::new().unwrap();
+        let mut all = Shines::new(&dev.compositor).unwrap();
+        let r = RectF { x: 10.0, y: 4.0, w: 38.0, h: 34.0 };
+        let times = (Duration::from_millis(150), Duration::from_millis(420));
+        for i in 0..3 * MOST {
+            all.shine(&i.to_string(), (r, 11.0), Rgba(1, 2, 3, 100), times, 1.0).unwrap();
+        }
+        assert_eq!(all.layer.Children().unwrap().Count().unwrap() as usize, MOST, "however often something is started");
+        let last = (3 * MOST - 1).to_string();
+        all.dim(&last, Duration::from_millis(80), 1.0).unwrap();
+        all.dim("nobody", Duration::from_millis(80), 1.0).unwrap();
+        assert_eq!(all.spots.iter().filter(|(name, _)| name.is_empty()).count(), 1);
+    }
+
+    #[test]
+    fn the_light_behind_a_started_app_is_of_another_colour_than_that_under_the_pointer() {
+        for name in ["glass", "light", "mono", "black"] {
+            let t = crate::config::parse(&format!("theme = \"{name}\"")).unwrap().active_theme().clone();
+            let (light, under) = (started_on(&t), t.glow());
+            assert_eq!((light.0, light.1, light.2), (t.accent.0, t.accent.1, t.accent.2));
+            assert!(light.3 > 2 * under.3, "{name}: and stronger");
         }
     }
 

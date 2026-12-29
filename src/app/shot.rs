@@ -197,13 +197,13 @@ impl App {
         match k {
             PopupKind::Shot { .. } => self.popups.drop_those(waiting::from_snipping, Self::now_ms()),
             // Never written down there, unless somebody pins it.
-            PopupKind::Code { code, from, copied: false } => self.tx.send(AppEvent::ClipAdd { text: code.clone(), code_from: Some(from.clone()) }),
+            PopupKind::Code { code, from, copied: false, .. } => self.tx.send(AppEvent::ClipAdd { text: code.clone(), code_from: Some(from.clone()) }),
             _ => {}
         }
         let told = waiting::told(k);
-        if told {
+        if told && let Some(key) = k.message() {
             // The picture says it, so Windows' banner needn't come back either.
-            banner::ours();
+            banner::shown(key);
         }
         !told
     }

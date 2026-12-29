@@ -34,6 +34,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, PCWSTR, Result, w};
 
+use super::again::Again;
 use super::geometry::{self, Side};
 use super::hide::{self, Hiding, Place};
 use super::drop;
@@ -54,7 +55,7 @@ use crate::render::dots::Dot;
 use crate::render::hopper::Hopper;
 use crate::render::island::IslandVisual;
 use crate::render::lens;
-use crate::render::play::light_on;
+use crate::render::play::{Shines, light_on};
 use crate::render::segments::{Piece, Segments};
 use crate::render::shoulder::Edge;
 use crate::render::spring::Move;
@@ -128,7 +129,6 @@ const FLASH_ALPHA: u8 = 0x60;
 const BADGE_H: f32 = 13.0;
 const BADGE_TEXT: f32 = 9.0;
 const BADGE_OVER: f32 = 5.0;
-const BADGE_COLOR: Rgba = Rgba(0xE5, 0x39, 0x4B, 0xFF);
 /// An icon grown less than this is drawn as it is.
 pub(super) const ZOOM_MIN: f32 = 1.02;
 /// Segoe Fluent Icons: "more" and a plain app, for one without an icon.
@@ -316,6 +316,8 @@ pub struct TaskCell {
     pub active: bool,
     /// One of its windows asks for attention.
     pub flashing: bool,
+    /// It stands among the pinned apps.
+    pub pinned: bool,
 }
 
 /// Whether a dock is to come above other topmost windows: its strip always,
@@ -373,6 +375,14 @@ impl Visual {
             Visual::Many(v) => Ok((v.hopper((Kind::Apps, 0))?, apps)),
         }
     }
+
+    /// The lights behind the apps, counted as `hopper`'s icons are.
+    pub(super) fn shines(&mut self, apps: (f32, f32)) -> Result<(&mut Shines, (f32, f32))> {
+        match self {
+            Visual::One(v) => Ok((v.shines()?, (0.0, 0.0))),
+            Visual::Many(v) => Ok((v.shines((Kind::Apps, 0))?, apps)),
+        }
+    }
 }
 
 pub struct Bar {
@@ -402,6 +412,8 @@ pub struct Bar {
     pub lens: Lens,
     /// The same on islands, where the compositor does it.
     pub(super) magnifier: Option<lens::Lens>,
+    /// Drawings that failed.
+    again: Again,
     /// What was last drawn, to draw again as the icons grow.
     pub(super) scene: Option<BarScene>,
     /// How long its gauges were then.
@@ -571,13 +583,13 @@ impl Bar {
     pub fn new(dev: &RenderDevice, mon: &MonitorInfo, cfg: &TaskbarCfg, side: Side) -> Result<Bar> {
         let (height, gap) = (cfg.height_dip(), cfg.gap_dip());
         let many = in_islands(cfg.shape, side);
-        let thick = if many { islands::thickness(height, cfg.icon_scale().max(1.0)) } else { height };
+        let thick = if many { islands::thickness(height, islands::slots(cfg.icon_scale())) } else { height };
         let hang = cfg.shape.hangs().then(|| edge_of(side));
         let full = cfg.width == crate::config::BarWidth::Full;
         let top = cfg.vertical_align == VerticalAlign::Top;
         let (edge, _) = flat(full, gap);
         // Icons larger than usual take the rest along, smaller ones only leave room.
-        let icons = if many { cfg.icon_scale().max(1.0) } else { icon_scale(cfg.icon_scale(), thick) };
+        let icons = if many { islands::slots(cfg.icon_scale()) } else { icon_scale(cfg.icon_scale(), thick) };
         let pictures = if many { cfg.icon_scale() } else { icons };
         let (area, window, first) = if many {
             let strip = |head: f32| geometry::islands_rect(mon.rect, mon.scale, thick, gap, head, side);
@@ -616,6 +628,7 @@ impl Bar {
             shifted: false,
             lens: Lens::default(),
             magnifier: if many { lens::Lens::new(&dev.compositor).inspect_err(|e| log::debug(&format!("taskbar: icons don't grow: {e}"))).ok() } else { None },
+            again: Again::default(),
             scene: None,
             gauge_lens: [0.0; GAUGES],
             springs: Springs::default(),
@@ -673,7 +686,7 @@ impl Bar {
             }
         }
         if self.dock.is_some() {
-            self.lens = Lens::default();
+            self.forget_pointer();
             // The next drawing puts the islands where they belong now.
             self.jumps = self.area != was;
             self.jump_to(self.dock_for(self.parts.len))?;
@@ -1130,7 +1143,8 @@ impl Bar {
 
     /// Off to where `hiding` says, coming from `was`.
     pub fn put_away(&mut self, was: Place) -> Result<()> {
-        self.lens = Lens::default();
+        self.forget_pointer();
+        self.again.forget(self.hwnd);
         let slides = was == Place::Out && self.hiding.place() == Place::Tucked;
         self.tucking = slides;
         self.land(None);
@@ -1221,21 +1235,24 @@ impl Bar {
     }
 
     /// Only what the gauges say changed. They keep their length while their
-    /// digits change, so nothing moves; else the dock is laid out again.
-    pub fn set_gauges(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, faces: &[(Gauge, Face)]) {
+    /// digits change, so nothing moves; else the dock is laid out again. True when
+    /// its buttons are elsewhere now.
+    pub fn set_gauges(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, faces: &[(Gauge, Face)]) -> bool {
         let how = self.how();
-        let Some(scene) = &mut self.scene else { return };
+        let Some(scene) = &mut self.scene else { return false };
         // A dock without them has no room for them either.
-        if scene.gauges.is_empty() { return; }
+        if scene.gauges.is_empty() { return false; }
         scene.gauges = faces.to_vec();
         let width = |s: &str, size: f32, weight: u16| text.width(&dev.dwrite, s, size, weight);
         if gauges::lengths(faces, how, self.icons, &width) == self.gauge_lens {
-            return self.repaint(dev, text, theme);
+            self.repaint(dev, text, theme);
+            return false;
         }
-        let hover = scene.hover;
+        let (hover, hits) = (scene.hover, self.hits.clone());
         self.lay_out(&width);
         self.repaint(dev, text, theme);
         self.show_hover(hover, theme);
+        self.hits != hits
     }
 
     /// Where its gauges stand.
@@ -1253,8 +1270,9 @@ impl Bar {
         self.one_button = cfg.battery != BatteryOpens::Windows;
     }
 
-    pub fn draw(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, scene: BarScene) {
-        let hover = scene.hover;
+    /// True when its buttons are elsewhere now.
+    pub fn draw(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, scene: BarScene) -> bool {
+        let (hover, hits) = (scene.hover, self.hits.clone());
         let first = self.dock.is_none() && self.is_islands();
         let (before, corner) = (self.standing(), self.apps_corner());
         let old = self.scene.replace(scene);
@@ -1267,6 +1285,7 @@ impl Bar {
         if first && let Err(e) = self.come(self.comes, None) {
             log::debug(&format!("taskbar: the islands don't come: {e}"));
         }
+        self.hits != hits
     }
 
     /// Puts the dock and its parts where the scene wants them; `width` measures
@@ -1370,10 +1389,18 @@ impl Bar {
         self.arrange(was.is_some() && !jumps, None)
     }
 
+    /// Another try to paint it, as it is by now. Nothing hops or glides once more.
+    pub(super) fn try_again(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme) {
+        self.again.begins(self.hwnd);
+        if self.hiding.place() == Place::Out {
+            self.repaint(dev, text, theme);
+        }
+    }
+
     /// Paints the last scene again, where everything already is.
     pub fn repaint(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme) {
         self.follow_icons();
-        self.house_icons(dev, text, theme);
+        let icons = self.house_icons(dev, text, theme);
         let (Some(scene), Some(dock)) = (&self.scene, self.dock) else { return };
         let s = self.monitor.scale;
         let width = |s: &str, size: f32, weight: u16| text.width(&dev.dwrite, s, size, weight);
@@ -1391,9 +1418,11 @@ impl Bar {
             Visual::One(_) => paint(p, &self.parts, body, scene, &look),
             Visual::Many(_) => islands::paint(p, &self.parts, scene, &look),
         });
-        if let Err(e) = res {
+        if let Err(e) = &res {
             log::debug(&format!("taskbar draw failed: {e}"));
         }
+        // The picture from before is still there, and stays until somebody draws.
+        self.again.after(self.hwnd, res.and(icons).err().map(|e| e.code()));
         if let Err(e) = self.show_dots(theme) {
             log::debug(&format!("taskbar: the dots don't move: {e}"));
         }
@@ -1450,6 +1479,28 @@ impl Bar {
         }
     }
 
+    /// The frame around the app that the keyboard is on (Win+T), or around the button for
+    /// the rest of them.
+    pub(super) fn show_ring(&mut self, on: Option<BarHit>, theme: &Theme) {
+        let (s, corner) = (self.monitor.scale, self.apps_corner());
+        let at = on.and_then(|p| {
+            let cell = match p {
+                BarHit::Task(g) => *self.parts.tasks.get(g)?,
+                BarHit::More => self.parts.more?,
+                _ => return None,
+            };
+            let (r, radius) = self.behind(cell, self.icons);
+            Some((on_pixels(r, s), radius * s))
+        });
+        let done = match &mut self.visual {
+            Visual::One(v) => v.set_focus(at, theme.accent),
+            Visual::Many(v) => v.ring((Kind::Apps, 0), at.map(|(r, q)| (RectF { x: r.x - corner.0, y: r.y - corner.1, ..r }, q)), theme.accent),
+        };
+        if let Err(e) = done {
+            log::debug(&format!("taskbar: no frame around an app: {e}"));
+        }
+    }
+
     /// The size its app icons are fetched in (DIP). On one long dock the larger
     /// ones come from the picture for the zoom.
     pub fn icon_dip(&self) -> f32 {
@@ -1478,7 +1529,29 @@ impl Bar {
             return self.grown_in(cell);
         }
         let (corner, s) = (self.apps_corner(), self.monitor.scale);
-        self.magnifier.as_ref().and_then(lens::Lens::at).map_or(1.0, |x| lens::grown((cell.x + cell.w / 2.0) - (x + corner.0) / s))
+        self.magnifier.as_ref().and_then(lens::Lens::at).map_or(1.0, |x| lens::grown((cell.x + cell.w / 2.0) - (x + corner.0) / s, self.reach()))
+    }
+
+    /// The pointer isn't on it any more, whatever it says later: called by a key it comes
+    /// without icons grown where the pointer had been.
+    fn forget_pointer(&mut self) {
+        if let Err(e) = forget(&mut self.lens, self.magnifier.as_mut()) {
+            log::debug(&format!("taskbar: icons stay large: {e}"));
+        }
+    }
+
+    /// The buttons whose icons grow on one long dock: their middles along it, and how long
+    /// they are (DIP).
+    pub(super) fn growing(&self) -> Vec<(f32, f32)> {
+        let start = Some(self.parts.start).filter(|r| has_room(*r));
+        let all = start.into_iter().chain(self.parts.search).chain(self.parts.tasks.iter().copied()).chain(self.parts.bin);
+        all.map(|r| along(r, self.side)).collect()
+    }
+
+    /// How far off the pointer makes icons grow on islands (DIP): over as many buttons at
+    /// each size.
+    pub(super) fn reach(&self) -> f32 {
+        lens::reach(self.icons)
     }
 
     /// The pointer is at `at` (px along the window) among the apps of the islands, or
@@ -1492,6 +1565,12 @@ impl Bar {
             log::debug(&format!("taskbar: icons don't grow: {e}"));
         }
         comes
+    }
+
+    /// The square behind the icon in an app's `cell`, grown `zoom` times: the same as that
+    /// of the light under the pointer (window DIPs), and its corners.
+    pub(super) fn behind(&self, cell: RectF, zoom: f32) -> (RectF, f32) {
+        if self.is_islands() { islands::lit(BarHit::Task(0), cell, cell, self.icons) } else { (highlight_rect(cell, self.side, zoom), HIGHLIGHT_RADIUS) }
     }
 
     /// How large its icons are next to the usual size.
@@ -1560,11 +1639,15 @@ impl Bar {
         !self.is_islands() || self.groups.iter().any(|g| g.kind == Kind::Apps && x >= g.rect.x && x < g.rect.x + g.rect.w)
     }
 
-    /// Where the light under the pointer goes for a part (window DIPs): Windows' signs
-    /// are one button where they lead to one panel.
+    /// Whether Windows' signs are one button here: they all lead to one panel.
+    pub(super) fn signs_are_one(&self) -> bool {
+        self.one_button && self.is_islands()
+    }
+
+    /// Where the light under the pointer goes for a part (window DIPs).
     fn lit_cell(&self, part: BarHit) -> Option<RectF> {
         let own = self.hits.iter().find(|(_, h)| *h == part).map(|(r, _)| *r)?;
-        Some(if self.one_button && self.is_islands() { together(&self.hits, part, own) } else { own })
+        Some(if self.signs_are_one() { together(&self.hits, part, own) } else { own })
     }
 
     /// What is under a client point (physical px).
@@ -1796,9 +1879,21 @@ impl Look<'_> {
     }
 }
 
+/// Nothing grows under the pointer any more: neither in the drawing nor by the
+/// compositor.
+fn forget(drawn: &mut Lens, composed: Option<&mut lens::Lens>) -> Result<()> {
+    *drawn = Lens::default();
+    composed.map_or(Ok(()), |m| m.point(None, super::pace()))
+}
+
+/// The middle of a cell along the dock, and how long it is.
+fn along(cell: RectF, side: Side) -> (f32, f32) {
+    if side.is_vertical() { (cell.y + cell.h / 2.0, cell.h) } else { (cell.x + cell.w / 2.0, cell.w) }
+}
+
 /// How much the icon in `cell` has grown under the pointer.
 fn grown(lens: Lens, cell: RectF, side: Side) -> f32 {
-    let (centre, len) = if side.is_vertical() { (cell.y + cell.h / 2.0, cell.h) } else { (cell.x + cell.w / 2.0, cell.w) };
+    let (centre, len) = along(cell, side);
     lens.scale(centre, len)
 }
 
@@ -1954,9 +2049,10 @@ pub(super) fn fine_picture(p: &mut Painter, t: &TaskCell, icon: RectF, fine: f32
 
 fn badge(p: &mut Painter, t: &TaskCell, icon: RectF) {
     if let Some(n) = &t.badge {
-        let st = TextStyle { size: BADGE_TEXT, weight: 700, color: Rgba(0xFF, 0xFF, 0xFF, 0xFF), align: Align::Center, ..TextStyle::default() };
+        let (red, ink) = p.theme.unread();
+        let st = TextStyle { size: BADGE_TEXT, weight: 700, color: ink, align: Align::Center, ..TextStyle::default() };
         let r = badge_rect(icon, p.text_width(n, &st));
-        p.round_rect(r, BADGE_H / 2.0, BADGE_COLOR);
+        p.round_rect(r, BADGE_H / 2.0, red);
         p.text(n, r, &st);
     }
 }
@@ -2381,6 +2477,36 @@ mod tests {
                 assert_eq!(bounds(&bar), rest, "{side:?} {strength}");
             }
         }
+    }
+
+    #[test]
+    fn a_vertical_lens_uses_y_and_sleeps() {
+        let cell = |x: f32, y: f32| RectF { x, y, w: 48.0, h: 36.0 };
+        let on = Lens { at: 118.0, strength: 1.0, on: true };
+        // Down a side only the height counts, along the bottom only the way across.
+        assert_eq!(grown(on, cell(0.0, 100.0), Side::Left), grown(on, cell(900.0, 100.0), Side::Left));
+        assert!(grown(on, cell(0.0, 100.0), Side::Left) > grown(on, cell(0.0, 136.0), Side::Left));
+        assert_eq!(along(cell(94.0, 7.0), Side::Bottom), (118.0, 48.0));
+        // Left, it is as large as ever, and no step is due.
+        let mut l = on;
+        let cells = [along(cell(0.0, 100.0), Side::Right)];
+        l.point(None, true, 1.0, &cells);
+        assert_eq!((grown(l, cell(0.0, 100.0), Side::Right), l.step(1.0)), (1.0, None));
+    }
+
+    #[test]
+    fn a_hidden_bar_forgets_the_pointer() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        // The pointer was on it as it went away; a key calls it back.
+        let mut drawn = Lens { at: 118.0, strength: 1.0, on: true };
+        let mut composed = lens::Lens::new(&dev.compositor).unwrap();
+        composed.point(Some(118.0), 1.0).unwrap();
+        forget(&mut drawn, Some(&mut composed)).unwrap();
+        assert_eq!((drawn.scale(118.0, 36.0), drawn.step(1.0), composed.at()), (1.0, None, None));
+        // Coming back it counts as new, or the compositor would never hear of it again.
+        composed.point(Some(118.0), 1.0).unwrap();
+        assert_eq!(composed.at(), Some(118.0));
     }
 
     #[test]

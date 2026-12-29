@@ -60,9 +60,17 @@ So these are the defaults, each of which can be changed in Settings:
 - **Home at the dock has no music**: that is on the island, where the user wanted it.
 - **A click on an app brings a window at once** and the next click the one that was longest away, so clicking goes round all of them. Only a
   single window goes down. `[taskbar] several = "choose"` has the list.
+- **A button of the dock is clicked only when it is pressed and let go of**, whichever button of the mouse it is, in the list of more apps too. A hand
+  that slips onto the neighbour does nothing, and what is open stays open.
+- **A double click on an app that isn't running starts it once.** Two clicks apart from each other are two, and an app that runs takes each as before.
+- **Esc puts back what is dragged along the dock**, and so does anything that takes the pointer away. Only letting go of the button keeps the new order,
+  and only on the right side of the line between pinned apps and the others: nothing is pinned by dragging it along.
 - **There is one menu for the whole program** (`ui/menu.rs`), Smooth's. It takes no keyboard from what lies below it, and its answer comes as
   `AppEvent::Picked`. One pair of functions says what leaves this PC (`power_lines`, `power_of`), so that no line can mean another.
-- **A called dock stays while the pointer is within 80 DIP of its edge**, while something of it is dragged and while anything it opened is open.
+- **A called dock stays while the pointer is on it, within 8 DIP around it or in the gap to its edge**, as long as the dock and no further: right
+  above it apps have what one types into. It stays while something of it is dragged and while anything it opened is open, too. It is looked for
+  every 250 ms and goes when two looks in a row find it left, a quarter to half a second later; one that finds a button of the mouse held down
+  elsewhere sends it away at once.
   One that is away comes out before Start opens on it, by a key too, and goes again as soon as Start is back in its mark.
 - **Size and Icon size both change the islands' glass**, which grows with the icons. So neither slider has steps that do nothing.
 - **A hop is as high as Smooth's**, higher under the pointer. The dock's window has the room for it; what is kept free of maximised
@@ -71,6 +79,13 @@ So these are the defaults, each of which can be changed in Settings:
 - **A message is said once** (`notifications/banner.rs`, `[notifications] once`). Windows' banner is moved off the screens while the island shows
   the same, and given back when the island doesn't. No setting of Windows is changed. PixelPerch had declined that (#24); two at a time
   were too much for the person who uses this one. Windows 11 only.
+- **Where it isn't certain whose banner it is, Windows gets it back** (`notifications/whose.rs`), after 1.3 seconds: a message said twice is
+  better than one that is lost. So of two that come at the very same time both may be said twice. A login code that is seen in Windows' own
+  banner gets no popup here; it can be copied in the tab and on the closed island.
+- **A click on a message goes to the chat it is about where that is certain to be safe** (`notifications/activator.rs`): its own address, or,
+  for a program that Electron has registered for it, the name it gave the message, passed to that program alone and never as a command.
+  Any other app only comes to the front.
+- **A message whose words change is said once too**: its row and its popup change where they are, and none comes anew (`PopupQueue::revise`).
 - **Notifications are read from Windows' own list**, which needs no package and no administrator. The official calls for their words can
   end the program on some builds: they are the last resort, and a build that died of them isn't asked again.
 - **The closed island says one thing at a time**, the first there is: the music that plays, a login code or the next event, the timer,
@@ -117,6 +132,7 @@ So these are the defaults, each of which can be changed in Settings:
 - **One hook takes Windows' keys, one table says which** (`taskbar/numkeys.rs`). Win+A, Win+N and Win+Ctrl+V open at the dock while that is
   out, else on the island, and so work without a dock too; Win+V is the island's and Win+B the dock's. Where the island can't open (a
   fullscreen app, paused, the tab off) the key isn't taken at all, so Windows gets the real one. Win and the comma are Settings', as on a Mac.
+  Win+T is off at first: it is Windows' own, and whoever turns it on wants the keyboard on the dock. The hook takes nothing else for it.
 - **A key can stand in for a broken Windows key** (`[keys] win_from`, `taskbar/standin.rs`), off at first. It never holds the Windows key down
   for Windows, but presses each shortcut whole: over an administrator's window its letting go isn't seen, and a key stuck like that would
   turn all typing into shortcuts. The price: what needs the Windows key held (choosing with Win+Space and going on) isn't possible.

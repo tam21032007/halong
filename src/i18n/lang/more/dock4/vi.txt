@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	Đi dọc các ứng dụng trên dock, bằng phím mũi tên và Enter
+in front	đang ở phía trước
+wants attention	cần bạn để ý
+{} unread	{} chưa đọc

@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	Dock'taki uygulamalar arasında ok tuşları ve Enter ile gezinir
+in front	önde
+wants attention	ilgi bekliyor
+{} unread	{} okunmamış

@@ -2,12 +2,13 @@
 //! corner is out of sight.
 //!
 //! That banner is a window of Windows' shell, which lays it down anew for every
-//! message. As it comes it is moved off the screens; no setting of Windows is
-//! touched, so without this program all is as it was. If the island then says
-//! nothing (the app is muted here, or its message isn't in Windows' list), the
-//! banner goes back to its place for the rest of its time: nothing is lost.
-//! Calls, alarms and reminders have buttons that are needed, so they are left to
-//! Windows (`leave`).
+//! message. As it comes it is moved off the screens, and a clock starts; no
+//! setting of Windows is touched, so without this program all is as it was. Once
+//! the time is up it stays away only if the island has shown the very message it
+//! is about (`whose`). If not (the app is muted here, its message isn't in
+//! Windows' list, or it could be about another one), the banner goes back to its
+//! place for the rest of its time: nothing is lost. Calls, alarms and reminders
+//! have buttons that are needed, so they are left to Windows.
 //!
 //! Only on Windows 11: on Windows 10 the same process has the panels for network
 //! and sound in windows of the same kind.
@@ -17,7 +18,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
-use windows::Win32::System::SystemInformation::GetTickCount64;
+
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -26,16 +27,18 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 use super::listener;
+use super::panel::now_unix_ms;
+use super::store::{Key, NotifItem};
+use super::whose::{Told, Whose};
 use crate::events::{AppEvent, EventSender};
 use crate::taskbar::winwatch;
 
 /// Where windows are that nobody is meant to see (Windows puts minimised ones
 /// there too).
 const AWAY: i32 = -32_000;
-/// So long the island has to say it itself. A banner stays for five seconds.
+/// So long the island has to say it itself, with all looks at the list that may
+/// take (`listener::Late`). A banner stays for five seconds.
 const WAIT_MS: u32 = 1300;
-/// What the island said this shortly before the banner came was the same.
-const JUST_MS: u64 = 1800;
 /// A banner that is laid down more often than this is left where it is.
 const MOST_MOVES: u32 = 40;
 
@@ -53,8 +56,10 @@ struct Banner {
 
 thread_local! {
     static BANNER: Cell<Option<Banner>> = const { Cell::new(None) };
-    /// When the island last said something (ms).
-    static SAID: Cell<u64> = const { Cell::new(0) };
+    static WHOSE: RefCell<Whose> = RefCell::default();
+    /// Where the last one was before it was moved: its window may be uncloaked
+    /// again before Windows has laid it down.
+    static PLACE: Cell<Option<(HWND, RECT)>> = const { Cell::new(None) };
     /// Hears of windows that come and go, and of the banner being laid down.
     static COMES: Cell<Option<HWINEVENTHOOK>> = const { Cell::new(None) };
     static MOVES: Cell<Option<HWINEVENTHOOK>> = const { Cell::new(None) };
@@ -69,9 +74,9 @@ fn is_banner(r: &RECT, screen: &RECT, dpi: u32) -> bool {
     (300..=480).contains(&dip(r.right - r.left)) && (r.bottom - r.top) * 4 <= (screen.bottom - screen.top) * 3
 }
 
-/// Whether what comes now has been said on the island already.
-fn just_said(said: u64, now: u64) -> bool {
-    said != 0 && now.saturating_sub(said) < JUST_MS
+/// Whether a window here was moved away, by us or, minimised, by Windows.
+fn is_away(place: &RECT) -> bool {
+    place.left <= AWAY / 2
 }
 
 /// Watches for banners, or no longer. Asked again with every change of the settings.
@@ -98,29 +103,49 @@ pub fn set_taking(on: bool) {
     TAKING.store(on, Ordering::Relaxed);
 }
 
-/// The island says it: Windows' banner stays away until it ends.
-pub fn ours() {
-    SAID.set(now_ms());
-    stop_timer();
+/// There is a new message, or an old one says something new, and Windows has a
+/// banner for it.
+pub fn note(i: &NotifItem) {
+    let answer = WHOSE.with_borrow_mut(|w| {
+        w.note(i, now_unix_ms());
+        w.wants_answer()
+    });
+    if answer {
+        give_back();
+    }
 }
 
-/// Whether Windows' banner is there to be seen: then the island needn't say it.
-pub fn on_screen() -> bool {
-    BANNER.get().filter(|b| !b.away).is_some_and(|b| {
+/// All that is new was noted, and what of it the island shows. A banner whose
+/// time is up may have been about another message after all.
+pub fn check() {
+    if TIMER.get() == 0 && !WHOSE.with_borrow(Whose::told) {
+        give_back();
+    }
+}
+
+/// The island shows this message now, or something else that says it.
+pub fn shown(key: Key) {
+    WHOSE.with_borrow_mut(|w| w.tell(key, Told::Yes));
+}
+
+/// The island has just shown the same words, from another app.
+pub fn repeats(key: Key) {
+    WHOSE.with_borrow_mut(|w| w.tell(key, Told::Again));
+}
+
+/// The list was read to its end for the banner of this turn (`BannerCame`).
+pub fn read(turn: u64) {
+    WHOSE.with_borrow_mut(|w| w.read(turn));
+}
+
+/// Whether Windows' banner is there to be seen and is about this message, for
+/// certain: then the island needn't say it.
+pub fn says(key: Key) -> bool {
+    let seen = |b: Banner| {
         let f = winwatch::facts(b.window);
         f.visible && !f.cloaked
-    })
-}
-
-/// This message is better answered in Windows' banner, which goes back to its
-/// place. False: there is none.
-pub fn leave() -> bool {
-    give_back();
-    on_screen()
-}
-
-fn now_ms() -> u64 {
-    unsafe { GetTickCount64() }
+    };
+    WHOSE.with_borrow(|w| w.is_of(key)) && BANNER.get().is_some_and(|b| !b.away && seen(b))
 }
 
 fn unhook(hook: &'static std::thread::LocalKey<Cell<Option<HWINEVENTHOOK>>>) {
@@ -157,7 +182,10 @@ fn give_back() {
 }
 
 fn gone() {
-    BANNER.set(None);
+    if let Some(b) = BANNER.take().filter(|b| !is_away(&b.place)) {
+        PLACE.set(Some((b.window, b.place)));
+    }
+    WHOSE.with_borrow_mut(|w| w.went(now_unix_ms()));
     stop_timer();
     unhook(&MOVES);
 }
@@ -199,15 +227,23 @@ unsafe extern "system" fn on_cloak(_hook: HWINEVENTHOOK, event: u32, h: HWND, ob
         return;
     }
     let Some(b) = found(h) else { return };
+    // One in another window isn't left where nobody sees it.
+    if BANNER.get().is_some_and(|b| b.window != h) {
+        give_back();
+    }
     gone();
+    // Still where the last one had been put, it belongs to where that one was.
+    let place = PLACE.get().filter(|(w, _)| *w == h && is_away(&b.place)).map_or(b.place, |(_, p)| p);
+    let b = Banner { place, ..b };
     BANNER.set(Some(b));
+    let (turn, answer) = WHOSE.with_borrow_mut(|w| (w.came(now_unix_ms()), w.wants_answer()));
     // It is read at once, not only when it is looked for the next time.
     TX.with_borrow(|tx| {
         if let Some(tx) = tx {
-            tx.send(AppEvent::BannerCame);
+            tx.send(AppEvent::BannerCame(turn));
         }
     });
-    if !TAKING.load(Ordering::Relaxed) || !listener::reads() || listener::unreadable() {
+    if answer || !TAKING.load(Ordering::Relaxed) || !listener::reads() || listener::unreadable() {
         return;
     }
     unsafe {
@@ -217,8 +253,10 @@ unsafe extern "system" fn on_cloak(_hook: HWINEVENTHOOK, event: u32, h: HWND, ob
         MOVES.set((!hook.is_invalid()).then_some(hook));
     }
     put_away(b);
-    if !just_said(SAID.get(), now_ms()) {
-        TIMER.set(unsafe { SetTimer(None, 0, WAIT_MS, Some(on_wait)) });
+    TIMER.set(unsafe { SetTimer(None, 0, WAIT_MS, Some(on_wait)) });
+    // Without a clock nobody would bring it back.
+    if TIMER.get() == 0 {
+        give_back();
     }
 }
 
@@ -226,7 +264,7 @@ unsafe extern "system" fn on_cloak(_hook: HWINEVENTHOOK, event: u32, h: HWND, ob
 unsafe extern "system" fn on_move(_hook: HWINEVENTHOOK, _event: u32, h: HWND, object: i32, child: i32, _thread: u32, _time: u32) {
     let Some(b) = BANNER.get().filter(|b| b.window == h && object == OBJID_WINDOW.0 && child == 0) else { return };
     let mut place = RECT::default();
-    if unsafe { GetWindowRect(h, &mut place) }.is_err() || place.left <= AWAY / 2 {
+    if unsafe { GetWindowRect(h, &mut place) }.is_err() || is_away(&place) {
         return;
     }
     if b.away && b.moves < MOST_MOVES {
@@ -236,14 +274,17 @@ unsafe extern "system" fn on_move(_hook: HWINEVENTHOOK, _event: u32, h: HWND, ob
     }
 }
 
-/// The island had time enough and said nothing.
+/// The island had time enough. Late for a banner before this one, it does nothing.
 unsafe extern "system" fn on_wait(_: HWND, _: u32, id: usize, _: u32) {
-    if id == TIMER.get() {
-        give_back();
-    } else {
+    if id != TIMER.get() {
         unsafe {
             let _ = KillTimer(None, id);
         }
+        return;
+    }
+    stop_timer();
+    if !WHOSE.with_borrow(Whose::told) {
+        give_back();
     }
 }
 
@@ -265,15 +306,20 @@ mod tests {
     }
 
     #[test]
-    fn what_was_said_a_moment_before_the_banner_came_was_the_same() {
-        assert!(just_said(10_000, 10_300) && !just_said(10_000, 13_000));
-        assert!(!just_said(0, 500), "nothing was said since the PC started");
+    fn without_a_banner_nothing_is_left_to_windows() {
+        let i = NotifItem { id: 1, at_ms: now_unix_ms(), answer: true, ..NotifItem::default() };
+        note(&i);
+        assert!(!says(i.key()));
+        shown(i.key());
+        read(1);
+        assert!(!says(i.key()));
     }
 
     #[test]
-    fn without_a_banner_nothing_is_left_to_windows() {
-        assert!(!leave() && !on_screen());
-        ours();
-        assert!(!leave());
+    fn a_place_off_the_screens_is_none_to_go_back_to() {
+        let r = |left, top| RECT { left, top, right: left + 396, bottom: top + 152 };
+        assert!(is_away(&r(AWAY, AWAY)));
+        // A screen left of the first one, or several.
+        assert!(!is_away(&r(1425, 890)) && !is_away(&r(-3840, 0)) && !is_away(&r(-11_520, 0)));
     }
 }

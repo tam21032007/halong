@@ -48,7 +48,7 @@ use crate::render::list::List;
 use crate::render::marks;
 use crate::render::page::{self, Framed, Page};
 use crate::render::fades;
-use crate::render::play::{BARS, Bars, Blooms, Lap, Marquee, Wave};
+use crate::render::play::{BARS, Bars, Blooms, Lap, Marquee, Shines, Wave};
 use crate::render::segments;
 use crate::render::shade;
 use crate::render::shoulder::{Edge, Shoulders, body_clip};
@@ -104,6 +104,8 @@ pub struct IslandVisual {
     /// The button is down on it.
     hl_pressed: bool,
     blooms: Option<Blooms>,
+    /// Lights behind what is drawn (see `shines`).
+    shines: Option<Shines>,
     /// Keeps a layer in the content's frame, whatever the island does.
     pin: ExpressionAnimation,
     /// The thin scrollbar over a scrolling tab.
@@ -214,6 +216,13 @@ impl IslandVisual {
         v
     }
 
+    /// The one colour its glass is made of, where the theme has it plain.
+    #[cfg(test)]
+    pub fn behind_it(&self) -> Option<(u8, u8, u8)> {
+        let c = self.backdrop.Brush().ok()?.cast::<windows::UI::Composition::CompositionColorBrush>().ok()?.Color().ok()?;
+        Some((c.R, c.G, c.B))
+    }
+
     /// Drawn beneath what Windows itself puts on the window (live previews
     /// of other windows).
     pub fn beneath(dev: &RenderDevice, hwnd: HWND) -> Result<Self> {
@@ -311,6 +320,7 @@ impl IslandVisual {
             hl_at: (RectF::default(), 0.0),
             hl_pressed: false,
             blooms: None,
+            shines: None,
             pin,
             bar,
             bar_geo,
@@ -638,6 +648,17 @@ impl IslandVisual {
             Some(b) => b.spread(r, radius, at, light, time),
             None => Ok(()),
         }
+    }
+
+    /// Lights on the glass, behind all that is drawn; in the window's pixels.
+    pub fn shines(&mut self) -> Result<&mut Shines> {
+        if self.shines.is_none() {
+            let new = Shines::new(&self.dev_compositor)?;
+            self.island.Children()?.InsertBelow(&new.layer, &self.pages)?;
+            new.layer.StartAnimation(&HSTRING::from("Offset"), &self.pin)?;
+            self.shines = Some(new);
+        }
+        self.shines.as_mut().ok_or_else(windows::core::Error::empty)
     }
 
     /// The button is let go: the light springs back.
@@ -1208,6 +1229,11 @@ mod tests {
         let (bloom, rim) = (at(&v.blooms.as_ref().unwrap().layer.cast().unwrap()), at(&v.rim.visual.cast().unwrap()));
         let (lens, bar) = (at(&v.lens.visual.cast().unwrap()), at(&v.bar.Parent().unwrap().cast().unwrap()));
         assert!(pages < light && light < bloom && bloom < rim && rim < lens && lens < bar, "{pages} {light} {bloom} {rim} {lens} {bar}");
+        // But that of an app that was started lies behind its icon, on the glass.
+        let behind = v.shines().unwrap().layer.clone().cast().unwrap();
+        let all = order(&v);
+        let at = |w: &windows::UI::Composition::Visual| all.iter().position(|x| x == w).unwrap();
+        assert!(at(&v.tint.cast().unwrap()) < at(&behind) && at(&behind) < at(&v.pages.cast().unwrap()));
     }
 
     #[test]

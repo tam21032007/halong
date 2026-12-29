@@ -13,6 +13,7 @@ use std::mem::discriminant;
 use crate::i18n::{tr, trf};
 use crate::config::{PopupsCfg, Rgba};
 use crate::layout::{RectF, SizeClass};
+use crate::notifications::store::Key;
 use crate::panels::PanelId;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
@@ -33,11 +34,12 @@ pub enum PopupKind {
     Timer { ms: u64, focus: bool },
     /// A reminder from the Calendar tab.
     Reminder { what: String, when: String },
-    /// `id`: its number in the Notifications tab. `aumid`: the app it came from,
-    /// opened by a click (empty: unknown). `face`: a picture of who wrote it.
-    Notification { id: u32, app: String, title: String, body: String, aumid: String, face: Option<smooth_core::toast::Face> },
-    /// A login code in a message from `from`; a click copies it.
-    Code { code: String, from: String, copied: bool },
+    /// `key`: which one in the Notifications tab, and as it was. `aumid`: the app
+    /// it came from, opened by a click (empty: unknown). `face`: a picture of who
+    /// wrote it.
+    Notification { key: Key, app: String, title: String, body: String, aumid: String, face: Option<smooth_core::toast::Face> },
+    /// A login code in the message `key` from `from`; a click copies it.
+    Code { key: Key, code: String, from: String, copied: bool },
     /// A limit of an AI plan is nearly used up, or free again (`back`).
     Limit { title: String, detail: String, back: bool },
     /// An agent in T3 Code is done, or can't go on alone (`waits`). A click
@@ -74,8 +76,8 @@ pub const GLYPH_COPIED: char = '\u{E73E}';
 /// What a click on a popup does (`app/alerts.rs`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Click {
-    /// Goes to what the message with this number is about.
-    Notification(u32),
+    /// Goes to what this message is about.
+    Notification(Key),
     CopyCode,
     Tab(PanelId),
     /// Opens a link.
@@ -84,7 +86,33 @@ pub enum Click {
     Shot,
 }
 
+/// What became of what a popup says (`Panel::fate`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Fate {
+    Same,
+    /// It says this now.
+    Now(PopupKind),
+    /// It is no more: another message has its number.
+    Gone,
+}
+
 impl PopupKind {
+    /// The message it says, for those that say one.
+    pub fn message(&self) -> Option<Key> {
+        match self {
+            PopupKind::Notification { key, .. } | PopupKind::Code { key, .. } => Some(*key),
+            _ => None,
+        }
+    }
+
+    /// Whether a click that began on `other` may end on this one: the same
+    /// message in the same words, or something of the same kind that leads to
+    /// the same place.
+    pub fn answers_for(&self, other: &PopupKind) -> bool {
+        let same_place = || self.message().is_some() || self.click() == other.click();
+        discriminant(self) == discriminant(other) && self.message() == other.message() && same_place()
+    }
+
     /// The time the settings give this kind, for `PopupQueue::push`.
     pub fn configured(&self, c: &PopupsCfg) -> u64 {
         match self {
@@ -132,7 +160,7 @@ impl PopupKind {
     /// What a click on it does; the other popups let clicks through.
     pub fn click(&self) -> Option<Click> {
         match self {
-            PopupKind::Notification { id, aumid, .. } if !aumid.is_empty() => Some(Click::Notification(*id)),
+            PopupKind::Notification { key, aumid, .. } if !aumid.is_empty() => Some(Click::Notification(*key)),
             PopupKind::Code { copied: false, .. } => Some(Click::CopyCode),
             PopupKind::Limit { .. } => Some(Click::Tab(PanelId::Ai)),
             PopupKind::Agent { link, .. } if !link.is_empty() => Some(Click::Open(link.clone())),
@@ -152,6 +180,7 @@ impl PopupKind {
     pub fn same_page(&self, other: &PopupKind) -> bool {
         match (self, other) {
             (PopupKind::Code { code: a, .. }, PopupKind::Code { code: b, .. }) => a == b,
+            (PopupKind::Notification { key: a, .. }, PopupKind::Notification { key: b, .. }) => a.same_message(*b),
             (PopupKind::Shot { near: a, .. }, PopupKind::Shot { near: b, .. }) => a == b,
             _ => self == other || self.size() == SizeClass::Level && discriminant(self) == discriminant(other),
         }
@@ -299,6 +328,21 @@ impl PopupQueue {
         if self.showing().is_some_and(like) {
             self.showing = self.waiting.pop_front().map(|w| (w.kind, now_ms + w.ms));
         }
+    }
+
+    /// Asks of each what became of it: one that says something else now says
+    /// that in its place and for the time it had, and one that is no more goes.
+    /// Whether another one shows, or the same one says something else.
+    pub fn revise(&mut self, now_ms: u64, fate: impl Fn(&PopupKind) -> Fate) -> bool {
+        let before = self.showing().cloned();
+        self.drop_those(|k| fate(k) == Fate::Gone, now_ms);
+        let showing = self.showing.iter_mut().map(|(k, _)| k);
+        for k in showing.chain(self.waiting.iter_mut().map(|w| &mut w.kind)) {
+            if let Fate::Now(new) = fate(k) {
+                *k = new;
+            }
+        }
+        self.showing() != before.as_ref()
     }
 
     /// Empties it; those that hadn't shown yet and must be seen come back.
@@ -661,12 +705,12 @@ mod tests {
 
     #[test]
     fn each_popup_knows_what_a_click_on_it_does_and_when_it_may_show() {
-        let notice = |aumid: &str| PopupKind::Notification { id: 7, app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: aumid.into(), face: None };
-        let code = |copied| PopupKind::Code { code: "482913".into(), from: "Bank".into(), copied };
+        let notice = |aumid: &str| PopupKind::Notification { key: Key::nth(7), app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: aumid.into(), face: None };
+        let code = |copied| PopupKind::Code { key: Key::default(), code: "482913".into(), from: "Bank".into(), copied };
         let limit = PopupKind::Limit { title: "Claude".into(), detail: "10 %".into(), back: false };
         let agent = |link: &str, waits| PopupKind::Agent { title: "Fix".into(), detail: "asks".into(), link: link.into(), waits };
         let shot = |near| PopupKind::Shot { file: "a.png".into(), secs: 6, near };
-        assert_eq!(notice("a.b").click(), Some(Click::Notification(7)));
+        assert_eq!(notice("a.b").click(), Some(Click::Notification(Key::nth(7))));
         assert_eq!((notice("").click(), PopupKind::Caps(true).click(), code(true).click(), agent("", true).click()), (None, None, None, None));
         assert_eq!((code(false).click(), shot(false).click()), (Some(Click::CopyCode), Some(Click::Shot)));
         assert_eq!((limit.click(), agent("t3code://x", false).click()), (Some(Click::Tab(PanelId::Ai)), Some(Click::Open("t3code://x".into()))));
@@ -699,7 +743,7 @@ mod tests {
 
     #[test]
     fn a_message_stays_as_long_as_it_is_set_to_within_reason() {
-        let notice = PopupKind::Notification { id: 1, app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
+        let notice = PopupKind::Notification { key: Key::nth(1), app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
         let ms = |notification_ms| notice.configured(&PopupsCfg { notification_ms, ..PopupsCfg::default() });
         assert_eq!((ms(5000), ms(0), ms(9_999_999)), (5000, 2000, 60_000));
         assert_eq!(notice.duration(ms(20_000)), 20_000);
@@ -710,7 +754,7 @@ mod tests {
     #[test]
     fn a_code_is_read_in_two_halves_and_says_what_a_click_does() {
         assert_eq!((spaced("482913"), spaced("1234"), spaced("AB-12-CD"), spaced("12345")), ("482 913".into(), "1234".into(), "AB-12-CD".into(), "12 345".into()));
-        let said = |from: &str, copied| popup_content(&PopupKind::Code { code: "482913".into(), from: from.into(), copied });
+        let said = |from: &str, copied| popup_content(&PopupKind::Code { key: Key::default(), code: "482913".into(), from: from.into(), copied });
         assert_eq!((said("Bank", false).title.as_str(), said("Bank", false).detail.as_str()), ("482 913", "Click to copy · Bank"));
         assert_eq!((said("", false).detail.as_str(), said("Bank", true).detail.as_str()), ("Click to copy", "Copied"));
         assert_eq!(said("Bank", true).glyph, GLYPH_COPIED);
@@ -719,7 +763,7 @@ mod tests {
     #[test]
     fn the_volume_interrupts_a_message_which_comes_back_for_the_rest_of_its_time() {
         let volume = |level| PopupKind::Volume { level, muted: false };
-        let code = PopupKind::Code { code: "482913".into(), from: "Bank".into(), copied: false };
+        let code = PopupKind::Code { key: Key::default(), code: "482913".into(), from: "Bank".into(), copied: false };
         let mut q = PopupQueue::default();
         q.push(code.clone(), 0, 1500);
         q.push(volume(0.2), 4_000, 1500);
@@ -736,8 +780,8 @@ mod tests {
 
     #[test]
     fn a_login_code_comes_before_what_others_say_and_a_reminder_before_what_waits() {
-        let notice = PopupKind::Notification { id: 1, app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
-        let code = PopupKind::Code { code: "482913".into(), from: "Bank".into(), copied: false };
+        let notice = PopupKind::Notification { key: Key::nth(1), app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
+        let code = PopupKind::Code { key: Key::default(), code: "482913".into(), from: "Bank".into(), copied: false };
         let limit = PopupKind::Limit { title: "Claude".into(), detail: String::new(), back: false };
         let reminder = PopupKind::Reminder { what: "Stand up".into(), when: "10:00".into() };
         let mut q = PopupQueue::default();
@@ -762,7 +806,7 @@ mod tests {
 
     #[test]
     fn a_second_key_is_answered_before_the_message_comes_back() {
-        let code = PopupKind::Code { code: "482913".into(), from: "Bank".into(), copied: false };
+        let code = PopupKind::Code { key: Key::default(), code: "482913".into(), from: "Bank".into(), copied: false };
         let mut q = PopupQueue::default();
         q.push(code.clone(), 0, 1500);
         q.push(PopupKind::Caps(true), 100, 1000);
@@ -783,7 +827,7 @@ mod tests {
 
     #[test]
     fn a_new_message_takes_the_place_of_the_one_interrupted() {
-        let say = |id| PopupKind::Notification { id, app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
+        let say = |id| PopupKind::Notification { key: Key::nth(id), app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
         let mut q = PopupQueue::default();
         q.push(say(1), 0, 5000);
         q.push(PopupKind::Caps(true), 100, 1000);
@@ -794,7 +838,7 @@ mod tests {
 
     #[test]
     fn what_has_nothing_new_to_say_goes_showing_or_not() {
-        let say = |aumid: &str| PopupKind::Notification { id: 1, app: "A".into(), title: "T".into(), body: String::new(), aumid: aumid.into(), face: None };
+        let say = |aumid: &str| PopupKind::Notification { key: Key::nth(1), app: "A".into(), title: "T".into(), body: String::new(), aumid: aumid.into(), face: None };
         let shot = PopupKind::Shot { file: "a.png".into(), secs: 6, near: false };
         let old = |k: &PopupKind| matches!(k, PopupKind::Notification { aumid, .. } if aumid == "old");
         let mut q = PopupQueue::default();
@@ -834,7 +878,7 @@ mod tests {
 
     #[test]
     fn waiting_notification_is_dropped_when_dnd_turns_on_while_reminders_stay() {
-        let notice = PopupKind::Notification { id: 1, face: None, app: "Mail".into(), title: "Private".into(), body: "Body".into(), aumid: "a.b".into() };
+        let notice = PopupKind::Notification { key: Key::nth(1), face: None, app: "Mail".into(), title: "Private".into(), body: "Body".into(), aumid: "a.b".into() };
         let reminder = PopupKind::Reminder { what: "Stand up".into(), when: "10:00".into() };
         let mut q = PopupQueue::default();
         q.push(PopupKind::Volume { level: 0.5, muted: false }, 0, 1000);
@@ -852,7 +896,7 @@ mod tests {
 
     #[test]
     fn waiting_notification_shows_when_dnd_stays_off_and_does_not_recheck_every_frame() {
-        let notice = PopupKind::Notification { id: 1, face: None, app: "Mail".into(), title: "Hello".into(), body: String::new(), aumid: "a.b".into() };
+        let notice = PopupKind::Notification { key: Key::nth(1), face: None, app: "Mail".into(), title: "Hello".into(), body: String::new(), aumid: "a.b".into() };
         let mut q = PopupQueue::default();
         q.push(PopupKind::Caps(true), 0, 1000);
         q.push(notice.clone(), 100, 1000);
@@ -870,7 +914,7 @@ mod tests {
 
     #[test]
     fn waiting_notification_alone_leaves_queue_empty_when_suppressed() {
-        let notice = PopupKind::Notification { id: 1, face: None, app: "Mail".into(), title: "Private".into(), body: String::new(), aumid: "a.b".into() };
+        let notice = PopupKind::Notification { key: Key::nth(1), face: None, app: "Mail".into(), title: "Private".into(), body: String::new(), aumid: "a.b".into() };
         let mut q = PopupQueue::default();
         q.push(PopupKind::Caps(true), 0, 1000);
         q.push(notice, 100, 1000);
@@ -880,7 +924,7 @@ mod tests {
 
     #[test]
     fn whoever_points_at_a_message_can_read_it_to_its_end() {
-        let notice = PopupKind::Notification { id: 1, app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
+        let notice = PopupKind::Notification { key: Key::nth(1), app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
         let mut q = PopupQueue::default();
         q.push(notice.clone(), 0, 5000);
         assert!(!q.linger(1_000, LINGER_MS), "there is time enough");
@@ -900,13 +944,59 @@ mod tests {
         let level = |level, muted| PopupKind::Volume { level, muted };
         assert_eq!(size(&level(0.07, false), &on), size(&level(1.0, false), &on));
         assert_eq!(size(&level(0.07, false), &on), (16.0 + 16.0 + 12.0 + 130.0 + 12.0 + 27.0 + 16.0, 46.0));
-        let say = |title: &str, body: &str| PopupKind::Notification { id: 1, app: "A".into(), title: title.into(), body: body.into(), aumid: String::new(), face: None };
+        let of = |id, title: &str, body: &str| PopupKind::Notification { key: Key::nth(id), app: "A".into(), title: title.into(), body: body.into(), aumid: String::new(), face: None };
+        let say = |title: &str, body: &str| of(1, title, body);
         assert_eq!(size(&say("Anna", "Hi"), &on), (113.0 + 150.0, 62.0), "never narrower");
         assert_eq!(w(&say("Anna", &"x".repeat(200))), 113.0 + 330.0, "never wider");
         assert!(w(&say("Anna", &"x".repeat(40))) > w(&say("Anna", &"x".repeat(30))));
-        let code = |copied| PopupKind::Code { code: "482913".into(), from: "Bank".into(), copied };
+        let code = |copied| PopupKind::Code { key: Key::default(), code: "482913".into(), from: "Bank".into(), copied };
         assert_eq!((size(&code(false), &on), code(true).same_page(&code(false))), (size(&code(true), &on), true));
-        assert!(!say("Anna", "Hi").same_page(&say("Anna", "Hello")) && level(0.2, false).same_page(&level(0.3, true)));
+        assert!(!say("Anna", "Hi").same_page(&of(2, "Anna", "Hello")) && level(0.2, false).same_page(&level(0.3, true)));
+        assert!(say("Anna", "Hi").same_page(&say("Anna", "Hello")), "the same message in other words is written over it");
+    }
+
+    #[test]
+    fn a_message_that_changes_says_so_in_its_place_and_for_the_time_it_had() {
+        let of = |id, words: &str| PopupKind::Notification { key: Key::nth(id), app: "Chat".into(), title: words.into(), body: String::new(), aumid: "chat".into(), face: None };
+        let fate = |k: &PopupKind| if k.message() == Some(Key::nth(7)) { Fate::Now(of(7, "v2")) } else { Fate::Same };
+        let mut q = PopupQueue::default();
+        q.push(of(7, "v1"), 0, 5000);
+        assert!(q.revise(1_000, fate));
+        assert_eq!((q.current(1_001).cloned(), q.deadline()), (Some(of(7, "v2")), Some(5_000)));
+        assert!(!q.revise(1_100, fate), "nothing new");
+        // Also while it waits behind the volume.
+        let mut q = PopupQueue::default();
+        q.push(PopupKind::Volume { level: 0.5, muted: false }, 0, 1000);
+        q.push(of(7, "v1"), 0, 5000);
+        assert!(!q.revise(500, fate), "what shows is the same");
+        assert_eq!((q.current(1_000).cloned(), q.deadline()), (Some(of(7, "v2")), Some(6_000)));
+    }
+
+    #[test]
+    fn a_message_whose_number_is_anothers_now_goes_and_the_next_one_comes() {
+        let of = |id| PopupKind::Notification { key: Key::nth(id), app: "Chat".into(), title: "Hi".into(), body: String::new(), aumid: "chat".into(), face: None };
+        let gone = |k: &PopupKind| if k.message().is_some() { Fate::Gone } else { Fate::Same };
+        let reminder = PopupKind::Reminder { what: "Stand up".into(), when: "10:00".into() };
+        let mut q = PopupQueue::default();
+        q.push(of(7), 0, 5000);
+        q.push(reminder.clone(), 0, 1000);
+        assert!(q.revise(1_000, gone));
+        assert_eq!((q.current(1_001).cloned(), q.deadline()), (Some(reminder.clone()), Some(1_000 + REMINDER_MS)));
+        q.push(of(7), 1_100, 5000);
+        assert!(!q.revise(1_200, gone));
+        assert_eq!(q.current(1_000 + REMINDER_MS), None, "nor does it come after what showed");
+    }
+
+    #[test]
+    fn a_click_ends_on_what_it_began_on() {
+        let of = |id, says| PopupKind::Notification { key: Key { says, ..Key::nth(id) }, app: "Chat".into(), title: "Hi".into(), body: String::new(), aumid: "chat".into(), face: None };
+        assert!(of(7, 1).answers_for(&of(7, 1)) && !of(7, 2).answers_for(&of(7, 1)) && !of(8, 1).answers_for(&of(7, 1)));
+        let code = |copied| PopupKind::Code { key: Key::nth(7), code: "482913".into(), from: "Bank".into(), copied };
+        assert!(code(true).answers_for(&code(false)), "pressed twice");
+        let agent = |link: &str| PopupKind::Agent { title: "Fix".into(), detail: "asks".into(), link: link.into(), waits: true };
+        assert!(agent("a:1").answers_for(&agent("a:1")) && !agent("a:2").answers_for(&agent("a:1")));
+        let shot = |near| PopupKind::Shot { file: "a.png".into(), secs: 6, near };
+        assert!(shot(true).answers_for(&shot(false)) && !shot(true).answers_for(&of(7, 1)));
     }
 
     #[test]
@@ -920,11 +1010,11 @@ mod tests {
     #[ignore = "a picture to look at"]
     fn picture_popups() {
         use crate::home::shots;
-        let code = |copied| PopupKind::Code { code: "482913".into(), from: "Bank".into(), copied };
+        let code = |copied| PopupKind::Code { key: Key::default(), code: "482913".into(), from: "Bank".into(), copied };
         shots::words();
         let all = [
-            PopupKind::Notification { id: 1, app: "Chat".into(), title: "Anna".into(), body: "Shall we take the one about the lighthouse next?".into(), aumid: "chat".into(), face: None },
-            PopupKind::Notification { id: 1, app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None },
+            PopupKind::Notification { key: Key::nth(1), app: "Chat".into(), title: "Anna".into(), body: "Shall we take the one about the lighthouse next?".into(), aumid: "chat".into(), face: None },
+            PopupKind::Notification { key: Key::nth(1), app: "Mail".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None },
             code(false),
             code(true),
             PopupKind::Note { glyph: '\u{E722}', title: "Video call".into(), detail: tr("Camera in use").into() },

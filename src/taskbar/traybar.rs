@@ -47,8 +47,6 @@ pub(super) struct TrayView {
     /// Pictures by icon, picture, size and whether the dock is dark (a
     /// failed one is remembered).
     bitmaps: HashMap<(TrayId, isize, i32, bool), Option<ID2D1Bitmap1>>,
-    /// The left button's next release ends a double click already sent.
-    swallow_up: bool,
 }
 
 fn guid_of(id: TrayId) -> Option<u128> {
@@ -145,7 +143,7 @@ fn icon_words(icon: &Icon) -> String {
     if icon.tip.trim().is_empty() { crate::music::panel::app_name(&icon.exe) } else { icon.tip.clone() }
 }
 
-fn shift_held() -> bool {
+pub(super) fn shift_held() -> bool {
     unsafe { GetKeyState(i32::from(VK_SHIFT.0)) < 0 }
 }
 
@@ -336,11 +334,7 @@ impl Host {
     /// as if the pointer were `at` (screen px).
     fn tray_click(&mut self, i: usize, icon: &Icon, msg: u32, at: (i32, i32)) {
         let click = match msg {
-            WM_LBUTTONDBLCLK => {
-                self.tray_view.swallow_up = true;
-                TrayClick::Double
-            }
-            WM_LBUTTONUP if std::mem::take(&mut self.tray_view.swallow_up) => return,
+            WM_LBUTTONDBLCLK => TrayClick::Double,
             WM_LBUTTONUP => TrayClick::Left,
             WM_RBUTTONUP => TrayClick::Right,
             _ => return,
@@ -481,6 +475,7 @@ impl Host {
     /// Win+B: all icons, those on the dock first, with the keyboard among them. The
     /// second time it closes.
     pub(super) fn on_tray_key(&mut self) {
+        super::ring::on(self, super::ring::Event::Used);
         let Some(i) = self.main_bar() else { return };
         self.close_peek();
         if let Some(f) = self.flyout.as_ref().filter(|f| f.is_overflow()) {
@@ -544,7 +539,6 @@ impl Host {
             self.tray_click(bar, &icon, WM_RBUTTONUP, middle(r));
         } else {
             self.tray_menu = None;
-            self.tray_view.swallow_up = false;
             // Letting go of the key is input again, and takes back Windows' leave
             // to come forward.
             self.expect(passing::FROM_DOCK_MS);
@@ -689,8 +683,9 @@ impl Host {
     pub(super) fn on_bar_hover(&mut self, i: usize) {
         let key = self.bars[i].hwnd.0 as isize;
         let Some(part) = self.hover.filter(|(h, _)| *h == key).map(|(_, p)| p) else { return };
+        self.rested = true;
         // Something is open already: what it is about is clear.
-        if self.flyout.is_some() || self.press.is_some() || self.bars[i].panel.is_some() || crate::ui::menu::owner().is_some() {
+        if self.flyout.is_some() || self.clicks.now().is_some() || self.bars[i].panel.is_some() || crate::ui::menu::owner().is_some() {
             return;
         }
         if let BarHit::Task(g) = part
@@ -698,15 +693,19 @@ impl Host {
         {
             return;
         }
+        if let BarHit::Tray(k) = part
+            && let Some(ic) = self.tray_view.shown.get(k).cloned()
+        {
+            self.publish_tray_rects_for(Some(i));
+            post_click(&ic, TrayClick::Hover, cursor());
+        }
+        self.say_name(i, part);
+    }
+
+    /// The tip of `part` of dock `i`, where that is now.
+    pub(super) fn say_name(&mut self, i: usize, part: BarHit) {
         let text = match part {
-            BarHit::Tray(k) => match self.tray_view.shown.get(k).cloned() {
-                Some(ic) => {
-                    self.publish_tray_rects_for(Some(i));
-                    post_click(&ic, TrayClick::Hover, cursor());
-                    ic.tip
-                }
-                None => String::new(),
-            },
+            BarHit::Tray(k) => self.tray_view.shown.get(k).map(|ic| ic.tip.clone()).unwrap_or_default(),
             BarHit::Task(g) => self.task_tip(i, g),
             BarHit::Clock => clock::long_date(),
             BarHit::Start => tr("Start").into(),
@@ -736,7 +735,7 @@ impl Host {
         }
         let Some(anchor) = self.bars[i].part_on_screen(part) else { return };
         let mon = self.bars[i].monitor.clone();
-        let grown = self.cfg.zoom && matches!(part, BarHit::Start | BarHit::Search | BarHit::Task(_) | BarHit::Bin);
+        let (key, grown) = (self.bars[i].hwnd.0 as isize, self.cfg.zoom && matches!(part, BarHit::Start | BarHit::Search | BarHit::Task(_) | BarHit::Bin));
         self.tip.show(&self.dev, &self.text, &self.theme, &Named { text: &text, anchor, mon: &mon, side: self.side, grown, dock: key });
     }
 }

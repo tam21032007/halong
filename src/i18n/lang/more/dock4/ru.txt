@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	По приложениям на доке: стрелки и Enter
+in front	на переднем плане
+wants attention	требует внимания
+{} unread	непрочитанных: {}

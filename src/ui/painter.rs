@@ -329,10 +329,11 @@ fn draw_once<F: FnOnce(&mut Painter)>(
         place(&ctx, scale, offset);
         ctx.Clear(Some(&D2D1_COLOR_F::default()));
         let brush = ctx.CreateSolidColorBrush(&d2d_color(theme.text), None)?;
-        let mut p = Painter::new(ctx, theme, dwrite, cache, brush);
+        let mut p = Painter::new(ctx.clone(), theme, dwrite, cache, brush);
         f(&mut p);
+        drop(p);
         let done = interop.EndDraw();
-        crate::render::pace::drew();
+        crate::render::pace::drew(&ctx);
         done
     }
 }

@@ -70,7 +70,7 @@ use crate::window::tray::{Tray, TrayCommand};
 use crate::window::hotkeys::{Hotkeys, JOBS, Job, Refused};
 use crate::window::{foreground, overlay};
 
-use alerts::{popup_allowed, tab_on_open, takes_click};
+use alerts::{popup_allowed, tab_on_open, takes_click, windows_says};
 use closed::closed_lyric_delay;
 
 const TIMER_COLLAPSE: usize = 1;
@@ -670,11 +670,8 @@ impl App {
             }
             return;
         }
-        if matches!(k, PopupKind::Notification { .. } | PopupKind::Code { .. }) {
-            if banner::on_screen() && matches!(k, PopupKind::Notification { .. }) {
-                return;
-            }
-            banner::ours();
+        if windows_says(&k) {
+            return;
         }
         let dur = k.configured(&self.cfg.current.popups);
         if k.doubles_windows() {
@@ -693,13 +690,14 @@ impl App {
         }
     }
 
-    /// The popup to show at `now`, checking Do Not Disturb before a waiting
-    /// notification starts showing (the Notifications tab keeps it).
+    /// The popup to show at `now`, checking Do Not Disturb, and whether Windows
+    /// has said it meanwhile, before a waiting notification starts showing (the
+    /// Notifications tab keeps it).
     fn current_popup(&mut self, now: u64) -> Option<&PopupKind> {
         let before = self.popups.deadline();
         let mut quiet = None;
         self.popups.current_allowed(now, |k| {
-            popup_allowed(k, || *quiet.get_or_insert_with(windows_settings::popups_suppressed_now))
+            popup_allowed(k, || *quiet.get_or_insert_with(windows_settings::popups_suppressed_now)) && !windows_says(k)
         });
         if before.is_some() && self.popups.deadline() != before {
             unsafe {
@@ -727,6 +725,9 @@ impl App {
             }
             return;
         };
+        if let Some(key) = k.message() {
+            banner::shown(key);
+        }
         if self.size == k.size() && self.popup_drawn.as_ref().is_some_and(|d| k.same_page(d)) {
             self.sync_closed_input();
             self.redraw();
@@ -1301,9 +1302,16 @@ impl App {
             self.update_bars();
         }
         self.refresh_rest();
+        let list = matches!(e, AppEvent::Notifications(_));
+        if list {
+            self.revise_popups();
+        }
         let popups: Vec<PopupKind> = self.panels.iter_mut().flat_map(|p| p.take_popups()).collect();
         for k in popups {
             self.push_popup(k);
+        }
+        if list {
+            banner::check();
         }
     }
 
@@ -1637,6 +1645,7 @@ impl App {
             AppEvent::Key(ask) => self.on_ask(ask),
             AppEvent::OpenTab(id) => self.open_tab_or_windows(id),
             AppEvent::OpenLimits => self.open_limits(),
+            AppEvent::BannerRead(turn) => banner::read(turn),
             AppEvent::LimitsChanged => self.on_limits(),
             AppEvent::LimitNews { name, window, back, left } => self.on_limit_news(limits::LimitNews { name, window, back, left }),
             AppEvent::AgentNews { title, detail, thread, waits } => self.on_agent_news(limits::AgentNews { title, detail, thread, waits }),
@@ -1723,7 +1732,8 @@ impl App {
             | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)
-            | AppEvent::BannerCame
+            | AppEvent::NotificationTold { .. }
+            | AppEvent::BannerCame(_)
             | AppEvent::Clipped(_)
             | AppEvent::ClipAdd { .. }
             | AppEvent::GitHub { .. }
@@ -2295,6 +2305,8 @@ impl App {
         self.feel(msg, lparam);
         if msg == WM_LBUTTONDOWN {
             self.drop_ring();
+            self.note_press();
+            taskbar::used_elsewhere();
         }
         match msg {
             WM_APP_EVENT => {

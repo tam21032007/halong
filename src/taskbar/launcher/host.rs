@@ -32,8 +32,9 @@ use crate::ui::painter::mirror_x;
 /// How far it floats from the dock, also from one whose icons grow (DIP).
 const FROM_DOCK: f32 = 10.0;
 const FROM_GROWING: f32 = 16.0;
-/// How long after it closes its memory is given back (ms).
-const REST_AFTER_MS: u32 = 8_000;
+/// How long after it closes its memory is given back (ms). Who opens it again soon
+/// doesn't wait for another graphics device.
+const REST_AFTER_MS: u32 = 20_000;
 /// The pointer rests this long on a button until it is named (ms).
 const TIP_AFTER_MS: u32 = 450;
 
@@ -240,7 +241,11 @@ impl Host {
         let open = self.open_apps();
         let mut l = self.launcher.take().unwrap_or_else(|| Box::new(Launcher::new(&self.whole, &self.tx)));
         l.prepare(&self.dev, self.cfg.start_pinned.as_deref(), self.cfg.pinned.as_deref().unwrap_or_default(), open);
-        let dev = self.launcher_dev.get_or_insert_with(|| self.dev.apart());
+        let dev = self.launcher_dev.get_or_insert_with(|| {
+            let own = self.dev.own();
+            l.bring_back(&own);
+            own
+        });
         match Flyout::roomy(dev, &self.theme, FlyoutKind::Start, place.window, place.anchor, scale) {
             Ok(f) => {
                 let hwnd = f.hwnd;
@@ -292,7 +297,7 @@ impl Host {
         let (Some(l), Some(f), Some(place)) = (self.launcher.as_mut(), self.flyout.as_mut().filter(|f| f.is_launcher()), self.launcher_place) else { return };
         let (scale, hwnd) = (f.flyout.scale(), f.flyout.hwnd);
         let at = place.inside(l.size(), scale);
-        let on = On { dev: self.launcher_dev.as_ref().unwrap_or(&self.dev), text: &self.text, theme: &self.theme, scale };
+        let on = On { dev: self.launcher_dev.as_deref().unwrap_or(&self.dev), text: &self.launcher_text, theme: &self.theme, scale };
         let drew = l.chrome_old;
         match l.show_on(f.flyout.glass(), &on, at) {
             Ok(caret) => {
@@ -375,7 +380,7 @@ impl Host {
         let at = self.launcher_point(lp);
         let l = self.launcher.as_mut()?;
         let was = l.hover.clone();
-        let reply = l.on_message(&self.dev, hwnd, msg, wp, lp, |_| at);
+        let reply = l.on_message(self.launcher_dev.as_deref().unwrap_or(&self.dev), hwnd, msg, wp, lp, |_| at);
         if msg == WM_MOUSEMOVE && l.hover != was {
             self.tip.hide();
             // One question names one button: it is asked again for each.
@@ -429,6 +434,7 @@ impl Host {
 
     /// The app `entry` was taken off this PC: it leaves the dock and Start too.
     pub(in crate::taskbar) fn app_gone(&mut self, entry: &str) {
+        self.break_off_drag();
         let known = pins::Known::new(pins::keys_for);
         let is_it = |p: &String| super::goes_too((p, &known.keys(p)), (entry, &known.keys(entry)));
         let without = |list: &Option<Vec<String>>| {
@@ -545,6 +551,14 @@ impl Host {
         }
     }
 
+    /// The clock was on the window of the first dock, which may be another one now:
+    /// it is set again if there is still something to give back.
+    pub(in crate::taskbar) fn rest_goes_on(&self) {
+        if rest_waits(self.rests_left, self.launcher_hwnd().is_some()) {
+            self.rest_in(REST_AFTER_MS);
+        }
+    }
+
     /// Start has been closed for a while: the memory its pictures and its glass
     /// took goes back to Windows.
     pub(in crate::taskbar) fn on_rest_timer(&mut self) {
@@ -553,13 +567,13 @@ impl Host {
                 let _ = KillTimer(Some(b.hwnd), TIMER_REST);
             }
         }
-        // Open again: it rests once it is closed.
-        if self.launcher_hwnd().is_some() || self.rests_left == 0 {
+        if !rest_waits(self.rests_left, self.launcher_hwnd().is_some()) {
             return;
         }
         if let Some(l) = &mut self.launcher {
             l.slim();
         }
+        self.launcher_text = Default::default();
         self.launcher_dev = None;
         self.dev.rest();
         self.rests_left -= 1;
@@ -569,7 +583,8 @@ impl Host {
     pub(in crate::taskbar) fn on_launcher_news(&mut self, news: News) {
         let hwnd = self.launcher_hwnd();
         let removal = matches!(news, News::Removal { .. });
-        let changed = self.launcher.as_mut().is_some_and(|l| l.on_news(news, &self.dev, hwnd.unwrap_or_default()));
+        let dev = self.launcher_dev.as_deref().unwrap_or(&self.dev);
+        let changed = self.launcher.as_mut().is_some_and(|l| l.on_news(news, dev, hwnd.unwrap_or_default()));
         let Some(hwnd) = hwnd.filter(|_| changed) else { return };
         self.show_launcher();
         if removal && let Some(todo) = self.launcher.as_ref().and_then(|l| l.asks()) {
@@ -579,6 +594,7 @@ impl Host {
 
     /// The Windows key, or Win+S: on the screen the pointer is on.
     pub(in crate::taskbar) fn on_launcher_key(&mut self, key: Key) {
+        crate::taskbar::ring::on(self, crate::taskbar::ring::Event::Used);
         let here = crate::monitors::cursor_monitor().map(|m| m.id);
         let i = self.bars.iter().position(|b| Some(&b.monitor.id) == here.as_ref()).or_else(|| self.main_bar());
         let Some(i) = i else { return };
@@ -608,9 +624,22 @@ impl Host {
     }
 }
 
+/// Whether Start still has memory to give back, in so many steps. While it is
+/// `open` nothing is taken from it: it rests once it is closed.
+fn rest_waits(steps: u32, open: bool) -> bool {
+    steps > 0 && !open
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn start_goes_on_giving_back_its_memory_on_a_dock_that_was_made_anew() {
+        assert!((1..=RESTS).all(|steps| rest_waits(steps, false)), "whichever step was next");
+        assert!(!rest_waits(0, false), "all of it is given back: no clock for nothing");
+        assert!(!rest_waits(RESTS, true), "it is open");
+    }
 
     #[test]
     fn the_button_the_magnifier_and_every_key_lead_to_the_same_panel() {

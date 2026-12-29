@@ -1,11 +1,13 @@
 //! Windows' keys that open something of ours instead: Win+1 to Win+9 for the
 //! dock's apps (with Shift, a new window), the Windows key and Ctrl+Esc for
 //! our Start, Win+S and Win+Q for the same with its search, Win+V, Win+A, Win+N and Win+Ctrl+V
-//! for tabs of the island, Win+B for the dock's tray icons, Win and the comma for Settings. One table
+//! for tabs of the island, Win+B for the dock's tray icons, Win and the comma for Settings, and Win+T
+//! for the dock's apps one after the other (`ring.rs`). One table
 //! (`asked`), one wish for each (`Wants`), one low-level keyboard hook on a
 //! thread of its own, which runs while the dock or the island wants any of
 //! them. Windows' own taskbar keeps these keys even while it is hidden, so
-//! nothing else gets them. Every other key passes straight through.
+//! nothing else gets them. Every other key passes straight through, but for Esc while
+//! something is dragged along the dock: that puts it back, and reaches nobody else.
 //!
 //! Some games see to it that Windows takes no keys from other programs. Then a key
 //! of no meaning can't keep Windows' own Start closed, and it isn't told about the
@@ -14,7 +16,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicIsize, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering};
 use std::sync::mpsc::Sender;
 use std::thread::JoinHandle;
 
@@ -31,7 +33,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 use super::standin;
-use crate::events::{AppEvent, EventSender, WM_APP_LAUNCHER, WM_APP_NUMBER};
+use crate::events::{AppEvent, EventSender, WM_APP_LAUNCHER, WM_APP_LET_GO, WM_APP_NUMBER, WM_APP_RING};
 use crate::log;
 
 /// `WM_APP_LAUNCHER`'s wParam: our own Start, the same by Win+S, or the desktop.
@@ -76,6 +78,10 @@ impl Wants {
     pub const SOUND: Wants = Wants(1 << 6);
     pub const TRAY: Wants = Wants(1 << 7);
     pub const SETTINGS: Wants = Wants(1 << 8);
+    /// Esc, for as long as something is dragged (`dragging`).
+    const LET_GO: Wants = Wants(1 << 9);
+    /// Win+T, for as long as there are apps to go along (`ring`).
+    const RING: Wants = Wants(1 << 10);
 
     /// The same, and `more` too if `on`.
     pub fn and(self, more: Wants, on: bool) -> Wants {
@@ -108,6 +114,10 @@ enum Took {
     Start,
     Search,
     Tab(Ask),
+    /// What is dragged along the dock goes back.
+    LetGo,
+    /// The keyboard goes along the dock's apps.
+    Ring,
     Native(Native),
 }
 
@@ -157,7 +167,7 @@ const COMMA: u8 = VK_OEM_COMMA.0 as u8;
 
 /// The letters taken with the Windows key: with Ctrl or without, what each
 /// opens, and the wish for it. None with Shift (Win+Shift+S is a screenshot).
-const LETTERS: [(u8, bool, Took, Wants); 8] = [
+const LETTERS: [(u8, bool, Took, Wants); 9] = [
     (b'S', false, Took::Search, Wants::SEARCH),
     (b'Q', false, Took::Search, Wants::SEARCH),
     (b'V', false, Took::Tab(Ask::Clips), Wants::CLIPS),
@@ -166,6 +176,7 @@ const LETTERS: [(u8, bool, Took, Wants); 8] = [
     (b'V', true, Took::Tab(Ask::Sound), Wants::SOUND),
     (b'B', false, Took::Tab(Ask::Tray), Wants::TRAY),
     (COMMA, false, Took::Tab(Ask::Settings), Wants::SETTINGS),
+    (b'T', false, Took::Ring, Wants::RING),
 ];
 
 fn digit(vk: u32) -> Option<usize> {
@@ -189,6 +200,9 @@ fn asked(vk: u32, m: Mods, wants: Wants) -> Option<Took> {
     }
     if m.shift {
         return None;
+    }
+    if vk == u32::from(VK_ESCAPE.0) && !m.ctrl && !m.win && wants.has(Wants::LET_GO) {
+        return Some(Took::LetGo);
     }
     // Windows' other key for Start. (With Shift it is Task Manager.)
     if vk == u32::from(VK_ESCAPE.0) {
@@ -217,6 +231,8 @@ const SAYS_SO_MS: u32 = 2100;
 struct Held {
     vk: u32,
     at: u32,
+    /// It was taken by itself: it repeats with nothing else held.
+    alone: bool,
 }
 
 impl Held {
@@ -233,14 +249,14 @@ impl Held {
         let last = std::mem::replace(&mut self.at, at);
         let held = held && at.wrapping_sub(last) <= SAYS_SO_MS;
         // It repeats, as long as what it was pressed with is down.
-        if held && (m.win || (m.ctrl && vk == u32::from(VK_ESCAPE.0))) {
+        if held && (m.win || self.alone || (m.ctrl && vk == u32::from(VK_ESCAPE.0))) {
             return Does::Swallow;
         }
         // One held as the PC was locked was never let go here.
         self.vk = 0;
         match asked(vk, m, wants).or_else(|| native(vk, m).filter(|_| hidden).map(Took::Native)) {
             Some(t) => {
-                self.vk = vk;
+                (self.vk, self.alone) = (vk, t == Took::LetGo);
                 Does::Take(t)
             }
             None => Does::Pass,
@@ -337,14 +353,18 @@ impl WinKey {
 thread_local! {
     /// On the hook's thread only.
     static WIN: Cell<WinKey> = const { Cell::new(WinKey { down: false, by_hand: false, alone: false, hidden: false, at: 0 }) };
-    static HELD: Cell<Held> = const { Cell::new(Held { vk: 0, at: 0 }) };
+    static HELD: Cell<Held> = const { Cell::new(Held { vk: 0, at: 0, alone: false }) };
     /// On the UI thread only: who wants what, and the hook meanwhile.
     static OWNER: RefCell<Owner> = RefCell::new(Owner::default());
 }
 
 /// What the hook takes now (`Wants`).
 static WANTS: AtomicU32 = AtomicU32::new(0);
-/// The dock told about its own keys (`WM_APP_NUMBER`, `WM_APP_LAUNCHER`).
+/// The number of the press that drags something along the dock (0: none).
+static DRAG: AtomicU32 = AtomicU32::new(0);
+/// Whether Win+T has anything to go along.
+static RING: AtomicBool = AtomicBool::new(false);
+/// The dock told about its own keys (`WM_APP_NUMBER`, `WM_APP_LAUNCHER`, `WM_APP_RING`).
 static TARGET: AtomicIsize = AtomicIsize::new(0);
 /// Told about the tabs' keys. As an event: a message is lost while a menu is up.
 static APP: Mutex<Option<EventSender>> = Mutex::new(None);
@@ -401,6 +421,17 @@ pub fn island(wants: Wants, tx: &EventSender) {
 pub fn stand_in(key: Option<VIRTUAL_KEY>) {
     standin::set(key);
     change(|_| {});
+}
+
+/// The press with this number drags something along the dock (0: none does any more).
+/// The hook isn't started for it.
+pub fn dragging(no: u32) {
+    DRAG.store(no, Ordering::Relaxed);
+}
+
+/// Win+T is taken from now on, or is Windows' own. The hook isn't started for it.
+pub fn ring(taken: bool) {
+    RING.store(taken, Ordering::Relaxed);
 }
 
 /// Whether any key is taken now.
@@ -498,6 +529,8 @@ fn tell(took: Took) {
         Took::Number { app, new } => (WM_APP_NUMBER, app, isize::from(new)),
         Took::Start => (WM_APP_LAUNCHER, ASKS_START, 0),
         Took::Search => (WM_APP_LAUNCHER, ASKS_SEARCH, 0),
+        Took::LetGo => (WM_APP_LET_GO, DRAG.load(Ordering::Relaxed) as usize, 0),
+        Took::Ring => (WM_APP_RING, 0, 0),
         Took::Native(Native::Desktop) => (WM_APP_LAUNCHER, ASKS_DESKTOP, 0),
         Took::Native(n) => {
             // Never on the thread of the hook: every key waits for that.
@@ -614,7 +647,7 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
         if k.dwExtraInfo == OURS {
             return unsafe { CallNextHookEx(None, code, wp, lp) };
         }
-        let wants = Wants(WANTS.load(Ordering::Relaxed));
+        let wants = Wants(WANTS.load(Ordering::Relaxed)).and(Wants::LET_GO, DRAG.load(Ordering::Relaxed) != 0).and(Wants::RING, RING.load(Ordering::Relaxed));
         if !sent && stands_in(k, up, wants) {
             return LRESULT(1);
         }
@@ -665,7 +698,8 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
 mod tests {
     use super::*;
 
-    const ALL: Wants = Wants(0x1FF);
+    /// But for Esc, which is taken only for a drag.
+    const ALL: Wants = Wants(0x5FF);
     const WIN: Mods = Mods { win: true, shift: false, ctrl: false, alt: false };
 
     fn vk(c: u8) -> u32 {
@@ -748,7 +782,7 @@ mod tests {
 
     #[test]
     fn every_key_of_the_table_opens_its_own_and_nothing_with_another_modifier() {
-        let letters = [(b'S', Took::Search), (b'Q', Took::Search), (b'V', Took::Tab(Ask::Clips)), (b'A', Took::Tab(Ask::Quick)), (b'N', Took::Tab(Ask::Notes)), (b'B', Took::Tab(Ask::Tray)), (COMMA, Took::Tab(Ask::Settings))];
+        let letters = [(b'S', Took::Search), (b'Q', Took::Search), (b'V', Took::Tab(Ask::Clips)), (b'A', Took::Tab(Ask::Quick)), (b'N', Took::Tab(Ask::Notes)), (b'B', Took::Tab(Ask::Tray)), (COMMA, Took::Tab(Ask::Settings)), (b'T', Took::Ring)];
         for (c, took) in letters {
             assert_eq!(asked(vk(c), WIN, ALL), Some(took), "{}", c as char);
             // Win+Shift+S takes a screenshot, Win+Alt+B turns HDR on.
@@ -759,7 +793,7 @@ mod tests {
         let ctrl = Mods { ctrl: true, ..WIN };
         assert_eq!(asked(vk(b'V'), ctrl, ALL), Some(Took::Tab(Ask::Sound)));
         assert_eq!(asked(vk(b'V'), Mods { shift: true, ..ctrl }, ALL), None, "Win+Ctrl+Shift+V");
-        for c in *b"SQANB" {
+        for c in *b"SQANBT" {
             assert_eq!(asked(vk(c), ctrl, ALL), None, "Win+Ctrl+{}", c as char);
         }
         for c in *b"CDELX0" {
@@ -776,6 +810,46 @@ mod tests {
             assert_eq!(asked(esc, m, ALL), None, "{m:?}");
         }
         assert_eq!(asked(esc, ctrl, Wants::NUMBERS), None, "Windows' own Start is chosen");
+    }
+
+    #[test]
+    fn esc_by_itself_ends_a_drag_and_reaches_nobody_else() {
+        let (esc, none) = (u32::from(VK_ESCAPE.0), Mods::default());
+        let drags = ALL.and(Wants::LET_GO, true);
+        assert_eq!((asked(esc, none, drags), asked(esc, none, ALL)), (Some(Took::LetGo), None), "only while something is dragged");
+        // With Ctrl it is Start as ever, and Task Manager and the next window are Windows'.
+        assert_eq!(asked(esc, Mods { ctrl: true, ..none }, drags), Some(Took::Start));
+        assert_eq!(asked(esc, Mods { ctrl: true, ..none }, Wants::LET_GO), None, "or Windows' own Start");
+        for m in [Mods { shift: true, ..none }, Mods { alt: true, ..none }, Mods { ctrl: true, shift: true, ..none }, WIN] {
+            assert_eq!(asked(esc, m, drags), None, "{m:?}");
+        }
+        // The drag is over at once, while the finger is still on the key.
+        let mut h = Held::default();
+        assert_eq!(h.on_key(esc, false, none, drags, false, 0), Does::Take(Took::LetGo));
+        assert_eq!((h.on_key(esc, false, none, ALL, false, 500), h.on_key(esc, true, none, ALL, false, 600)), (Does::Swallow, Does::Swallow));
+        assert_eq!((h.on_key(esc, false, none, ALL, false, 900), h.on_key(esc, true, none, ALL, false, 950)), (Does::Pass, Does::Pass), "the next one is anybody's");
+        // Its letting go was never seen.
+        h.on_key(esc, false, none, drags, false, 1000);
+        assert_eq!(h.on_key(esc, false, none, ALL, false, 9000), Does::Pass);
+    }
+
+    #[test]
+    fn a_ring_takes_win_t_and_no_other_key() {
+        let ring = Wants::default().and(Wants::RING, true);
+        for vk in 1..=0xFE_u32 {
+            for m in [WIN, Mods::default(), Mods { shift: true, ..Mods::default() }, Mods { ctrl: true, ..Mods::default() }, Mods { alt: true, ..Mods::default() }] {
+                let took = asked(vk, m, ring);
+                assert_eq!(took, (vk == u32::from(b'T') && m == WIN).then_some(Took::Ring), "{vk:x} {m:?}");
+            }
+        }
+        // One press goes on by one, also with another key in the place of the Windows
+        // key (`stands_in` asks the same table, as if that were down).
+        let mut h = Held::default();
+        assert_eq!(h.on_key(vk(b'T'), false, WIN, ring, false, 0), Does::Take(Took::Ring));
+        assert_eq!((h.on_key(vk(b'T'), false, WIN, ring, false, 500), h.on_key(vk(b'T'), true, WIN, ring, false, 600)), (Does::Swallow, Does::Swallow));
+        assert_eq!(h.on_key(vk(b'T'), false, WIN, ring, false, 700), Does::Take(Took::Ring));
+        assert_eq!(asked(vk(b'T'), Mods { win: true, ..Mods::default() }, ring), Some(Took::Ring));
+        assert_eq!(asked(vk(b'T'), WIN, Wants::NUMBERS), None, "Windows' own, as long as there is nothing here to go along");
     }
 
     #[test]

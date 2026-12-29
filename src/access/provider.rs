@@ -437,7 +437,7 @@ mod tests {
 
     fn sample(win: isize) -> IRawElementProviderFragment {
         let at = |x: f32, w: f32| RectF { x, y: 0.0, w, h: 20.0 };
-        let node = |name: &str, role, rect: RectF| Node { name: name.into(), role, rect, act: Act::Click(rect.x, rect.y) };
+        let node = |name: &str, role, rect: RectF| Node { name: name.into(), known: None, role, rect, act: Act::Click(rect.x, rect.y) };
         publish(
             hwnd(win),
             "Island",

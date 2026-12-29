@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. Up to 1.4.2 these are the notes of the original PixelPerch's releases on GitHub. The app shows them in Settings, Data & about, What's new.
 
+# 2.0.3 (2026-12-30)
+
+- **Lighter after Start and Settings.** What they took for their pictures goes back once they are closed: 10 MB and more that stayed until the program was started again
+- **A click on the dock is done to what it was pressed on, or to nothing.** Slipping onto the neighbour before letting go no longer opens or closes the wrong app, with any button, on the dock, in More apps and in the list of an app's windows
+- **Esc breaks off a drag** and puts everything back where it was, as does anything else that takes the pointer away. Only letting go keeps the new order. Where pinned apps end the icon stops, and the pointer says so
+- **A double click starts an app once**, and the icon that is being dragged stays in front
+- **Previews and names belong to the right app** when buttons move under a resting pointer, and the last preview stays until its window has really closed. Pulling out a screen meanwhile can't end the program any more
+- **Less drawing**: the dock is drawn once when another window comes to the front, not two or three times, and an app that keeps changing its title no longer keeps it busy. A hop is no longer pulled down by the next one
+- **Messages**: one that comes late is looked for again, one whose words change is written anew where it is, and a click never reaches another one. Two that come together aren't lost: where it isn't certain, Windows shows its own as well. In chat apps made with Electron, such as Discord, a click goes to the right chat if the app can do that
+- **Win+T goes along the dock with the keyboard**, if you switch it on (Settings, Shortcuts). Screen readers hear how many messages an app has and which one is in front, and with calm movement one light says that an app was started
+
 # 2.0.2 (2026-12-29)
 
 - **Lighter.** It needs less memory from the start, and gives back what the island, Start, a new song or a message took, instead of keeping it until it is started again. Reading an app's icon no longer holds up the dock

@@ -6,7 +6,7 @@
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::time::Duration;
 
-use windows::Win32::Foundation::{D2DERR_RECREATE_TARGET, HWND, LPARAM, WPARAM};
+use windows::Win32::Foundation::{D2DERR_RECREATE_TARGET, E_INVALIDARG, E_NOINTERFACE, E_NOTIMPL, E_POINTER, HWND, LPARAM, WPARAM};
 use windows::Win32::Graphics::Dxgi::{DXGI_ERROR_DEVICE_HUNG, DXGI_ERROR_DEVICE_REMOVED, DXGI_ERROR_DEVICE_RESET, DXGI_ERROR_DRIVER_INTERNAL_ERROR};
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 use windows::core::HRESULT;
@@ -37,6 +37,12 @@ fn is_loss(code: HRESULT) -> bool {
     [DXGI_ERROR_DEVICE_REMOVED, DXGI_ERROR_DEVICE_RESET, DXGI_ERROR_DEVICE_HUNG, DXGI_ERROR_DRIVER_INTERNAL_ERROR, D2DERR_RECREATE_TARGET].contains(&code)
 }
 
+/// Whether the same drawing may work a moment later: neither is the device gone, nor
+/// was something asked for that can't be.
+pub fn may_pass(code: HRESULT) -> bool {
+    !is_loss(code) && ![E_INVALIDARG, E_POINTER, E_NOINTERFACE, E_NOTIMPL].contains(&code)
+}
+
 /// Whether to start again now: there is a device that works (`works`), and
 /// this run is old enough.
 pub fn may_restart(ran: Duration, works: bool) -> bool {
@@ -46,7 +52,7 @@ pub fn may_restart(ran: Duration, works: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG};
+    use windows::Win32::Foundation::E_FAIL;
 
     #[test]
     fn only_a_lost_device_counts_as_lost() {

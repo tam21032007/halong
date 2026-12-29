@@ -53,7 +53,11 @@ pub const WM_APP_LAUNCHER: u32 = WM_APP + 19;
 pub const WM_APP_SWITCH: u32 = WM_APP + 20;
 /// Another program's window came to the front, or one of ours did.
 pub const WM_APP_FRONT: u32 = WM_APP + 21;
-// The next free one is WM_APP + 22. A message posted while the App is busy (a
+/// Esc, while something is dragged along the dock (the number of that press in wParam).
+pub const WM_APP_LET_GO: u32 = WM_APP + 22;
+/// Win+T: the keyboard goes along the dock's apps.
+pub const WM_APP_RING: u32 = WM_APP + 23;
+// The next free one is WM_APP + 24. A message posted while the App is busy (a
 // menu, a drag) is lost; what must arrive is an `AppEvent` (`EventSender`).
 
 #[derive(Debug)]
@@ -113,8 +117,14 @@ pub enum AppEvent {
     Notifications(Vec<crate::notifications::store::NotifItem>),
     /// Whether Windows allowed reading notifications.
     NotificationAccess(bool),
-    /// Windows shows a message in its corner: there is a new one.
-    BannerCame,
+    /// Whether the program of a message that was clicked has been told of it.
+    NotificationTold { key: crate::notifications::store::Key, handed: crate::notifications::activator::Handed },
+    /// Windows shows a message in its corner: there is a new one. The number is
+    /// that banner's turn.
+    BannerCame(u64),
+    /// The list was read to its end for the banner of this turn, and what was new
+    /// in it was sent before.
+    BannerRead(u64),
     /// An app's picture, read for its notifications.
     AppIcon { aumid: String, size: (u32, u32), pixels: Vec<u8> },
     /// Quick Controls state (only while that tab is open).

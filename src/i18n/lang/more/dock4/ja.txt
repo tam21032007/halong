@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	ドックのアプリを順に移動。矢印キーと Enter で操作
+in front	最前面
+wants attention	確認が必要
+{} unread	未読 {}

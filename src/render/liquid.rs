@@ -163,7 +163,8 @@ fn behind(dev: &RenderDevice, corner: f32, wide: f32, middle: f32) -> Result<Com
             let brush = c.CreateEffectFactory(&effect)?.CreateBrush()?;
             brush.SetSourceParameter(&behind, &c.CreateHostBackdropBrush()?)?;
             let n = side(corner);
-            brush.SetSourceParameter(&mask, &shade::nine_grid(dev, n, corner, &edge_pixels(n, corner, wide, middle))?)?;
+            // It is kept, and outlives the window it is made for.
+            brush.SetSourceParameter(&mask, &shade::nine_grid(dev.lasting(), n, corner, &edge_pixels(n, corner, wide, middle))?)?;
             brush.cast()
         })
     })
@@ -175,7 +176,7 @@ fn lights(dev: &RenderDevice, corner: f32, scale: f32, dark: bool) -> Result<[Co
     LIGHTS.with_borrow_mut(|all| {
         kept(all, &dev.compositor, (corner as u32, hundredths(scale), dark as u32), || {
             let n = side(corner);
-            let from = |x: f32| shade::nine_grid(dev, n, corner, &light_pixels(n, corner, scale, x, if dark { 0.8 } else { 1.0 }))?.cast();
+            let from = |x: f32| shade::nine_grid(dev.lasting(), n, corner, &light_pixels(n, corner, scale, x, if dark { 0.8 } else { 1.0 }))?.cast();
             Ok([from(-0.5)?, from(0.5)?])
         })
     })

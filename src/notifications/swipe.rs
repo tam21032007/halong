@@ -1,6 +1,8 @@
 //! A notification card dragged sideways is swiped away (#73); dragged up or
 //! down, the list scrolls; pressed and let go where it was, it was a click.
 
+use super::store::Key;
+
 /// Moved less than this (DIP), the press is still a click and has no way yet.
 const LOCK_DIP: f32 = 6.0;
 /// How far a card goes before letting go swipes it away: this share of its
@@ -18,9 +20,9 @@ enum Way {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lift {
     /// Pressed and let go in place: open it.
-    Tap(u32),
+    Tap(Key),
     /// Swiped away.
-    Dismiss(u32),
+    Dismiss(Key),
     /// Not far enough, or it scrolled: nothing.
     Back,
 }
@@ -28,7 +30,7 @@ pub enum Lift {
 /// A card being pressed or dragged.
 #[derive(Clone, Copy, Debug)]
 pub struct Swipe {
-    id: u32,
+    key: Key,
     from: (f32, f32),
     now: (f32, f32),
     way: Option<Way>,
@@ -37,14 +39,14 @@ pub struct Swipe {
 }
 
 impl Swipe {
-    /// Card `id`, `width` wide, pressed at (`x`, `y`) with the list
+    /// Card `key`, `width` wide, pressed at (`x`, `y`) with the list
     /// scrolled `scroll` down.
-    pub fn start(id: u32, x: f32, y: f32, width: f32, scroll: f32) -> Self {
-        Swipe { id, from: (x, y), now: (x, y), way: None, width, scroll_from: scroll }
+    pub fn start(key: Key, x: f32, y: f32, width: f32, scroll: f32) -> Self {
+        Swipe { key, from: (x, y), now: (x, y), way: None, width, scroll_from: scroll }
     }
 
-    pub fn id(&self) -> u32 {
-        self.id
+    pub fn key(&self) -> Key {
+        self.key
     }
 
     pub fn move_to(&mut self, x: f32, y: f32) {
@@ -69,8 +71,8 @@ impl Swipe {
 
     pub fn end(&self) -> Lift {
         match self.way {
-            None => Lift::Tap(self.id),
-            Some(Way::Across) if self.offset().abs() >= (self.width * DISMISS_SHARE).min(DISMISS_MAX_DIP) => Lift::Dismiss(self.id),
+            None => Lift::Tap(self.key),
+            Some(Way::Across) if self.offset().abs() >= (self.width * DISMISS_SHARE).min(DISMISS_MAX_DIP) => Lift::Dismiss(self.key),
             Some(_) => Lift::Back,
         }
     }
@@ -84,26 +86,26 @@ mod tests {
 
     #[test]
     fn a_press_let_go_in_place_is_a_click() {
-        let s = Swipe::start(7, 100.0, 50.0, W, 0.0);
-        assert_eq!(s.end(), Lift::Tap(7));
-        let mut shaky = Swipe::start(7, 100.0, 50.0, W, 0.0);
+        let s = Swipe::start(Key::nth(7), 100.0, 50.0, W, 0.0);
+        assert_eq!(s.end(), Lift::Tap(Key::nth(7)));
+        let mut shaky = Swipe::start(Key::nth(7), 100.0, 50.0, W, 0.0);
         shaky.move_to(103.0, 51.0);
-        assert_eq!(shaky.end(), Lift::Tap(7), "a hand's tremble is still a click");
+        assert_eq!(shaky.end(), Lift::Tap(Key::nth(7)), "a hand's tremble is still a click");
     }
 
     #[test]
     fn far_enough_either_way_swipes_it_away() {
         for to in [230.0, -30.0] {
-            let mut s = Swipe::start(7, 100.0, 50.0, W, 0.0);
+            let mut s = Swipe::start(Key::nth(7), 100.0, 50.0, W, 0.0);
             s.move_to(to, 55.0);
             assert_eq!(s.offset(), to - 100.0);
-            assert_eq!(s.end(), Lift::Dismiss(7));
+            assert_eq!(s.end(), Lift::Dismiss(Key::nth(7)));
         }
     }
 
     #[test]
     fn not_far_enough_springs_back() {
-        let mut s = Swipe::start(7, 100.0, 50.0, W, 0.0);
+        let mut s = Swipe::start(Key::nth(7), 100.0, 50.0, W, 0.0);
         s.move_to(140.0, 50.0);
         assert_eq!(s.offset(), 40.0);
         assert_eq!(s.end(), Lift::Back);
@@ -111,7 +113,7 @@ mod tests {
 
     #[test]
     fn up_or_down_scrolls_the_list_instead() {
-        let mut s = Swipe::start(7, 100.0, 50.0, W, 30.0);
+        let mut s = Swipe::start(Key::nth(7), 100.0, 50.0, W, 30.0);
         s.move_to(102.0, 10.0);
         assert_eq!(s.offset(), 0.0);
         assert_eq!(s.scroll(), Some(70.0), "dragged up 40 from 30");
@@ -123,7 +125,7 @@ mod tests {
 
     #[test]
     fn once_it_swipes_it_does_not_scroll() {
-        let mut s = Swipe::start(7, 100.0, 50.0, W, 0.0);
+        let mut s = Swipe::start(Key::nth(7), 100.0, 50.0, W, 0.0);
         s.move_to(130.0, 50.0);
         s.move_to(130.0, 200.0);
         assert_eq!(s.scroll(), None);

@@ -72,6 +72,21 @@ pub fn link(xml: &str) -> Option<String> {
     }
     attr(tag, "launch").filter(|l| is_link(l))
 }
+/// Whether it says nothing about clicks. Then its program may still know it by its name (`tag_words`).
+pub fn silent(xml: &str) -> bool {
+    let says = |t: &str| attr(t, "activationType").is_some() || attr(t, "launch").is_some_and(|l| !l.is_empty());
+    // Mostly the first tag has nothing in it at all.
+    let there = xml.split("<toast").skip(1).any(|t| t.starts_with(|c: char| c.is_whitespace() || matches!(c, '>' | '/')));
+    there && !toast(xml).is_some_and(says)
+}
+/// Windows takes no longer name for a notification.
+const LONGEST_TAG: usize = 64;
+/// How a program made with Electron is told that the notification of this name was clicked. It takes the words apart at
+/// `&` and `=`, so a name with one of them would not arrive whole, or say something else.
+pub fn tag_words(tag: &str) -> Option<String> {
+    let fine = !tag.is_empty() && tag.encode_utf16().count() <= LONGEST_TAG && !tag.contains(|c: char| matches!(c, '&' | '=') || c.is_control());
+    fine.then(|| format!("type=click&tag={tag}"))
+}
 /// A call, an alarm or a reminder: it stays until somebody answers with one of its buttons.
 pub fn wants_answer(xml: &str) -> bool {
     let kind = toast(xml).and_then(|t| attr(t, "scenario"));
@@ -202,6 +217,34 @@ mod tests {
             r#"<toast activationType="protocol" launch="1a:b"/>"#,
         ] {
             assert_eq!(link(x), None, "{x}");
+        }
+    }
+    #[test]
+    fn only_one_that_says_nothing_about_clicks_goes_by_its_name() {
+        for x in ["<toast><visual/></toast>", "<?xml version='1.0'?><toast scenario='reminder'><visual/></toast>", "<toast launch=''/>", "<toast ><actions><action activationType='foreground' arguments='a'/></actions></toast>"] {
+            assert!(silent(x), "{x}");
+        }
+        for x in [
+            "",
+            "<toasts/>",
+            "<visual/>",
+            "<toast launch='x'/>",
+            "<toast activationType='foreground'/>",
+            "<toast activationType='background' launch=''/>",
+            r#"<toast activationType="protocol" launch="https://example.com/"/>"#,
+            // An address that isn't opened is no reason to guess either.
+            r#"<toast activationType="protocol" launch="calc.exe"/>"#,
+        ] {
+            assert!(!silent(x), "{x}");
+        }
+    }
+    #[test]
+    fn a_name_is_passed_on_whole_or_not_at_all() {
+        assert_eq!(tag_words("8412").as_deref(), Some("type=click&tag=8412"));
+        assert_eq!(tag_words("chat 7: ąę").as_deref(), Some("type=click&tag=chat 7: ąę"));
+        assert!(tag_words(&"x".repeat(LONGEST_TAG)).is_some());
+        for x in ["", "a&b", "a=b", "a\0", "a\nb", &"x".repeat(LONGEST_TAG + 1)] {
+            assert_eq!(tag_words(x), None, "{x:?}");
         }
     }
     #[test]

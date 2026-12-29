@@ -15,7 +15,7 @@
 //!         ├── glass (cut to a pill; its place and size are what springs)
 //!         │   ├── backdrop (host-backdrop blur, or solid colour)
 //!         │   ├── tint
-//!         │   ├── lights (the one under the pointer, and those of clicks)
+//!         │   ├── lights (behind an app that was started, under the pointer, of clicks)
 //!         │   └── rim (a thin line of light)
 //!         └── front (goes with the glass; cut at its sides, not above it)
 //!             └── inner (as large as the piece is going to be)
@@ -46,6 +46,9 @@ use super::glass::{self, Rim};
 use super::hopper::Hopper;
 use super::liquid::{self, Lens};
 use super::fades::{color, fade};
+use super::marks::{Frame, RING};
+use super::page::frame;
+use super::play::Shines;
 use super::shade;
 use super::shoulder::Edge;
 use super::spring::{self, Move, Track, at_once1, at_once2, at_once3, grows_or_shrinks, send3};
@@ -166,6 +169,8 @@ struct Seg<K> {
     lent: bool,
     hopper: Option<Hopper>,
     dots: Option<Dots>,
+    shines: Option<Shines>,
+    ring: Option<Frame>,
 }
 
 pub struct Segments<K> {
@@ -682,6 +687,26 @@ impl<K: Copy + PartialEq> Segments<K> {
         Ok(s.dots.as_mut())
     }
 
+    /// The frame around where the keyboard is on piece `key`: there (px from its corner),
+    /// with these corners. It lies on the glass and glides from place to place.
+    pub fn ring(&mut self, key: K, at: Option<(RectF, f32)>, colour: Rgba) -> Result<()> {
+        let line = (RING * self.scale).round().max(1.0);
+        let Some(s) = self.list.iter_mut().find(|s| s.piece.key == key) else { return Ok(()) };
+        frame(&self.c, &s.lights, &mut s.ring, None, at, colour, line, self.pace)
+    }
+
+    /// Lights behind what stands on piece `key`, counted from its corner. They lie under
+    /// the one that goes with the pointer.
+    pub fn shines(&mut self, key: K) -> Result<&mut Shines> {
+        let s = self.list.iter_mut().find(|s| s.piece.key == key).ok_or_else(windows::core::Error::empty)?;
+        if s.shines.is_none() {
+            let new = Shines::new(&self.c)?;
+            s.lights.Children()?.InsertAtBottom(&new.layer)?;
+            s.shines = Some(new);
+        }
+        s.shines.as_mut().ok_or_else(windows::core::Error::empty)
+    }
+
     fn batch(&self) -> Result<CompositionScopedBatch> {
         self.c.CreateScopedBatch(CompositionBatchTypes::Animation)
     }
@@ -789,6 +814,8 @@ impl<K: Copy + PartialEq> Segments<K> {
             lent: false,
             hopper: None,
             dots: None,
+            shines: None,
+            ring: None,
         };
         s.shade(self.skin.as_ref().map_or(0.0, |s| s.shadow), self.scale)?;
         s.hold()?;

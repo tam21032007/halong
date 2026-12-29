@@ -23,7 +23,9 @@ use crate::layout::RectF;
 use crate::log;
 use crate::net::url_encode;
 use crate::panels::{Ctx, Panel, PanelId, panel_order};
+use crate::render::device::RenderDevice;
 use crate::render::sheet::{Picture, together};
+use crate::taskbar::icons::Pixels;
 use crate::taskbar::launcher::power;
 use crate::taskbar::{pins, winwatch};
 use crate::ui::field::Field;
@@ -253,6 +255,11 @@ pub struct SearchPanel {
     rows: usize,
     icons: HashMap<String, Picture>,
     icons_asked: HashSet<String>,
+    /// For Start: what its icons are made of. They themselves go with its graphics
+    /// device when it has been closed for a while (`put_away`), and nobody is to see
+    /// letters in their places the next time.
+    pixels: HashMap<String, Pixels>,
+    is_away: bool,
     /// The open windows of the apps found, by app id, while Search is open.
     windows: HashMap<String, Open>,
     windows_asked: HashSet<String>,
@@ -454,8 +461,40 @@ impl SearchPanel {
             if let Some(shell) = &self.shell {
                 shell.own_icons(self.own_icons.clone());
             }
-            self.icons.clear();
-            self.icons_asked.clear();
+            self.forget_icons();
+        }
+    }
+
+    fn forget_icons(&mut self) {
+        self.icons.clear();
+        self.pixels.clear();
+        self.icons_asked.clear();
+    }
+
+    /// The device its icons were made with goes.
+    pub fn put_away(&mut self) {
+        self.icons.clear();
+        self.is_away = true;
+    }
+
+    pub fn is_away(&self) -> bool {
+        self.is_away
+    }
+
+    /// There is a new one: all of them on one sheet, before anything is drawn.
+    pub fn bring_back(&mut self, dev: &RenderDevice) {
+        self.is_away = false;
+        self.icons.clear();
+        if self.pixels.is_empty() {
+            return;
+        }
+        let all: Vec<_> = self.pixels.values().map(|(w, h, px)| (*w, *h, px.as_slice())).collect();
+        match together(dev, &all) {
+            Ok(pics) => self.icons = self.pixels.keys().cloned().zip(pics).collect(),
+            Err(e) => {
+                log::debug(&format!("search icons are read again: {e}"));
+                self.forget_icons();
+            }
         }
     }
 
@@ -754,11 +793,10 @@ impl SearchPanel {
     }
 
     fn want_icons(&mut self) {
-        let Some(shell) = &self.shell else { return };
         if self.icons.len() > self.place.most_icons() {
-            self.icons.clear();
-            self.icons_asked.clear();
+            self.forget_icons();
         }
+        let Some(shell) = &self.shell else { return };
         for of in self.found.iter().filter_map(|f| icon_of(&f.target)) {
             if self.icons_asked.insert(of.clone()) {
                 shell.icon(&of, self.place.icon_px());
@@ -1178,6 +1216,13 @@ impl Panel for SearchPanel {
                 self.refresh();
             }
             News::Icons(all) => {
+                if self.place == Place::Dock {
+                    self.pixels.extend(all.iter().map(|i| (i.of.clone(), (i.size.0, i.size.1, i.pixels.clone()))));
+                }
+                // They came late: the next time they are there (`bring_back`).
+                if self.is_away {
+                    return false;
+                }
                 let pixels: Vec<_> = all.iter().map(|i| (i.size.0, i.size.1, i.pixels.as_slice())).collect();
                 match together(ctx.dev, &pixels) {
                     Ok(pics) => self.icons.extend(all.iter().map(|i| i.of.clone()).zip(pics)),
@@ -1192,6 +1237,38 @@ impl Panel for SearchPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn icons_of_start_come_back_with_another_device_and_none_is_missing() {
+        use windows::Win32::Foundation::HWND;
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let (tx, _rx) = EventSender::new(HWND::default());
+        let cfg = crate::config::Config::default();
+        let mut s = SearchPanel::on_the_dock();
+        let news = |s: &mut SearchPanel, dev: &RenderDevice, of: &str, side: u32| {
+            let icon = super::super::IconRead { of: of.into(), size: (side, side), pixels: vec![7; (side * side * 4) as usize] };
+            let e = s.place.tell()(News::Icons(vec![icon]));
+            s.on_event(&e, &mut Ctx { cfg: &cfg, tx: &tx, hwnd: HWND::default(), dev })
+        };
+        let first = dev.own();
+        s.bring_back(&first);
+        assert!(s.icons.is_empty() && news(&mut s, &first, "a", 64) && news(&mut s, &first, "b", 48));
+        s.put_away();
+        drop(first);
+        assert!(s.icons.is_empty());
+        assert!(!news(&mut s, &dev, "late", 64), "nothing is made with the dock's device");
+        assert!(s.icons.is_empty());
+        let next = dev.own();
+        s.bring_back(&next);
+        let size = |of: &str| s.icons[of].at.map(|r| (r.w, r.h));
+        assert_eq!((s.icons.len(), size("a"), size("b"), size("late")), (3, Some((64.0, 64.0)), Some((48.0, 48.0)), Some((64.0, 64.0))));
+        assert!(s.icons["a"].on == s.icons["late"].on, "one sheet for all");
+        // The island's own has none to bring back.
+        let mut island = SearchPanel::new();
+        news(&mut island, &dev, "a", 32);
+        assert!(island.pixels.is_empty() && island.icons.len() == 1);
+    }
 
     #[test]
     fn the_docks_search_has_a_history_of_its_own() {

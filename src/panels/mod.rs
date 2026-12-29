@@ -384,6 +384,10 @@ pub trait Panel {
     fn take_popups(&mut self) -> Vec<crate::popups::PopupKind> {
         Vec::new()
     }
+    /// What became of one of its popups, now that it has heard something new.
+    fn fate(&self, _popup: &crate::popups::PopupKind) -> crate::popups::Fate {
+        crate::popups::Fate::Same
+    }
     /// What comes next, for the closed island while nothing plays.
     fn closed_line(&self) -> Option<ClosedLine> {
         None

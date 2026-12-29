@@ -49,6 +49,7 @@ All done
 All on main
 All shortcuts
 Allow it in Windows Settings › Privacy & security › Notifications
+Along the apps on the dock, with the arrow keys and Enter
 Along the edge of the glass, while the pointer is on it
 Also when done
 Alt+Space
@@ -1223,6 +1224,7 @@ Yours
 admin
 at this pace runs out in {}
 free
+in front
 in use
 in {} min
 just reset
@@ -1239,6 +1241,7 @@ starting now
 there is no app to update
 today
 under 1 min
+wants attention
 what is left
 what is used
 {0} free of {1}
@@ -1278,6 +1281,7 @@ what is used
 {} settings taken over; the ones before are in the folder before-smooth
 {} sound files
 {} spreadsheets
+{} unread
 {} videos
 {} — {} windows
 {}% left

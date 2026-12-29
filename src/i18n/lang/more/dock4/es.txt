@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	Recorre las aplicaciones del dock, con las flechas y Entrar
+in front	en primer plano
+wants attention	requiere atención
+{} unread	{} sin leer

@@ -53,7 +53,7 @@ use crate::layout::{RectF, RectI};
 use crate::log;
 use crate::monitors::{self, MonitorInfo};
 use crate::notifications::windows_settings;
-use crate::render::device::RenderDevice;
+use crate::render::device::{OwnDevice, RenderDevice};
 use crate::render::island::IslandVisual;
 use crate::render::list::{self, Ink, List};
 use crate::render::play::light_on;
@@ -131,8 +131,8 @@ const TOWNS: usize = 6;
 struct Win {
     hwnd: HWND,
     tx: EventSender,
-    /// With surfaces of its own, which go when the window does.
-    dev: RenderDevice,
+    /// A graphics device of its own, which goes when the window does.
+    dev: OwnDevice,
     list: List,
     visual: IslandVisual,
     text: TextCache,
@@ -431,7 +431,7 @@ impl Win {
         if backup::state() == backup::State::Choosing {
             set_timer(hwnd, TIMER_BACKUP, CHECK_MS);
         }
-        let dev = dev.apart();
+        let dev = dev.own();
         let cfg = read_config();
         let theme = cfg.active_theme().clone();
         let (w, h) = size_on(m.rect, m.scale);

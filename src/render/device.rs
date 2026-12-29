@@ -13,7 +13,7 @@ use windows::Win32::System::SystemServices::{HEAP_OPTIMIZE_RESOURCES_CURRENT_VER
 use windows::Win32::System::WinRT::Composition::ICompositorInterop;
 use windows::core::{Interface, Result};
 
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 
 #[derive(Clone)]
 pub struct RenderDevice {
@@ -23,6 +23,31 @@ pub struct RenderDevice {
     pub dwrite: IDWriteFactory,
     pub compositor: Compositor,
     pub graphics: CompositionGraphicsDevice,
+    /// The one that stays, when this is one that goes again (`own`).
+    stays: Option<Box<RenderDevice>>,
+}
+
+/// So many times in the life of the program a window gets a device of its own: the
+/// driver leaves up to eight events behind with each, so there is an end to it.
+const MOST_OWN: u32 = 250;
+static OWN_MADE: AtomicU32 = AtomicU32::new(0);
+
+/// A device that is let go of once its window has been closed for a while.
+pub struct OwnDevice(RenderDevice);
+
+impl std::ops::Deref for OwnDevice {
+    type Target = RenderDevice;
+    fn deref(&self) -> &RenderDevice {
+        &self.0
+    }
+}
+
+impl Drop for OwnDevice {
+    fn drop(&mut self) {
+        if self.0.stays.is_some() {
+            super::pace::leave(&self.0.d2d);
+        }
+    }
 }
 
 /// Whether a new graphics device can be made now (a driver that restarts
@@ -96,22 +121,46 @@ fn held() -> usize {
 impl RenderDevice {
     /// Needs a DispatcherQueue on the current thread (created in `main`).
     pub fn new() -> Result<Self> {
-        let d3d = create_d3d()?;
         unsafe {
             let d2d_factory: ID2D1Factory1 = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?;
-            let dxgi_device: IDXGIDevice = d3d.cast()?;
-            let d2d = d2d_factory.CreateDevice(&dxgi_device)?;
+            let dwrite: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
+            Self::on(d2d_factory, dwrite, Compositor::new()?)
+        }
+    }
+
+    /// One more graphics device below what there is already.
+    fn on(d2d_factory: ID2D1Factory1, dwrite: IDWriteFactory, compositor: Compositor) -> Result<Self> {
+        let d3d = create_d3d()?;
+        unsafe {
+            let d2d = d2d_factory.CreateDevice(&d3d.cast::<IDXGIDevice>()?)?;
             // It would keep up to 128 MB of pictures it may need again.
             d2d.SetMaximumTextureMemory(MOST_TEXTURES);
-            super::pace::follow(&d3d);
-            let dwrite: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
-
-            let compositor = Compositor::new()?;
-            let interop: ICompositorInterop = compositor.cast()?;
-            let graphics = interop.CreateGraphicsDevice(&d2d)?;
-
-            Ok(Self { d3d, d2d_factory, d2d, dwrite, compositor, graphics })
+            let graphics = compositor.cast::<ICompositorInterop>()?.CreateGraphicsDevice(&d2d)?;
+            super::pace::follow(&d2d, &d3d);
+            Ok(Self { d3d, d2d_factory, d2d, dwrite, compositor, graphics, stays: None })
         }
+    }
+
+    /// A graphics device for one large window that comes and goes. All that is drawn
+    /// with a device shares the driver's memory, which keeps most of what it once
+    /// needed: opening Start left 13 to 22 MB. This way it goes with the device.
+    ///
+    /// No picture made with another device can be drawn with it, nor its own ones with
+    /// another. Where there can't be one more it is surfaces `apart`.
+    pub fn own(&self) -> OwnDevice {
+        let made = if OWN_MADE.fetch_add(1, Ordering::Relaxed) < MOST_OWN { Self::on(self.d2d_factory.clone(), self.dwrite.clone(), self.compositor.clone()) } else { Err(windows::core::Error::empty()) };
+        match made {
+            Ok(own) => OwnDevice(Self { stays: Some(Box::new(self.lasting().clone())), ..own }),
+            Err(e) => {
+                crate::log::debug(&format!("no device of its own: {e}"));
+                OwnDevice(self.apart())
+            }
+        }
+    }
+
+    /// For pictures that are kept for every window there is: the device that stays.
+    pub fn lasting(&self) -> &RenderDevice {
+        self.stays.as_deref().unwrap_or(self)
     }
 
     /// The same device with surfaces of its own. Windows puts surfaces together

@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	डॉक के ऐप पर एक-एक करके जाएँ, तीर कुंजियों और Enter से
+in front	सामने है
+wants attention	ध्यान चाहिए
+{} unread	{} अपठित

@@ -402,7 +402,7 @@ unsafe extern "system" fn keys_hook(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
 }
 
 /// What the button that went down with this message sends as it comes up. Not for
-/// the right one, which may open the next menu.
+/// the right one, which may open the next menu (`Mouse::GoesOn`).
 fn comes_up_as(down: u32) -> Option<u32> {
     match down {
         WM_LBUTTONDOWN | WM_LBUTTONDBLCLK | WM_NCLBUTTONDOWN => Some(WM_LBUTTONUP),
@@ -419,6 +419,9 @@ enum Mouse {
     Swallowed,
     /// The same, and the menu closes.
     Closes,
+    /// The menu closes, and the whole click is for what lies there: a dock wants to
+    /// know where the button went down.
+    GoesOn,
 }
 
 /// `waits`: the release that is for nobody (`SWALLOW`), 0 for none; `beside`: a menu
@@ -426,6 +429,7 @@ enum Mouse {
 fn mouse_means(waits: u32, msg: u32, beside: bool) -> (u32, Mouse) {
     if let Some(up) = comes_up_as(msg) {
         return match beside {
+            true if msg == WM_RBUTTONDOWN => (up, Mouse::GoesOn),
             true => (up, Mouse::Closes),
             // Pressed again: it had come up over another program, which nobody told.
             false if up == waits => (0, Mouse::Passes),
@@ -446,10 +450,10 @@ unsafe extern "system" fn mouse_hook(code: i32, wp: WPARAM, lp: LPARAM) -> LRESU
         let on = unsafe { (*(lp.0 as *const MOUSEHOOKSTRUCT)).hwnd };
         let (waits, means) = mouse_means(SWALLOW.get(), wp.0 as u32, with(|m| m.hwnd).is_some_and(|m| m != on));
         SWALLOW.set(waits);
-        if means == Mouse::Closes {
+        if matches!(means, Mouse::Closes | Mouse::GoesOn) {
             close();
         }
-        if means != Mouse::Passes {
+        if matches!(means, Mouse::Closes | Mouse::Swallowed) {
             return LRESULT(1);
         }
     }
@@ -889,7 +893,7 @@ impl Menu {
             let (l, r) = (l.as_ref()?, px(self.shown(i)));
             let name = if self.asked == Some(i) { format!("{}, {}", l.label, tr(AGAIN)) } else { l.label.clone() };
             let role = if l.says.is_some() { Role::Text } else if l.on { Role::Choice(true) } else { Role::Button };
-            Some(Node { name, role, rect: r, act: if l.can { Act::Click(r.x + r.w / 2.0, r.y + r.h / 2.0) } else { Act::Nothing } })
+            Some(Node { name, known: None, role, rect: r, act: if l.can { Act::Click(r.x + r.w / 2.0, r.y + r.h / 2.0) } else { Act::Nothing } })
         };
         let nodes = self.lines.iter().enumerate().filter_map(line).collect();
         publish(self.hwnd, tr("Menu"), nodes, self.at.map(|i| px(self.shown(i))));
@@ -1024,9 +1028,10 @@ mod tests {
             assert_eq!(mouse_means(up, m, false), (up, Mouse::Passes));
         }
         assert_eq!(mouse_means(WM_MBUTTONUP, WM_NCMBUTTONUP, false), (0, Mouse::Swallowed));
-        // The right one may open the next menu as it comes up.
-        assert_eq!(mouse_means(0, WM_RBUTTONDOWN, true), (0, Mouse::Closes));
+        // The right one may open the next menu as it comes up, where it went down too.
+        assert_eq!(mouse_means(0, WM_RBUTTONDOWN, true), (0, Mouse::GoesOn));
         assert_eq!(mouse_means(0, WM_RBUTTONUP, false), (0, Mouse::Passes));
+        assert_eq!(mouse_means(0, WM_NCRBUTTONDOWN, true), (0, Mouse::Closes), "on the head of Settings it would open Windows' own");
     }
 
     #[test]

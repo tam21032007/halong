@@ -98,7 +98,7 @@ impl Launcher {
                 a @ Action::Search(SearchAction::Open(i)) if self.typed => (self.called(a), Role::Choice(*i == self.search.chosen_at())),
                 a => (self.called(a), Role::Button),
             };
-            (!name.is_empty()).then_some(Node { name, role, rect, act: Act::Click(rect.x + rect.w / 2.0, rect.y + rect.h / 2.0) })
+            (!name.is_empty()).then_some(Node { name, known: None, role, rect, act: Act::Click(rect.x + rect.w / 2.0, rect.y + rect.h / 2.0) })
         };
         let on = self.focus.as_ref().or_else(|| {
             let is = |s: &&Spot| if self.typed { s.action == Action::Search(SearchAction::Open(self.search.chosen_at())) } else { s.action == Action::Search(SearchAction::Focus) };

@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	מעבר בין היישומים בדוק, עם מקשי החצים ו-Enter
+in front	בחזית
+wants attention	דורש תשומת לב
+{} unread	{} שלא נקראו

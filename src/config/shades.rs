@@ -10,6 +10,8 @@ use super::{Rgba, Theme, accent};
 const WHITE: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
 /// What is written on a bright colour.
 const NIGHT: Rgba = Rgba(0x10, 0x10, 0x14, 0xFF);
+/// Red enough to be seen from afar, and dark enough for small white words.
+const UNREAD: Rgba = Rgba(0xDD, 0x2F, 0x42, 0xFF);
 
 /// From here on something is nearly full, and from there on it is full (0 to 1).
 const MUCH: f32 = 0.80;
@@ -107,6 +109,13 @@ impl Theme {
         if accent::contrast(c, NIGHT) >= accent::contrast(c, WHITE) { NIGHT } else { WHITE }
     }
 
+    /// The number of what waits to be read, on the corner of an app's icon: what it
+    /// lies on, and what it is written in. The same on dark and on light glass, for it
+    /// lies on the icon and not on the glass.
+    pub fn unread(&self) -> (Rgba, Rgba) {
+        (UNREAD, WHITE)
+    }
+
     /// For something `v` full (0 to 1).
     pub fn load(&self, v: f32) -> Rgba {
         if v > TOO_MUCH {
@@ -191,6 +200,15 @@ mod tests {
         }
         let t = Theme::default();
         assert_eq!((t.ink_on(Rgba(0xFF, 0xF0, 0x40, 0xFF)), t.ink_on(Rgba(0x20, 0x20, 0x60, 0xFF))), (NIGHT, WHITE));
+    }
+
+    #[test]
+    fn small_words_on_the_red_of_a_badge_can_be_read() {
+        for t in both() {
+            let (red, ink) = t.unread();
+            assert!(accent::contrast(red, ink) >= 4.5, "{red:?}");
+            assert!(red.0 > 0xD0 && red.1 < 0x40 && red.2 < 0x50, "still the red it was: {red:?}");
+        }
     }
 
     #[test]

@@ -44,23 +44,31 @@ pub fn stamp(db: &Path) -> Option<Stamp> {
 /// when the list can't be read, or looks different than expected. `name`: what
 /// a sender calls itself.
 pub fn read(db: &Path, ids: &[u32], name: &mut dyn FnMut(&str) -> String) -> Option<Vec<NotifItem>> {
-    const ONE: &CStr = c"SELECT n.Payload, h.PrimaryId, n.ArrivalTime FROM Notification n JOIN NotificationHandler h ON h.RecordId = n.HandlerId WHERE n.Id = ?1 ORDER BY n.ArrivalTime DESC LIMIT 1";
+    const ONE: &CStr = c"SELECT n.Payload, h.PrimaryId, n.ArrivalTime, n.Tag FROM Notification n JOIN NotificationHandler h ON h.RecordId = n.HandlerId WHERE n.Id = ?1 ORDER BY n.ArrivalTime DESC LIMIT 1";
+    // Where a list has no names for them.
+    const NAMELESS: &CStr = c"SELECT n.Payload, h.PrimaryId, n.ArrivalTime, '' FROM Notification n JOIN NotificationHandler h ON h.RecordId = n.HandlerId WHERE n.Id = ?1 ORDER BY n.ArrivalTime DESC LIMIT 1";
     let db = Db::open(db)?;
     let mut out = Vec::new();
+    let mut named = true;
     for id in ids {
-        let row = db.rows(ONE, i64::from(*id))?.pop();
-        let Some([xml, sender, at]) = row.and_then(|r| <[String; 3]>::try_from(r).ok()) else { continue };
+        let got = if named { db.rows(ONE, i64::from(*id)) } else { None };
+        named = got.is_some();
+        let row = got.or_else(|| db.rows(NAMELESS, i64::from(*id)))?.pop();
+        let Some([xml, sender, at, tag]) = row.and_then(|r| <[String; 4]>::try_from(r).ok()) else { continue };
         let app = name(&sender);
-        out.push(item(*id, &xml, sender, app, at.parse().unwrap_or(0)));
+        out.push(item(*id, &xml, sender, app, at.parse().unwrap_or(0), tag));
     }
     Some(out)
 }
 
-/// One from its original text. `at`: Windows' own count, as in its files.
-fn item(id: u32, xml: &str, aumid: String, app: String, at: i64) -> NotifItem {
+/// One from its original text. `at`: Windows' own count, as in its files. `tag`:
+/// what its program calls it.
+fn item(id: u32, xml: &str, aumid: String, app: String, at: i64, tag: String) -> NotifItem {
     let (title, body) = split_text(&toast::lines(xml));
     let code = codes::find(&format!("{title}\n{body}"));
-    NotifItem { id, aumid, app, title, body, at_ms: winrt_time_to_unix_ms(at).max(0), face: toast::face(xml), link: toast::link(xml), code, answer: toast::wants_answer(xml) }
+    // Only kept where a click may need it: the text itself comes first.
+    let tag = Some(tag).filter(|t| toast::silent(xml) && toast::tag_words(t).is_some());
+    NotifItem { id, aumid, app, title, body, at_ms: winrt_time_to_unix_ms(at).max(0), face: toast::face(xml), link: toast::link(xml), code, answer: toast::wants_answer(xml), tag }
 }
 
 #[cfg(test)]
@@ -86,6 +94,26 @@ mod tests {
             run(format!("INSERT INTO Notification VALUES ({n}, {id}, {n}, 'toast', x'{hex}', {at})"));
         }
         file
+    }
+
+    #[test]
+    fn a_name_is_read_where_a_click_may_need_it_and_an_old_list_has_none() {
+        let words = "<visual><binding template='ToastGeneric'><text>Hi</text></binding></visual>";
+        let plain = format!("<toast>{words}</toast>");
+        let link = format!("<toast activationType=\"protocol\" launch=\"https://example.com/\">{words}</toast>");
+        let own = format!("<toast launch=\"open 7\">{words}</toast>");
+        let all = [(1, plain.as_str(), "Chat", at(60)), (2, &link, "Chat", at(61)), (3, &own, "Chat", at(62)), (4, &plain, "Chat", at(63)), (5, &plain, "Chat", at(64))];
+        let file = made_up("names", &all);
+        let tags = |file: &Path| read(file, &[1, 2, 3, 4, 5], &mut |_| String::new()).unwrap().into_iter().map(|i| i.tag).collect::<Vec<_>>();
+        assert_eq!(tags(&file), [None, None, None, None, None], "no such column, and all else is there");
+        {
+            let db = Db::made_up(&file);
+            for sql in [c"ALTER TABLE Notification ADD COLUMN Tag TEXT", c"UPDATE Notification SET Tag = 'n' || Id", c"UPDATE Notification SET Tag = 'a&b' WHERE Id = 4", c"UPDATE Notification SET Tag = NULL WHERE Id = 5"] {
+                assert!(db.rows(sql, 0).is_some());
+            }
+        }
+        assert_eq!(tags(&file), [Some("n1".to_string()), None, None, None, None]);
+        std::fs::remove_file(&file).unwrap();
     }
 
     /// 1 January 1970, as Windows counts, plus `s` seconds.

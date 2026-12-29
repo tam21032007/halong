@@ -36,7 +36,7 @@ impl App {
         let all = RectF { x: at.left as f32, y: at.top as f32, w: at.width() as f32, h: at.height() as f32 };
         let middle = Act::Click(all.x + all.w / 2.0, all.y + all.h / 2.0);
         // Not by a click: closed, the island may let clicks through.
-        let toggle = |name: &str| Node { name: name.into(), role: Role::Button, rect: all, act: Act::Post(WM_HOTKEY, Job::ToggleIsland as usize) };
+        let toggle = |name: &str| Node { name: name.into(), known: None, role: Role::Button, rect: all, act: Act::Post(WM_HOTKEY, Job::ToggleIsland as usize) };
         // Whoever owns what is drawn has a name for it: Home shows others' things.
         let own = |a: &Action| self.panels.iter().find_map(|p| p.said(a));
         let nodes = if self.size == SizeClass::Expanded {
@@ -45,7 +45,7 @@ impl App {
             nodes
         } else if self.size.is_popup() && self.hits.is_empty() {
             let clicks = takes_click(self.popups.showing());
-            vec![Node { name: whole(said, ""), role: if clicks { Role::Button } else { Role::Text }, rect: all, act: if clicks { middle } else { Act::Nothing } }]
+            vec![Node { name: whole(said, ""), known: None, role: if clicks { Role::Button } else { Role::Text }, rect: all, act: if clicks { middle } else { Act::Nothing } }]
         } else if self.size.is_popup() {
             names::nodes(names::island(&self.hits, None, &own), said, px)
         } else if self.idle_hidden() {
@@ -56,7 +56,7 @@ impl App {
             let mut nodes = names::nodes(names::island(&self.hits, None, &own), said, px);
             nodes.push(toggle(tr("Open the island")));
             if !says.is_empty() {
-                nodes.insert(0, Node { name: says, role: Role::Text, rect: all, act: Act::Nothing });
+                nodes.insert(0, Node { name: says, known: None, role: Role::Text, rect: all, act: Act::Nothing });
             }
             nodes
         };

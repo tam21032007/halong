@@ -4,6 +4,7 @@
 use super::*;
 use crate::controls::in_use::{self, InUse};
 use crate::notifications::panel::NotifAction;
+use crate::notifications::store::Key;
 use crate::popups::Click;
 
 /// What it remembers.
@@ -13,6 +14,8 @@ pub(super) struct State {
     pub in_use: InUse,
     /// That was told since the watching began: who was at it then is no news.
     known: bool,
+    /// The popup that showed when the button went down, if one did.
+    pressed: Option<Option<PopupKind>>,
 }
 
 const GLYPH_CAMERA: char = '\u{E722}';
@@ -29,10 +32,24 @@ pub(super) fn popup_allowed(popup: &PopupKind, quiet: impl FnOnce() -> bool) -> 
     !popup.keeps_quiet() || !quiet()
 }
 
+/// Whether Windows' banner is to be seen and says the same for certain: it needn't
+/// be said twice. A code in it is still in the tab and on the closed island, to
+/// be copied; that it was copied is only said here.
+pub(super) fn windows_says(popup: &PopupKind) -> bool {
+    !matches!(popup, PopupKind::Code { copied: true, .. }) && popup.message().is_some_and(banner::says)
+}
+
 /// Whether a click on `popup` does something: there is a cross on all but the
 /// volume and the like, which let it through.
 pub(super) fn takes_click(popup: Option<&PopupKind>) -> bool {
     popup.is_some_and(PopupKind::asks)
+}
+
+/// Whether a click on `popup` began on it. `pressed`: what showed when the button
+/// went down, `None` where nobody saw that. One popup takes the place of another
+/// at any time, and nobody clicks what he hasn't seen yet.
+fn began_here(pressed: Option<&Option<PopupKind>>, popup: &PopupKind) -> bool {
+    pressed.is_none_or(|p| p.as_ref().is_some_and(|p| popup.answers_for(p)))
 }
 
 /// Who has begun to use the camera or the microphone since `before`: the sign,
@@ -90,7 +107,7 @@ impl App {
 
     /// The code goes to the clipboard, marked as private, so that no history
     /// keeps it, and its popup says so for a moment.
-    fn copy_code(&mut self, code: String, from: String) {
+    fn copy_code(&mut self, key: Key, code: String, from: String) {
         use crate::clipboard::watch::{Payload, write};
         if let Err(e) = write(self.hwnd(), Payload::Text(&code), true) {
             // Never the code itself.
@@ -100,7 +117,29 @@ impl App {
         self.tell_tab(PanelId::Notifications, &Action::Notif(NotifAction::CodeTaken));
         // The pointer is here to click, not to open the island.
         self.dwell.block_until_leave();
-        self.push_popup(PopupKind::Code { code, from, copied: true });
+        self.push_popup(PopupKind::Code { key, code, from, copied: true });
+    }
+
+    /// The list of notifications is another one. A popup whose message was
+    /// changed says so where it is, for the time it had, and is not read out
+    /// again; one whose number belongs to another message now goes.
+    pub(super) fn revise_popups(&mut self) {
+        let Some(tab) = self.panels.iter().find(|p| p.id() == PanelId::Notifications) else { return };
+        let changed = self.popups.revise(Self::now_ms(), |k| tab.fate(k));
+        if !self.size.is_popup() {
+            return;
+        }
+        if changed {
+            self.show_current_popup();
+        } else if let Some(key) = self.popups.showing().and_then(PopupKind::message) {
+            // Sent once more in the same words, it is there to be read already.
+            banner::shown(key);
+        }
+    }
+
+    /// The button went down, on a popup or not.
+    pub(super) fn note_press(&mut self) {
+        self.alerts.pressed = Some(self.popups.showing().filter(|_| self.size.is_popup()).cloned());
     }
 
     /// An app was taken off this PC, or it couldn't be.
@@ -115,7 +154,11 @@ impl App {
                 let _ = ReleaseCapture();
             }
         }
+        let pressed = self.alerts.pressed.take();
         let Some(popup) = self.current_popup(Self::now_ms()).cloned() else { return };
+        if !began_here(pressed.as_ref(), &popup) {
+            return;
+        }
         let (x, y) = self.dip_from_lparam(lparam);
         if hit_test(&self.hits, x, y).is_some_and(|h| h.action == Action::Popup(false)) {
             self.popup_done();
@@ -131,17 +174,18 @@ impl App {
             return;
         };
         match click {
-            Click::Notification(id) => {
-                // The tab knows where it leads, and takes it off its list.
-                let opened = self.tell_tab(PanelId::Notifications, &Action::Notif(NotifAction::Open(id)));
+            Click::Notification(key) => {
+                // The tab knows where it leads, and takes it off its list. It says
+                // yes to one that is another message's by now, and does nothing.
+                let opened = self.tell_tab(PanelId::Notifications, &Action::Notif(NotifAction::Open(key)));
                 if !opened && let PopupKind::Notification { aumid, app, .. } = &popup {
                     // Checked and opened as a shell item, never as a command line.
                     crate::search::running::go_to(aumid, app);
                 }
             }
             Click::CopyCode => {
-                if let PopupKind::Code { code, from, .. } = popup {
-                    self.copy_code(code, from);
+                if let PopupKind::Code { key, code, from, .. } = popup {
+                    self.copy_code(key, code, from);
                 }
                 return;
             }
@@ -184,7 +228,7 @@ mod tests {
     use super::*;
 
     fn notice(aumid: &str) -> PopupKind {
-        PopupKind::Notification { id: 1, app: "App".into(), title: "Hi".into(), body: String::new(), aumid: aumid.into(), face: None }
+        PopupKind::Notification { key: Key::nth(1), app: "App".into(), title: "Hi".into(), body: String::new(), aumid: aumid.into(), face: None }
     }
 
     #[test]
@@ -210,10 +254,19 @@ mod tests {
 
     #[test]
     fn a_code_takes_a_click_until_it_was_copied() {
-        let code = |copied| PopupKind::Code { code: "482913".into(), from: "Bank".into(), copied };
+        let code = |copied| PopupKind::Code { key: Key::default(), code: "482913".into(), from: "Bank".into(), copied };
         assert!(takes_click(Some(&code(false))) && code(false).click().is_some() && code(true).click().is_none());
         assert!(popup_allowed(&code(false), || true), "somebody waits for it");
         assert_eq!(tab_on_open(Some(&code(false)), &[PanelId::Music, PanelId::Notifications], 0), 1);
+    }
+
+    #[test]
+    fn a_click_on_a_popup_that_came_under_the_pointer_does_nothing() {
+        let other = PopupKind::Notification { key: Key::nth(2), app: "App".into(), title: "Hi".into(), body: String::new(), aumid: "a.b".into(), face: None };
+        assert!(began_here(Some(&Some(notice("a.b"))), &notice("a.b")));
+        assert!(!began_here(Some(&Some(other)), &notice("a.b")), "another one was pressed");
+        assert!(!began_here(Some(&None), &notice("a.b")), "the closed island was");
+        assert!(began_here(None, &notice("a.b")), "a click without a press is taken as before");
     }
 
     #[test]

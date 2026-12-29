@@ -189,10 +189,10 @@ pub fn nodes(places: Vec<Place>, said: &Said, px: impl Fn(RectF) -> RectF) -> Ve
         };
         let (x, y) = free_point(i, &places);
         let at = px(RectF { x, y, w: 0.0, h: 0.0 });
-        out.push((p.rect, Node { name, role, rect: px(p.rect), act: Act::Click(at.x, at.y) }));
+        out.push((p.rect, Node { name, known: None, role, rect: px(p.rect), act: Act::Click(at.x, at.y) }));
     }
     let left = said.words.iter().zip(&of).filter(|(_, o)| o.is_none()).map(|(w, _)| w);
-    out.extend(left.map(|(r, s)| (*r, Node { name: s.trim().into(), role: Role::Text, rect: px(*r), act: Act::Nothing })));
+    out.extend(left.map(|(r, s)| (*r, Node { name: s.trim().into(), known: None, role: Role::Text, rect: px(*r), act: Act::Nothing })));
     // From the top down, and along a line as it is read.
     let line = |r: &RectF| (middle(*r).1 / LINE).round() as i32;
     out.sort_by(|(a, _), (b, _)| line(a).cmp(&line(b)).then(a.x.total_cmp(&b.x)));
@@ -231,6 +231,7 @@ pub mod check {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::notifications::store::Key;
     use crate::panels::PanelId;
 
     fn r(x: f32, y: f32, w: f32, h: f32) -> RectF {
@@ -301,7 +302,7 @@ mod tests {
 
     #[test]
     fn a_click_on_a_row_misses_the_button_on_it() {
-        let hits = [hit(r(0.0, 0.0, 100.0, 20.0), Action::Notif(NotifAction::Open(1))), hit(r(40.0, 0.0, 60.0, 20.0), Action::Notif(NotifAction::Dismiss(1)))];
+        let hits = [hit(r(0.0, 0.0, 100.0, 20.0), Action::Notif(NotifAction::Open(Key::nth(1)))), hit(r(40.0, 0.0, 60.0, 20.0), Action::Notif(NotifAction::Dismiss(Key::nth(1))))];
         let all = nodes(island(&hits, None, &|_| None), &Said::default(), |r| RectF { x: r.x * 2.0, y: r.y * 2.0, w: r.w * 2.0, h: r.h * 2.0 });
         assert_eq!((all[0].act, all[1].act), (Act::Click(50.0, 20.0), Act::Click(140.0, 20.0)), "in pixels");
     }

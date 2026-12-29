@@ -16,24 +16,25 @@ pub struct Badges {
 }
 
 impl Badges {
-    /// Windows' notifications changed.
-    pub fn update(&mut self, all: &[NotifItem]) {
+    /// Windows' notifications changed. False: nothing in it for a badge.
+    pub fn update(&mut self, all: &[NotifItem]) -> bool {
         let mut next = HashMap::with_capacity(all.len());
         for n in all.iter().filter(|n| !n.aumid.is_empty()) {
             let app = n.aumid.to_lowercase();
             let seen = self.items.get(&n.id).is_some_and(|(old, seen)| old == &app && *seen);
             next.insert(n.id, (app, seen));
         }
-        self.items = next;
+        std::mem::replace(&mut self.items, next) != self.items
     }
 
-    /// The app with these ids (lower case) is in front: all of its are seen.
-    pub fn saw(&mut self, app_ids: &[String]) {
-        for (app, seen) in self.items.values_mut() {
-            if app_ids.contains(app) {
-                *seen = true;
-            }
+    /// The app with these ids (lower case) is in front: all of its are seen. True when
+    /// one of them wasn't yet.
+    pub fn saw(&mut self, app_ids: &[String]) -> bool {
+        let mut any = false;
+        for (_, seen) in self.items.values_mut().filter(|(app, seen)| !*seen && app_ids.contains(app)) {
+            (*seen, any) = (true, true);
         }
+        any
     }
 
     pub fn count(&self, app_ids: &[String]) -> usize {
@@ -112,8 +113,9 @@ mod tests {
         b.saw(&["mail".into()]);
         let mut changed = note(1, "MAIL");
         changed.title = "Updated".into();
-        b.update(&[changed]);
+        assert!(!b.update(&[changed]), "other words are nothing to draw the dock again for");
         assert_eq!(b.count(&["mail".into()]), 0);
+        assert!(b.update(&[note(1, "Chat")]) && b.update(&[]));
     }
 
     #[test]

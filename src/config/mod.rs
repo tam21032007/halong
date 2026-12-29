@@ -1454,6 +1454,8 @@ pub struct KeysCfg {
     pub tray: bool,
     /// Win and the comma: this program's Settings.
     pub settings: bool,
+    /// Win+T: along the apps on the dock. Off at first: it is Windows' own then.
+    pub apps: bool,
     /// Another key in the place of the Windows key, on a keyboard whose own is broken.
     pub win_from: WinFrom,
 }
@@ -1471,7 +1473,7 @@ pub enum WinFrom {
 
 impl Default for KeysCfg {
     fn default() -> Self {
-        Self { clips: true, quick: true, notifications: true, sound: true, tray: true, settings: true, win_from: WinFrom::Off }
+        Self { clips: true, quick: true, notifications: true, sound: true, tray: true, settings: true, apps: false, win_from: WinFrom::Off }
     }
 }
 

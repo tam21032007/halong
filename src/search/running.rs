@@ -1,10 +1,13 @@
 //! An app's running windows: whether opening it from Search goes to one of
 //! them or opens another.
 
+use std::time::{Duration, Instant};
+
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize};
 
 use crate::log;
 use crate::taskbar::tasks::{PinKeys, TaskWindow};
+
 use crate::taskbar::{pins, tasks, winwatch};
 
 fn exe_file_name(path: &str) -> Option<&str> {
@@ -146,9 +149,12 @@ pub fn launch_in_background(work: impl FnOnce() + Send + 'static) -> bool {
     }
 }
 
-/// How long an app gets to show its window after a click on its tray icon.
-const TRAY_WAIT: std::time::Duration = std::time::Duration::from_millis(2000);
-const TRAY_STEP: std::time::Duration = std::time::Duration::from_millis(100);
+/// How long an app gets to show its window after a click on its tray icon, and
+/// how long after it was told itself what to show.
+const TRAY_WAIT: Duration = Duration::from_millis(2000);
+const TOLD_WAIT: Duration = Duration::from_millis(1000);
+/// How often that is looked for.
+const STEP: Duration = Duration::from_millis(100);
 
 /// The program whose tray icon opens an app without a window. An app from
 /// the Store goes to its running copy by itself, and a host such as python
@@ -167,6 +173,115 @@ fn named_by_file(id: &str, all: &[(u32, u32, String)], path: impl Fn(u32) -> Opt
     all.iter().filter(|(.., name)| name.eq_ignore_ascii_case(id)).find_map(|(pid, ..)| path(*pid))
 }
 
+/// Whether the window in front is an app's: one of its `own`, or another of its
+/// program `exe`, as a menu and a small window are in no list. Any other window
+/// that has come to the front says nothing about the app.
+fn is_its(front: isize, program: Option<&str>, own: &[isize], exe: Option<&str>) -> bool {
+    own.contains(&front) || program.zip(exe).is_some_and(|(p, exe)| crate::taskbar::same_program(p, exe))
+}
+
+/// What is left to do for an app that was told to come to the front.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Left {
+    Nothing,
+    /// It has a window, which stayed where it was.
+    Bring(isize),
+    /// Without one it may still run behind its icon by the clock.
+    ClickIcon,
+}
+
+fn left_to_do(came: bool, window: Option<isize>) -> Left {
+    match window {
+        _ if came => Left::Nothing,
+        Some(h) => Left::Bring(h),
+        None => Left::ClickIcon,
+    }
+}
+
+/// Clicks an app's icon as the user would: some open on one click, some on two.
+/// `click` says whether there was one to click, `came` waits for the app's
+/// answer: a second click would close again what the first one has opened.
+/// False: there is no icon, so it doesn't run that anybody knows.
+fn by_icon(mut click: impl FnMut(bool) -> bool, mut came: impl FnMut() -> bool) -> bool {
+    for double in [false, true] {
+        if !click(double) {
+            // Not there after all, or gone after the first click.
+            return double;
+        }
+        if came() {
+            return true;
+        }
+    }
+    log::debug("an app didn't answer the clicks on its icon");
+    true
+}
+
+/// The icons by the clock (`taskbar::tray_apps`): clicks that of a program, once or
+/// twice; false without one.
+type Icons<'a> = &'a dyn Fn(&str, bool) -> bool;
+
+/// An app that is gone to. It asks the shell, so not on the UI thread.
+struct App {
+    id: String,
+    name: String,
+    keys: PinKeys,
+}
+
+impl App {
+    fn window(&self) -> Option<isize> {
+        windows_of(&winwatch::enum_tasks(), &self.keys, &self.name).first().map(|w| w.hwnd)
+    }
+
+    fn is_in_front(&self) -> bool {
+        let Some(front) = winwatch::foreground() else { return false };
+        let own: Vec<isize> = windows_of(&winwatch::enum_tasks(), &self.keys, &self.name).iter().map(|w| w.hwnd).collect();
+        is_its(front, winwatch::program_of(front).as_deref(), &own, tray_program(&self.id, &self.keys))
+    }
+
+    /// Whether `there` says so before the time is up.
+    fn within(most: Duration, there: impl Fn() -> bool) -> bool {
+        let since = Instant::now();
+        while since.elapsed() < most {
+            std::thread::sleep(STEP);
+            if there() {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Opens it by its icon, if it has one. False: it has none.
+    fn by_its_icon(&self, icons: Icons) -> bool {
+        let Some(exe) = tray_program(&self.id, &self.keys) else { return false };
+        // Anything of the app's in front (a menu, a small window) is its answer.
+        let there = || match self.window() {
+            Some(h) => {
+                winwatch::activate(h);
+                true
+            }
+            None => self.is_in_front(),
+        };
+        by_icon(|double| icons(exe, double), || App::within(TRAY_WAIT, there))
+    }
+}
+
+/// An app was told itself what to show, and may have done nothing, as one that
+/// was started anew has forgotten what it was about. Unless something of its own
+/// comes to the front, its window is brought there, or its icon is clicked; it is
+/// never started. `program`: its file, if that is known better than by its id.
+/// On a thread of its own.
+pub fn see_it_come(id: &str, name: &str, program: Option<String>, icons: Icons) {
+    let mut keys = app_keys(id);
+    keys.exe = program.or(keys.exe);
+    let app = App { id: id.to_string(), name: name.to_string(), keys };
+    let came = App::within(TOLD_WAIT, || app.is_in_front());
+    match left_to_do(came, app.window()) {
+        Left::Nothing => {}
+        Left::Bring(h) => winwatch::activate(h),
+        Left::ClickIcon => _ = app.by_its_icon(icons),
+    }
+}
+
 /// Goes to the open window of an app: the one a notification came from, or
 /// the one that plays the music. Without a window its icon by the clock is
 /// clicked, as the user would, and only an app that isn't there either is
@@ -183,41 +298,16 @@ pub fn go_to(id: &str, name: &str) {
         let mut keys = app_keys(&id);
         let by_file = keys.exe.is_none().then(|| named_by_file(&id, &crate::tools::office::processes(), crate::taskmgr::sys::exe_path)).flatten();
         keys.exe = keys.exe.or_else(|| by_file.clone());
-        let open = || windows_of(&winwatch::enum_tasks(), &keys, &name).first().map(|w| w.hwnd);
-        if let Some(h) = open() {
+        let app = App { id, name, keys };
+        if let Some(h) = app.window() {
             return winwatch::activate(h);
         }
-        if let Some(exe) = tray_program(&id, &keys) {
-            // Some open on one click, some on two. Anything of the app's in
-            // front (a menu, a small window) is its answer: a second click
-            // would close it again.
-            let answered = || winwatch::foreground().and_then(winwatch::program_of).is_some_and(|p| crate::taskbar::same_program(&p, exe));
-            for double in [false, true] {
-                if !icons.click(exe, double) {
-                    // Not there after all, or gone after the first click.
-                    if double {
-                        return;
-                    }
-                    break;
-                }
-                let since = std::time::Instant::now();
-                while since.elapsed() < TRAY_WAIT {
-                    std::thread::sleep(TRAY_STEP);
-                    if let Some(h) = open() {
-                        return winwatch::activate(h);
-                    }
-                    if answered() {
-                        return;
-                    }
-                }
-                if double {
-                    // It runs: started again it would ask to sign in anew.
-                    return log::debug("an app didn't answer the clicks on its icon");
-                }
-            }
+        // With an icon it runs: started again it would ask to sign in anew.
+        if app.by_its_icon(&|exe, double| icons.click(exe, double)) {
+            return;
         }
         // One known only by its running program's file is opened by that.
-        let opened = pins::launch_app(&id) || by_file.as_deref().is_some_and(pins::launch);
+        let opened = pins::launch_app(&app.id) || by_file.as_deref().is_some_and(pins::launch);
         if !opened {
             log::debug("an app failed to open");
         }
@@ -240,6 +330,48 @@ mod tests {
         assert_eq!(tray_program("Tencent.QQ_abc!App", &qq), None, "from the Store");
         assert_eq!(tray_program("Tool", &keys(Some(r"C:\Python\pythonw.exe"))), None);
         assert_eq!(tray_program("Tool", &keys(None)), None);
+    }
+
+    #[test]
+    fn only_a_window_of_the_app_itself_says_that_it_has_come() {
+        let chat = Some(r"C:\Apps\Chat\app-1.2\Chat.exe");
+        let front = |h, program: Option<&str>| is_its(h, program, &[7, 8], chat);
+        assert!(front(8, None), "one of its windows, whoever that says it is");
+        assert!(front(20, Some(r"C:\Apps\Chat\app-1.3\chat.exe")), "a menu or a small window of its program");
+        assert!(!front(20, Some(r"C:\Apps\Mail.exe")), "somebody went on working elsewhere");
+        assert!(!front(20, None), "one that doesn't say");
+        assert!(!is_its(20, Some(r"C:\Apps\Chat.exe"), &[], None), "its program isn't known");
+    }
+
+    #[test]
+    fn an_app_that_did_nothing_is_brought_by_its_window_or_else_by_its_icon() {
+        assert_eq!((left_to_do(true, Some(7)), left_to_do(true, None)), (Left::Nothing, Left::Nothing));
+        assert_eq!((left_to_do(false, Some(7)), left_to_do(false, None)), (Left::Bring(7), Left::ClickIcon));
+    }
+
+    #[test]
+    fn an_icon_is_clicked_once_and_twice_only_if_nothing_comes_of_it() {
+        // Which clicks there are, for an app that answers one of them, or none,
+        // and whose icon takes so many.
+        let clicks = |answers: Option<bool>, takes: usize| {
+            let done = std::cell::RefCell::new(Vec::new());
+            let runs = by_icon(
+                |double| {
+                    let there = done.borrow().len() < takes;
+                    if there {
+                        done.borrow_mut().push(double);
+                    }
+                    there
+                },
+                || done.borrow().last().copied() == answers,
+            );
+            (runs, done.into_inner())
+        };
+        assert_eq!(clicks(Some(false), 9), (true, vec![false]), "a second one would close it again");
+        assert_eq!(clicks(Some(true), 9), (true, vec![false, true]));
+        assert_eq!(clicks(None, 9), (true, vec![false, true]), "it runs, so it isn't started anew");
+        assert_eq!(clicks(None, 1), (true, vec![false]), "gone after the first click");
+        assert_eq!(clicks(None, 0), (false, vec![]), "it has none");
     }
 
     #[test]

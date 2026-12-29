@@ -661,7 +661,8 @@ impl Host {
         }
         for i in 0..self.bars.len() {
             if self.bars[i].hiding.place() == Place::Out {
-                self.bars[i].set_gauges(&self.dev, &self.text, &self.theme, &now);
+                let moved = self.bars[i].set_gauges(&self.dev, &self.text, &self.theme, &now);
+                self.after_layout(i, moved);
             }
         }
     }

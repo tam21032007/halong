@@ -333,14 +333,35 @@ fn it_goes_onto_its_glass_and_from_page_to_page() {
 }
 
 #[test]
-fn closed_for_a_while_it_keeps_its_icons() {
+fn closed_for_a_while_its_pictures_are_there_before_the_next_drawing() {
     let _queue = crate::ui_thread().unwrap();
     let dev = RenderDevice::new().unwrap();
     let mut l = sample(2);
-    let dot = || crate::render::image::upload_pbgra(&dev, 1, 1, &[0, 0, 255, 255]).unwrap();
-    l.search.filled(Vec::new(), PROGRAMS[..2].iter().map(|p| (p.1.to_string(), dot())).collect(), &[]);
+    let icon = |k: usize| crate::search::IconRead { of: PROGRAMS[k].1.into(), size: (1, 1), pixels: vec![0, 0, 255, 255] };
+    let account = || News::Account { account: Account { name: "Ada".into() }, picture: Some((1, 1, vec![9; 4])) };
+    let first = dev.own();
+    l.bring_back(&first);
+    l.on_news(News::Icons(vec![icon(0), icon(1)]), &first, HWND::default());
+    l.on_news(account(), &first, HWND::default());
+    assert!(l.picture.is_some());
     l.slim();
-    assert!((0..2).all(|k| l.search.picture(PROGRAMS[k].1).is_some()), "reading them again is work");
+    drop(first);
+    assert!(l.picture.is_none() && l.look.is_none(), "nothing holds the device that goes");
+    // An answer that comes late makes no picture with a device that isn't Start's.
+    l.on_news(account(), &dev, HWND::default());
+    assert!(l.picture.is_none());
+    let next = dev.own();
+    l.bring_back(&next);
+    assert!((0..2).all(|k| l.search.picture(PROGRAMS[k].1).is_some()), "nobody sees letters, nor reads them again");
+    assert!(l.picture.is_some());
+    // They can be drawn with it: pictures of another device would fail here.
+    let surface = next.create_surface(800.0, 600.0).unwrap();
+    let text = TextCache::default();
+    crate::ui::painter::draw_on(&surface, &next.dwrite, &text, &crate::config::Theme::default(), 1.0, |p| {
+        l.draw_chrome(p);
+        l.draw_rows(p, &(0.0..600.0));
+    })
+    .unwrap();
 }
 
 // ---- pictures ----

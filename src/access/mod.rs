@@ -55,6 +55,9 @@ pub enum Act {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Node {
     pub name: String,
+    /// What it goes by where its name says how it stands, and so changes: a reader
+    /// comes back to the same thing. `None`: by its name.
+    pub known: Option<String>,
     pub role: Role,
     /// In pixels of the window.
     pub rect: RectF,
@@ -181,6 +184,7 @@ fn number_of(n: &Node) -> i32 {
     let mut eat = |b: u8| h = (h ^ u32::from(b)).wrapping_mul(0x0100_0193);
     match n.role {
         Role::Text => [1u8].into_iter().chain((n.rect.x as i32).to_le_bytes()).chain((n.rect.y as i32).to_le_bytes()).for_each(&mut eat),
+        _ if let Some(known) = &n.known => [4u8].into_iter().chain(known.bytes()).for_each(&mut eat),
         Role::Slider(_) | Role::Edit { .. } => [2u8].into_iter().chain(n.name.bytes()).for_each(&mut eat),
         Role::Button | Role::Choice(_) | Role::Switch(_) => [3u8].into_iter().chain(n.name.bytes()).for_each(&mut eat),
     }
@@ -217,6 +221,19 @@ pub fn announce(h: HWND, words: impl FnOnce() -> String) {
     }
 }
 
+/// What a window tells, for tests: the numbers and the names. Nothing, if nobody has
+/// asked.
+#[cfg(test)]
+pub fn told(h: HWND) -> Vec<(i32, String)> {
+    snap(key(h)).nodes.iter().map(|(i, n)| (*i, n.name.clone())).collect()
+}
+
+/// Somebody asks, for tests.
+#[cfg(test)]
+pub fn ask(h: HWND) {
+    note_question(key(h));
+}
+
 /// The window is about to go.
 pub fn forget(h: HWND) {
     let known = SNAPS.with_borrow_mut(|s| s.remove(&key(h))).is_some() | ASKED.with_borrow_mut(|a| a.remove(&key(h))).is_some();
@@ -230,7 +247,7 @@ mod tests {
     use super::*;
 
     fn node(name: &str, role: Role, x: f32) -> Node {
-        Node { name: name.into(), role, rect: RectF { x, y: 0.0, w: 10.0, h: 10.0 }, act: Act::Nothing }
+        Node { name: name.into(), known: None, role, rect: RectF { x, y: 0.0, w: 10.0, h: 10.0 }, act: Act::Nothing }
     }
 
     #[test]
@@ -244,6 +261,10 @@ mod tests {
         assert!(twins[0] != twins[1] && twins.iter().all(|i| *i > 0));
         // A clock goes on without being another thing every time.
         assert_eq!(ids(vec![node("8:45", Role::Text, 5.0)]), ids(vec![node("8:46", Role::Text, 5.0)]));
+        // Nor a button whose name says how it stands.
+        let mail = |name: &str, x| Node { known: Some("mail".into()), ..node(name, Role::Button, x) };
+        assert_eq!(ids(vec![mail("Mail, open", 5.0)]), ids(vec![mail("Mail, 3 unread, open", 9.0)]));
+        assert_ne!(ids(vec![mail("Mail", 5.0)]), ids(vec![node("mail", Role::Button, 5.0)]));
     }
 
     #[test]

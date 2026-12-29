@@ -7,16 +7,17 @@ use std::collections::HashSet;
 use std::time::Instant;
 
 use windows::Win32::Foundation::{LPARAM, LRESULT, RECT, WPARAM};
-use windows::Win32::System::SystemServices::MK_LBUTTON;
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::System::Threading::GetCurrentThreadStackLimits;
 use windows::Win32::UI::Input::KeyboardAndMouse::{TME_HOVER, TME_LEAVE, VK_F10};
 use windows::Win32::UI::WindowsAndMessaging::{
-    IsWindow, KillTimer, SHELLHOOKINFO, SetTimer, WM_CAPTURECHANGED, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_TIMER,
+    IsWindow, KillTimer, SHELLHOOKINFO, SetTimer, WM_CANCELMODE, WM_CAPTURECHANGED, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_TIMER,
 };
 
 use super::bar::{BarHit, TaskCell};
+use super::clicks::{Button, Ends, Press, Target};
+use super::drag::{TIMER_DRAG, What};
 use super::flyout::{self, Flyout, FlyoutKind, JumpKind, RowHit};
 use super::geometry;
 use super::icon_cache::{Sizes, Two};
@@ -24,7 +25,7 @@ use super::jumplist::{self, JumpAction};
 use super::pins::{self, PinTarget};
 use super::tasks::{self, Group, MiddleClick, PinKeys, TaskClick, TaskWindow, click_action, matches_pin};
 use super::tray::host::Icon;
-use super::tray::{choice_key, sign_page};
+use super::tray::{choice_key, order_key, sign_page};
 use super::{Host, LANG_MS, TIMER_FADE, TIMER_LANG, TIMER_TRAY_MENU, WM_MOUSEHOVER, WM_MOUSELEAVE, badges, bin, icons, lang, point, relaunch, track_leave, winwatch};
 use crate::config::{BarApps, BarHide, Several};
 use crate::events::AppEvent;
@@ -639,6 +640,7 @@ impl Host {
                 running: !g.windows.is_empty(),
                 active: active.is_some_and(|a| g.windows.contains(&a)),
                 flashing: g.flashing || waits,
+                pinned: g.pin.is_some(),
             });
         }
         out
@@ -681,18 +683,26 @@ impl Host {
         windows.chain(pin).chain([g.key.clone()]).map(|s| s.to_lowercase()).collect()
     }
 
-    /// The app in front has shown what it had to say.
-    pub(super) fn saw_active(&mut self) {
+    /// The app in front has shown what it had to say. True when that is new.
+    pub(super) fn read_by_eye(&mut self) -> bool {
         let g = self.tasks.active().and_then(|a| self.tasks.group_of(a)).map(|k| self.tasks.groups()[k].clone());
-        if let Some(g) = g {
+        g.is_some_and(|g| {
             let ids = self.app_ids(&g);
-            self.badges.saw(&ids);
-        }
+            self.badges.saw(&ids)
+        })
     }
 
     /// Win and a digit: app `n`, on the main dock.
     pub(super) fn on_number(&mut self, n: usize, new_window: bool) {
-        let Some(i) = self.main_bar() else { return };
+        super::ring::on(self, super::ring::Event::Used);
+        if let Some(i) = self.main_bar() {
+            self.open_by_key(i, n, new_window);
+        }
+    }
+
+    /// App `n` of dock `i`, by a key: its windows come one after the other, for there is
+    /// no pointer to choose one with.
+    pub(super) fn open_by_key(&mut self, i: usize, n: usize, new_window: bool) {
         let Some(g) = self.bar_groups(i).get(n).cloned() else { return };
         self.close_peek();
         match self.click_means(&g, Several::Next) {
@@ -826,27 +836,24 @@ impl Host {
     pub(super) fn click_task(&mut self, i: usize, g: usize, anchor: Option<RectI>) {
         let Some(group) = self.bar_groups(i).get(g).cloned() else { return };
         match self.click_means(&group, self.cfg.several) {
-            TaskClick::Launch => self.launch_group(&group),
+            TaskClick::Launch => {
+                self.clicks.launches();
+                self.launch_group(&group);
+            }
             TaskClick::Activate(h) => self.bring(h, i),
             TaskClick::Minimize(h) => self.tuck_away(h, i),
             TaskClick::Choose => self.choose_window(i, g, &group.key, anchor),
         }
     }
 
-    /// A click with the middle button on app `g`, `pressed` being the key of
-    /// the app it went down on.
-    pub(super) fn middle_click(&mut self, i: usize, g: usize, pressed: Option<&str>) {
+    /// A click with the middle button on app `g`, which began with `press`.
+    pub(super) fn middle_click(&mut self, i: usize, g: usize, press: &Press) {
         let Some(group) = self.bar_groups(i).get(g).cloned() else { return };
-        match tasks::middle_action(&group, self.tasks.active(), self.cfg.middle_close) {
+        match press.middle(tasks::middle_action(&group, self.tasks.active(), self.cfg.middle_close)) {
             MiddleClick::New => self.launch_group(&group),
-            // Slid here from another app: nothing is closed by accident.
-            _ if pressed != Some(group.key.as_str()) => {}
             MiddleClick::Close(h) => {
                 self.tip.hide();
-                if let Err(e) = winwatch::request_close(h) {
-                    log::debug(&format!("taskbar: closing with the middle button failed: {e}"));
-                }
-                self.look_again();
+                let _ = self.ask_to_close(h);
             }
             MiddleClick::Choose => {
                 let anchor = self.bars[i].part_on_screen(BarHit::Task(g));
@@ -1050,21 +1057,18 @@ impl Host {
         }
     }
 
-    /// A click on one of them does what it does on the dock.
-    fn more_click(&mut self, msg: u32, lp: LPARAM) {
+    /// A click on one of them, which began with `press`, does what it does on the dock.
+    fn more_click(&mut self, press: &Press, lp: LPARAM) {
         let Some(f) = self.flyout.as_ref() else { return };
         let (px, py) = point(lp);
         let (x, y) = f.flyout.to_dip(px, py);
         let Some((RowHit::Open(k), _)) = f.hit(x, y) else { return };
         let (bar, key, r) = (f.bar, f.apps.get(k).cloned(), f.flyout.on_screen(flyout::more_cells(f.apps.len())[k]));
         let Some(g) = key.and_then(|key| self.bar_groups(bar).iter().position(|g| g.key == key)) else { return };
-        match msg {
-            WM_RBUTTONUP => self.task_menu(bar, g, r),
-            WM_MBUTTONUP => {
-                let key = self.bar_groups(bar).get(g).map(|g| g.key.clone());
-                self.middle_click(bar, g, key.as_deref());
-            }
-            _ => {
+        match press.button {
+            Button::Right => self.task_menu(bar, g, r),
+            Button::Middle => self.middle_click(bar, g, press),
+            Button::Left => {
                 // First, while this still has the focus.
                 self.click_task(bar, g, r);
                 self.close_flyout();
@@ -1436,6 +1440,7 @@ impl Host {
     pub(super) fn replace_flyout(&mut self, open: OpenFlyout) {
         self.launcher_closes();
         if let Some(old) = self.flyout.replace(open) {
+            self.break_off_in(old.flyout.hwnd.0 as isize);
             self.tip.hide();
             self.fade(old.flyout);
         }
@@ -1456,6 +1461,7 @@ impl Host {
     pub(super) fn close_flyout(&mut self) {
         self.launcher_closes();
         if let Some(f) = self.flyout.take() {
+            self.break_off_in(f.flyout.hwnd.0 as isize);
             let was_tray = f.is_overflow();
             let bar = f.bar;
             if was_tray {
@@ -1500,11 +1506,50 @@ impl Host {
         }
     }
 
+    /// What of the open flyout is at `at` (client px), by a name that lasts.
+    fn target_in(&self, f: &OpenFlyout, at: (i32, i32)) -> Target {
+        let (x, y) = f.flyout.to_dip(at.0, at.1);
+        let found = match f.hit(x, y).map(|(h, _)| h) {
+            Some(RowHit::Open(k)) if f.is_overflow() => f.tray.get(k).map(|ic| Target::Tray(ic.id)),
+            Some(RowHit::Open(k)) if f.is_more() => f.apps.get(k).map(|key| Target::App(key.clone())),
+            Some(RowHit::Open(k)) => f.rows.get(k).map(|w| Target::Window { hwnd: *w, closes: false }),
+            Some(RowHit::Close(k)) => f.rows.get(k).map(|w| Target::Window { hwnd: *w, closes: true }),
+            None => None,
+        };
+        found.unwrap_or(Target::Ground)
+    }
+
+    /// A button went down in the open flyout.
+    fn on_flyout_press(&mut self, (button, again): (Button, bool), at: (i32, i32)) {
+        if !self.may_press(button) {
+            return;
+        }
+        let Some(f) = self.flyout.as_ref() else { return };
+        let (window, on) = (f.flyout.hwnd.0 as isize, self.target_in(f, at));
+        // Only those under "^" are in the order they are kept in.
+        let what = match &on {
+            Target::Tray(id) if button == Button::Left && !again && !f.all => f.tray.iter().find(|ic| ic.id == *id).map(|ic| What::Tray(order_key(ic))),
+            _ => None,
+        };
+        let closes = match &on {
+            Target::App(key) if button == Button::Middle => self.bar_groups(f.bar).iter().find(|g| g.key == *key).and_then(|g| self.would_close(g)),
+            _ => None,
+        };
+        self.clicks.down(Press { button, window, on, at, closes, what, ..Press::default() }, again);
+    }
+
     /// Messages for the open flyout's window.
     pub(super) fn on_flyout(&mut self, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
         if self.flyout.as_ref().is_some_and(OpenFlyout::is_launcher) {
             return self.on_launcher(msg, wp, lp);
         }
+        if let Some(press) = Button::down(msg) {
+            self.on_flyout_press(press, point(lp));
+        }
+        if msg == WM_MOUSEMOVE && self.clicks.came_up(wp) {
+            self.break_off();
+        }
+        let ends = Button::up(msg).zip(self.flyout.as_ref()).map(|(b, f)| (b, f.flyout.hwnd.0 as isize, self.target_in(f, point(lp)))).map(|(b, window, on)| self.clicks.up(b, window, &on));
         let overflow = self.flyout.as_ref().is_some_and(OpenFlyout::is_overflow);
         if matches!(msg, WM_LBUTTONDOWN | WM_LBUTTONUP | WM_CAPTURECHANGED)
             && let Some(f) = &mut self.flyout
@@ -1528,23 +1573,25 @@ impl Host {
             }
         };
         match msg {
-            WM_LBUTTONDOWN if overflow => {
-                // Only those under "^" are in the order they are kept in.
-                let icon = self.flyout.as_ref().filter(|f| !f.all).and_then(icon_at);
-                self.flyout_press(icon, point(lp));
-            }
-            WM_MOUSEMOVE if overflow && wp.0 & MK_LBUTTON.0 as usize != 0 && self.flyout_press.is_some() => {
+            WM_LBUTTONDOWN if overflow => {}
+            WM_MOUSEMOVE if overflow && self.clicks.now().is_some_and(|p| p.what.is_some()) => {
                 let f = self.flyout.as_ref()?;
                 let (hwnd, over) = (f.flyout.hwnd, icon_at(f));
                 self.flyout_drag(hwnd, point(lp), over);
             }
-            // The end of a drag isn't a click.
-            WM_LBUTTONUP if overflow && self.flyout_release() => {}
-            WM_CAPTURECHANGED if overflow => {
-                self.flyout_release();
+            WM_LBUTTONUP | WM_MBUTTONUP | WM_RBUTTONUP if !matches!(ends, Some(Ends::Click(_))) => {
+                if let Some(Ends::Drag(p)) = ends {
+                    let how = p.ending();
+                    self.end_drag(p, how);
+                }
             }
+            WM_CAPTURECHANGED => self.break_off_in(self.flyout.as_ref()?.flyout.hwnd.0 as isize),
+            WM_CANCELMODE => {
+                self.break_off_in(self.flyout.as_ref()?.flyout.hwnd.0 as isize);
+                return None;
+            }
+            WM_TIMER if wp.0 == TIMER_DRAG => self.on_drag_timer(),
             WM_MOUSEMOVE => {
-                self.flyout_press = None;
                 let f = self.flyout.as_mut()?;
                 let (px, py) = point(lp);
                 let (x, y) = f.flyout.to_dip(px, py);
@@ -1571,6 +1618,7 @@ impl Host {
                 if overflow {
                     self.tip.hide();
                 }
+                self.press_left(self.flyout.as_ref()?.flyout.hwnd.0 as isize);
                 let f = self.flyout.as_mut()?;
                 f.tracking = false;
                 if f.hover.take().is_some() {
@@ -1580,7 +1628,11 @@ impl Host {
             WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_RBUTTONUP if self.flyout.as_ref().is_some_and(OpenFlyout::is_overflow) => {
                 self.overflow_click(msg, lp);
             }
-            WM_LBUTTONUP | WM_MBUTTONUP | WM_RBUTTONUP if self.flyout.as_ref().is_some_and(OpenFlyout::is_more) => self.more_click(msg, lp),
+            WM_LBUTTONUP | WM_MBUTTONUP | WM_RBUTTONUP if self.flyout.as_ref().is_some_and(OpenFlyout::is_more) => {
+                if let Some(Ends::Click(press)) = ends {
+                    self.more_click(&press, lp);
+                }
+            }
             WM_LBUTTONUP => {
                 let f = self.flyout.as_ref()?;
                 let (px, py) = point(lp);
@@ -1593,7 +1645,10 @@ impl Host {
                         self.bring(h, bar);
                         self.close_flyout();
                     }
-                    Some(RowHit::Close(r)) => winwatch::close(f.rows[r]),
+                    Some(RowHit::Close(r)) => {
+                        let win = f.rows[r];
+                        let _ = self.ask_to_close(win);
+                    }
                     None => {}
                 }
             }

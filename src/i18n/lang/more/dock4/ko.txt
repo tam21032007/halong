@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	독의 앱을 차례로 이동, 화살표 키와 Enter 사용
+in front	맨 앞에 있음
+wants attention	확인 필요
+{} unread	읽지 않음 {}

@@ -1,5 +1,6 @@
 //! The app icons give way when pressed, hop while their app starts and dip when
-//! its window goes down (`[taskbar] bounce`). On islands they also glide to their
+//! its window goes down (`[taskbar] bounce`). Where nothing hops, one light behind the
+//! icon says that its app was started. On islands they also glide to their
 //! new place when others come or go, new ones pop up, one that is dragged hangs on
 //! the pointer, and Start's mark turns while Start is open. An icon that moves has
 //! a picture of its own over the dock (`render/hopper.rs`).
@@ -13,6 +14,7 @@
 
 use std::time::{Duration, Instant};
 
+use smooth_motion::Motion;
 use windows::Foundation::Numerics::Vector2;
 use windows::UI::Composition::CompositionDrawingSurface;
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
@@ -20,14 +22,15 @@ use windows::Win32::UI::WindowsAndMessaging::SetTimer;
 use windows::core::Result;
 
 use super::Host;
-use super::bar::{Bar, BarHit, BarScene, TaskCell, edge_of, fine_picture, picture};
+use super::bar::{Bar, BarHit, BarScene, TaskCell, edge_of, fine_picture, on_pixels, picture};
 use super::geometry::Side;
 use super::hide::Place;
 use crate::config::{Rgba, StartLogo, Theme};
 use crate::layout::{RectF, RectI};
 use crate::log;
 use crate::render::device::RenderDevice;
-use crate::render::hopper::{LEAP, Poke, STEP};
+use crate::render::hopper::{Hopper, LEAP, Poke, STEP, hop_time};
+use crate::render::play::{shines_for, started_on};
 use crate::render::spring;
 use crate::ui::painter::{Painter, TextCache, draw_on};
 
@@ -62,6 +65,37 @@ enum Hold {
     Open,
 }
 
+/// An icon is off the ground. Another hop would begin on the ground, and pull it down
+/// there from wherever it is: so it waits until this one has landed.
+#[derive(Clone, Copy, PartialEq, Debug)]
+struct Air {
+    lands: Instant,
+    /// How high it was meant to go (DIP), and how high the one goes that waits.
+    high: f32,
+    next: Option<f32>,
+}
+
+impl Air {
+    /// A hop `up` high is asked for at `now`. True when it can begin: the one before is
+    /// over. As high as that or lower it is the same hop, and only a higher one waits.
+    fn asked(air: &mut Option<Air>, up: f32, now: Instant) -> bool {
+        match air {
+            Some(a) if a.lands > now => {
+                if up > a.high {
+                    a.next = Some(a.next.map_or(up, |n| n.max(up)));
+                }
+                false
+            }
+            _ => true,
+        }
+    }
+
+    /// The hop that waited, once this one has landed by `now`.
+    fn landed(air: &mut Option<Air>, now: Instant) -> Option<f32> {
+        air.take_if(|a| a.lands <= now)?.next
+    }
+}
+
 /// What an icon's picture was made from: anything else is another picture.
 #[derive(Clone, PartialEq)]
 struct Made {
@@ -87,6 +121,7 @@ struct Moving {
     hold: Hold,
     /// It hops, and needs the window above the glass for that.
     flies: bool,
+    air: Option<Air>,
     /// Its app is gone, and it fades where it was.
     leaves: bool,
     /// It is here for good: the dock never draws it itself (islands).
@@ -113,6 +148,61 @@ struct Starting {
     had: usize,
     left: u8,
     next: Instant,
+}
+
+/// What says that an app was started from its icon.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Says {
+    /// It hops until the window is there.
+    Hops,
+    /// One light comes up behind it and goes out again: for those who like it calm, or
+    /// have turned the hopping off. A key that starts it gave no other sign, and that the
+    /// button of the mouse came up again says nothing: so it does when one thinks better.
+    Light,
+    /// Nothing moves at all.
+    Nothing,
+}
+
+fn says(m: Motion, bounce: bool) -> Says {
+    match (m.reduced, bounce && !m.hop().is_zero()) {
+        (true, _) => Says::Nothing,
+        (_, true) => Says::Hops,
+        _ => Says::Light,
+    }
+}
+
+/// A light behind the icon of an app that was started.
+struct Lit {
+    key: String,
+    /// How many windows it had, and where its button was.
+    had: usize,
+    cell: RectF,
+    until: Instant,
+}
+
+/// Those of one dock. They go out by themselves: no timer waits for that.
+#[derive(Default)]
+struct Lights(Vec<Lit>);
+
+impl Lights {
+    /// Whether one is to come up behind the button of `key`, for `time`: not while there
+    /// is one.
+    fn begin(&mut self, key: &str, had: usize, cell: RectF, now: Instant, time: Duration) -> bool {
+        self.0.retain(|l| l.until > now);
+        let new = !self.0.iter().any(|l| l.key == key);
+        if new {
+            self.0.push(Lit { key: key.into(), had, cell, until: now + time });
+        }
+        new
+    }
+
+    /// Those that are to go out before their time: the window has come, or the button is
+    /// elsewhere.
+    fn over(&mut self, now: Instant, windows: impl Fn(&str) -> usize, cell: impl Fn(&str) -> Option<RectF>) -> Vec<String> {
+        self.0.retain(|l| l.until > now);
+        let done = |l: &mut Lit| windows(&l.key) > l.had || cell(&l.key) != Some(l.cell);
+        self.0.extract_if(.., done).map(|l| l.key).collect()
+    }
 }
 
 /// Where an app's icon stands before or after the dock is laid out again.
@@ -152,6 +242,7 @@ fn ways(before: &[Stood], now: &[Stood]) -> Vec<(String, Way)> {
 pub struct Springs {
     moving: Vec<Moving>,
     starting: Vec<Starting>,
+    lights: Lights,
     /// The icon that is dragged, and where the pointer is (px in the window).
     held: Option<(String, f32)>,
     /// Start is open.
@@ -169,31 +260,48 @@ impl Springs {
 
     /// When something is to be done next.
     fn next(&self) -> Option<Instant> {
-        self.moving.iter().filter_map(Moving::ends).chain(self.starting.iter().map(|s| s.next)).min()
+        let waits = self.moving.iter().filter_map(|m| m.air.filter(|a| a.next.is_some())).map(|a| a.lands);
+        self.moving.iter().filter_map(Moving::ends).chain(waits).chain(self.starting.iter().map(|s| s.next)).min()
     }
 
-    /// The hops due at `now`, given how many windows an app has: each app's icon
-    /// hops until there is one more, or it has hopped often enough.
+    /// Higher hops that waited for icons to land, which have by `now`.
+    fn landed(&mut self, now: Instant) -> Vec<(String, f32)> {
+        self.moving.iter_mut().filter_map(|m| Some((m.key.clone(), Air::landed(&mut m.air, now)?))).collect()
+    }
+
+    /// The hops due at `now`, given how many windows an app has.
     fn due(&mut self, now: Instant, windows: impl Fn(&str) -> usize) -> Vec<String> {
-        let mut hops = Vec::new();
-        self.starting.retain_mut(|s| {
-            if s.next > now {
-                return true;
-            }
-            let on = s.left > 0 && windows(&s.key) <= s.had;
-            if on {
-                s.left -= 1;
-                hops.push(s.key.clone());
-            }
-            on
-        });
-        hops
+        let lands = |key: &str| self.moving.iter().find(|m| m.key == key).and_then(|m| m.air).map(|a| a.lands);
+        due(&mut self.starting, now, windows, lands)
     }
 
     fn start(&mut self, key: &str, had: usize, now: Instant) {
         self.starting.retain(|s| s.key != key);
         self.starting.push(Starting { key: key.into(), had, left: if had > 0 { TRIES_OPEN } else { TRIES }, next: now });
     }
+}
+
+/// The hops due at `now`: each app's icon hops until there is one more window, or it has
+/// hopped often enough. One that is off the ground for something else `lands` first, and
+/// no try is lost for that.
+fn due(starting: &mut Vec<Starting>, now: Instant, windows: impl Fn(&str) -> usize, lands: impl Fn(&str) -> Option<Instant>) -> Vec<String> {
+    let mut hops = Vec::new();
+    starting.retain_mut(|s| {
+        if s.next > now {
+            return true;
+        }
+        let on = s.left > 0 && windows(&s.key) <= s.had;
+        if on && let Some(t) = lands(&s.key).filter(|t| *t > now) {
+            s.next = t;
+            return true;
+        }
+        if on {
+            s.left -= 1;
+            hops.push(s.key.clone());
+        }
+        on
+    });
+    hops
 }
 
 /// `r` (px) in whole pixels, none of it lost.
@@ -210,6 +318,14 @@ fn no_higher(want: f32, at: RectF, height: f32, side: Side) -> f32 {
         Side::Left | Side::Right => want,
     };
     want.min(room).max(0.0)
+}
+
+/// How far (from middle to middle, DIP) an icon may be pulled along the row: as far as
+/// apps stand that are pinned as it is, or not. `row`: where each button is, and
+/// whether its app is pinned.
+fn reach(row: impl Iterator<Item = (RectF, bool)>, pinned: bool) -> Option<(f32, f32)> {
+    let middles = row.filter(|(_, p)| *p == pinned).map(|(r, _)| r.x + r.w / 2.0);
+    middles.fold(None, |all, m| Some(all.map_or((m, m), |(from, to): (f32, f32)| (from.min(m), to.max(m)))))
 }
 
 /// The key of an icon whose app is gone: another of the same may come meanwhile.
@@ -308,7 +424,7 @@ impl Bar {
         self.show_one(key, &surface, at)?;
         self.magnify_one(key, at)?;
         let stays = self.is_islands();
-        self.springs.moving.push(Moving { key: key.into(), surface, made, at, until: Instant::now(), hold: Hold::Free, flies: false, leaves: false, stays });
+        self.springs.moving.push(Moving { key: key.into(), surface, made, at, until: Instant::now(), hold: Hold::Free, flies: false, air: None, leaves: false, stays });
         Ok(true)
     }
 
@@ -322,27 +438,31 @@ impl Bar {
     /// It grows under the pointer from the line all icons stand on.
     fn magnify_one(&mut self, key: &str, at: RectF) -> Result<()> {
         let (corner, s) = (self.apps_corner(), self.monitor.scale);
-        let base = super::islands::base_line(self.parts.start, self.side, self.icons()) * s - at.y;
+        let (base, reach) = (super::islands::base_line(self.parts.start, self.side, self.icons()) * s - at.y, self.reach() * s);
         let Some(lens) = &self.magnifier else { return Ok(()) };
         match &mut self.visual {
-            super::bar::Visual::Many(_) => self.visual.hopper(corner)?.0.magnify(key, lens, base, s),
+            super::bar::Visual::Many(_) => self.visual.hopper(corner)?.0.magnify(key, lens, base, reach),
             super::bar::Visual::One(_) => Ok(()),
         }
     }
 
-    /// On islands every icon that shows has its own picture, as it looks now.
-    pub(super) fn house_icons(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme) {
+    /// On islands every icon that shows has its own picture, as it looks now. With what
+    /// the last one failed of that did.
+    pub(super) fn house_icons(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<()> {
         if !self.is_islands() {
-            return;
+            return Ok(());
         }
-        let Some(scene) = &self.scene else { return };
+        let Some(scene) = &self.scene else { return Ok(()) };
         let mut keys: Vec<String> = [MARK, SEARCH].map(String::from).into();
         keys.extend(scene.tasks.iter().take(self.parts.tasks.len()).chain(&scene.bin).map(|t| t.key.clone()));
+        let mut all = Ok(());
         for key in keys {
             if let Err(e) = self.house_one(dev, text, theme, &key) {
                 log::debug(&format!("taskbar: an icon isn't drawn: {e}"));
+                all = Err(e);
             }
         }
+        all
     }
 
     fn house_one(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, key: &str) -> Result<()> {
@@ -377,6 +497,14 @@ impl Bar {
         if fresh && (what == Poke::Up || !self.take_off(dev, text, theme, key)?) {
             return Ok(());
         }
+        let now = Instant::now();
+        // The dot and the badge say at once what has happened; only the hop waits.
+        if let Poke::Hop(up) = what
+            && let Some(m) = self.springs.get(key)
+            && !Air::asked(&mut m.air, up, now)
+        {
+            return Ok(());
+        }
         let (corner, s, side) = (self.apps_corner(), self.monitor.scale, self.side);
         let height = self.rect.height() as f32;
         // One that has grown under the pointer hops that much higher, as in Smooth.
@@ -386,6 +514,12 @@ impl Bar {
         let time = self.visual.hopper(corner)?.0.poke(key, what, high)?;
         if let Some(m) = self.springs.get(key) {
             m.flies |= matches!(what, Poke::Hop(_));
+            match what {
+                Poke::Hop(up) if !hop_time(up).is_zero() => m.air = Some(Air { lands: now + time, high: up, next: None }),
+                // On its way down to its button: nothing hops any more.
+                Poke::Dip => m.air = None,
+                _ => {}
+            }
             m.goes_on(time + stays);
             m.hold = match (m.hold, what) {
                 (Hold::Free | Hold::Pressed, Poke::Down) => Hold::Pressed,
@@ -399,6 +533,31 @@ impl Bar {
             self.repaint(dev, text, theme);
         }
         Ok(())
+    }
+
+    /// App `key` was started, and its icon doesn't hop.
+    fn light_up(&mut self, theme: &Theme, key: &str, had: usize) {
+        let (times, pace) = (shines_for(), super::pace());
+        let Some((_, cell, _, zoom)) = self.app_at(key) else { return };
+        if !self.springs.lights.begin(key, had, cell, Instant::now(), (times.0 + times.1).mul_f32(pace)) {
+            return;
+        }
+        let ((r, radius), s, corner) = (self.behind(cell, zoom), self.monitor.scale, self.apps_corner());
+        let done = self.visual.shines(corner).and_then(|(v, from)| {
+            let r = on_pixels(r, s);
+            v.shine(key, (RectF { x: r.x - from.0, y: r.y - from.1, ..r }, radius * s), started_on(theme), times, pace)
+        });
+        if let Err(e) = done {
+            log::debug(&format!("taskbar: no light behind an icon: {e}"));
+        }
+    }
+
+    /// The light behind `key` goes out at once.
+    fn light_out(&mut self, key: &str) {
+        let corner = self.apps_corner();
+        if let Err(e) = self.visual.shines(corner).and_then(|(v, _)| v.dim(key, spring::motion().content_out(), super::pace())) {
+            log::debug(&format!("taskbar: a light stays behind an icon: {e}"));
+        }
     }
 
     /// The button came up, or the pointer left with it down.
@@ -499,7 +658,7 @@ impl Bar {
         let time = hopper.leave(&name)?;
         self.springs.moving.retain(|m| m.key != t.key && m.key != name);
         let made = Made { of: None, badge: None, logo: None, colours: [theme.accent; 2], size: (at.w, at.h), fine };
-        self.springs.moving.push(Moving { key: name, surface, made, at, until: Instant::now() + time, hold: Hold::Free, flies: false, leaves: true, stays: false });
+        self.springs.moving.push(Moving { key: name, surface, made, at, until: Instant::now() + time, hold: Hold::Free, flies: false, air: None, leaves: true, stays: false });
         Ok(())
     }
 
@@ -517,6 +676,8 @@ impl Bar {
         }
         if let Some(m) = self.springs.get(key) {
             m.hold = Hold::Carried;
+            // In the hand it doesn't begin to hop.
+            m.air = m.air.map(|a| Air { next: None, ..a });
         }
         // Where it is drawn, not where a panel has pushed it.
         self.springs.held = Some((key.into(), x as f32 - self.apps_aside() * self.monitor.scale));
@@ -526,22 +687,27 @@ impl Bar {
         }
     }
 
-    /// Puts the dragged icon under the pointer, but not off its island.
+    /// Puts the dragged icon under the pointer, but not past those it can change
+    /// places with.
     fn hang_on(&mut self) {
         let Some((key, x)) = self.springs.held.clone() else { return };
         let s = self.monitor.scale;
-        let Some(cell) = self.app_at(&key).map(|a| a.1).filter(|_| self.springs.has(&key)) else {
+        let Some((cell, pinned)) = self.app_at(&key).map(|(t, cell, ..)| (cell, t.pinned)).filter(|_| self.springs.has(&key)) else {
             self.springs.held = None;
             return;
         };
-        let Some(apps) = self.apps_island() else { return };
-        let half = cell.w * s / 2.0;
-        let middle = cell.x * s + half;
-        let (from, to) = (apps.x * s + half, (apps.x + apps.w) * s - half);
-        let by = Vector2 { x: x.max(from).min(to.max(from)) - middle, y: 0.0 };
+        let row = self.parts.tasks.iter().zip(self.scene.iter().flat_map(|sc| &sc.tasks)).map(|(r, t)| (*r, t.pinned));
+        let Some((from, to)) = reach(row, pinned) else { return };
+        let by = Vector2 { x: x.max(from * s).min(to * s) - (cell.x + cell.w / 2.0) * s, y: 0.0 };
         let corner = self.apps_corner();
-        if let Err(e) = self.visual.hopper(corner).and_then(|(h, _)| h.hang(&key, by)) {
+        let Ok((hopper, _)) = self.visual.hopper(corner) else { return };
+        if let Err(e) = hopper.hang(&key, by) {
             log::debug(&format!("taskbar: an icon can't be held: {e}"));
+            // It may be gone altogether: the next drawing makes it again.
+            if !hopper.has(&key) {
+                self.springs.moving.retain(|m| m.key != key);
+                self.springs.held = None;
+            }
         }
     }
 
@@ -549,7 +715,11 @@ impl Bar {
     pub(super) fn put_down(&mut self) {
         let Some((key, _)) = self.springs.held.take() else { return };
         let corner = self.apps_corner();
-        let time = self.visual.hopper(corner).and_then(|(h, _)| h.slide(&key, Vector2 { x: 0.0, y: 0.0 })).unwrap_or_default();
+        let back = |h: &mut Hopper| {
+            h.let_go();
+            h.slide(&key, Vector2 { x: 0.0, y: 0.0 })
+        };
+        let time = self.visual.hopper(corner).and_then(|(h, _)| back(h)).unwrap_or_default();
         if let Some(m) = self.springs.get(&key) {
             m.hold = Hold::Free;
             m.goes_on(time);
@@ -642,7 +812,11 @@ impl Bar {
         let keys: Vec<String> = self.springs.moving.iter().filter(|m| !m.stays && done(m)).map(|m| m.key.clone()).collect();
         if now.is_none() {
             self.springs.starting.clear();
-            self.springs.held = None;
+            for l in std::mem::take(&mut self.springs.lights.0) {
+                self.light_out(&l.key);
+            }
+            self.springs.moving.iter_mut().for_each(|m| m.air = None);
+            self.put_down();
         }
         self.clip_again();
         if keys.is_empty() {
@@ -710,22 +884,39 @@ impl Host {
     }
 
     /// App `key` was started: its icon hops until it has a new window, or it
-    /// takes too long.
+    /// takes too long. Or a light says so.
     pub(super) fn starts(&mut self, key: &str) {
-        // Those who like it calm see it give way, no more.
-        if spring::motion().hop().is_zero() {
-            return self.poke(key, Poke::Up);
-        }
-        if !self.cfg.bounce {
-            return;
+        let says = says(spring::motion(), self.cfg.bounce);
+        if says == Says::Light {
+            // It may still be pressed.
+            self.poke(key, Poke::Up);
         }
         let had = self.windows_of(key);
         for i in 0..self.bars.len() {
-            if self.bars[i].hiding.place() == Place::Out {
-                self.bars[i].springs.start(key, had, Instant::now());
-                self.on_spring_timer(i);
+            if self.bars[i].hiding.place() != Place::Out {
+                continue;
+            }
+            match says {
+                Says::Hops => {
+                    self.bars[i].springs.start(key, had, Instant::now());
+                    self.on_spring_timer(i);
+                }
+                Says::Light => self.bars[i].light_up(&self.theme, key, had),
+                Says::Nothing => {}
             }
         }
+    }
+
+    /// Dock `i` was drawn: lights go out behind apps whose window has come.
+    pub(super) fn dim_started(&mut self, i: usize) {
+        let mut lights = std::mem::take(&mut self.bars[i].springs.lights);
+        if lights.0.is_empty() {
+            return;
+        }
+        let b = &self.bars[i];
+        let done = lights.over(Instant::now(), |key| self.windows_of(key), |key| b.app_at(key).map(|(_, cell, ..)| cell));
+        self.bars[i].springs.lights = lights;
+        done.iter().for_each(|key| self.bars[i].light_out(key));
     }
 
     /// Start opened or closed, Windows' own or ours: its mark shows it.
@@ -740,6 +931,9 @@ impl Host {
             let _ = windows::Win32::UI::WindowsAndMessaging::KillTimer(Some(self.bars[i].hwnd), TIMER_SPRING);
         }
         let now = Instant::now();
+        for (key, up) in self.bars[i].springs.landed(now) {
+            self.bars[i].poke(&self.dev, &self.text, &self.theme, &key, Poke::Hop(up), Duration::ZERO);
+        }
         let mut springs = std::mem::take(&mut self.bars[i].springs);
         let hops = springs.due(now, |key| self.windows_of(key));
         self.bars[i].springs = springs;
@@ -764,7 +958,123 @@ impl Host {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use smooth_motion::Style;
     use super::super::{geometry, islands};
+
+    /// An icon that began to hop at `now`.
+    fn hopping(now: Instant, high: f32) -> Option<Air> {
+        Some(Air { lands: now + hop_time(high), high, next: None })
+    }
+
+    fn moves(style: Style, reduced: bool) -> Motion {
+        Motion { style, reduced, ..Motion::default() }
+    }
+
+    #[test]
+    fn calm_launch_acknowledges_once_without_a_hop() {
+        assert_eq!(says(moves(Style::Calm, false), true), Says::Light);
+        assert_eq!(says(moves(Style::Springy, false), true), Says::Hops, "as before");
+        assert_eq!((says(moves(Style::Springy, false), false), says(moves(Style::Calm, false), false)), (Says::Light, Says::Light), "with the hopping turned off");
+        assert_eq!((says(moves(Style::Calm, true), true), says(moves(Style::Springy, true), true)), (Says::Nothing, Says::Nothing), "Windows shows no animations");
+        let (now, time, cell) = (Instant::now(), Duration::from_millis(570), RectF { x: 4.0, y: 0.0, w: 42.0, h: 40.0 });
+        let mut all = Lights::default();
+        assert!(all.begin("mail", 0, cell, now, time));
+        assert!(!all.begin("mail", 0, cell, now + time / 2, time), "asked for again while it shines");
+        assert!(all.begin("notes", 1, cell, now + time / 2, time), "that is another one");
+        // Its window never comes. The light has gone by itself, and nothing is left of it.
+        assert!(all.over(now + time, |key| usize::from(key == "notes"), |_| Some(cell)).is_empty());
+        assert_eq!(all.0.iter().map(|l| l.key.as_str()).collect::<Vec<_>>(), ["notes"]);
+        assert!(all.begin("mail", 0, cell, now + time, time), "and started again it shines again");
+        // It is no part of what a timer waits for.
+        assert_eq!(Springs { lights: all, ..Springs::default() }.next(), None);
+    }
+
+    #[test]
+    fn activation_clears_launch_feedback() {
+        let (now, time, cell) = (Instant::now(), Duration::from_millis(570), RectF { x: 4.0, y: 0.0, w: 42.0, h: 40.0 });
+        let there = |_: &str| Some(cell);
+        let mut all = Lights::default();
+        all.begin("mail", 1, cell, now, time);
+        assert!(all.over(now, |_| 1, there).is_empty(), "the window it had already is no answer");
+        assert_eq!(all.over(now, |_| 2, there), ["mail"]);
+        assert!(all.over(now, |_| 2, there).is_empty(), "once");
+        // The button has gone, or stands elsewhere.
+        for at in [None, Some(RectF { x: 46.0, ..cell })] {
+            all.begin("mail", 0, cell, now, time);
+            assert_eq!(all.over(now, |_| 0, |_| at), ["mail"]);
+        }
+    }
+
+    #[test]
+    fn a_second_hop_does_not_restart_the_landing() {
+        let start = Instant::now();
+        let top = start + hop_time(LEAP).mul_f32(0.36);
+        let mut air = hopping(start, LEAP);
+        let was = air;
+        // As high, or lower: it is that hop already, and nothing begins anew.
+        assert!(!Air::asked(&mut air, LEAP, top) && !Air::asked(&mut air, STEP, top));
+        assert_eq!(air, was);
+        let end = start + hop_time(LEAP);
+        assert_eq!((Air::landed(&mut air, top), air), (None, was));
+        assert_eq!((Air::landed(&mut air, end), air), (None, None), "nothing waits, nor does a timer");
+        assert!(Air::asked(&mut air, STEP, end), "on the ground the next one begins");
+    }
+
+    #[test]
+    fn a_stronger_call_waits_for_landing() {
+        let start = Instant::now();
+        let end = start + hop_time(STEP);
+        let mut air = hopping(start, STEP);
+        for _ in 0..2 {
+            assert!(!Air::asked(&mut air, LEAP, start + Duration::from_millis(50)));
+        }
+        assert_eq!(air.and_then(|a| a.next), Some(LEAP));
+        assert_eq!((Air::landed(&mut air, end), Air::landed(&mut air, end)), (Some(LEAP), None), "one of them, once");
+    }
+
+    #[test]
+    fn an_icon_off_the_ground_lands_before_it_hops_for_its_app_that_starts() {
+        let start = Instant::now();
+        let lands = start + hop_time(STEP);
+        let mut s = Springs::default();
+        s.start("mail", 0, start);
+        let air = |key: &str| (key == "mail").then_some(lands);
+        assert!(due(&mut s.starting, start, |_| 0, air).is_empty());
+        assert_eq!((s.starting[0].left, s.next()), (TRIES, Some(lands)));
+        assert_eq!(due(&mut s.starting, lands, |_| 0, air), ["mail"]);
+        // Its window has come by the time it lands: it needn't hop any more.
+        s.start("mail", 0, start);
+        assert!(due(&mut s.starting, start, |_| 0, air).is_empty());
+        assert!(due(&mut s.starting, lands, |_| 1, air).is_empty() && s.starting.is_empty());
+        // The hop of another icon is none of its business.
+        s.start("web", 0, start);
+        assert_eq!(due(&mut s.starting, start, |_| 0, air), ["web"]);
+    }
+
+    #[test]
+    fn drag_bounds_exclude_start_and_more() {
+        use super::super::layout::{Contents, layout_islands};
+        // So many apps that some are under "more", between Start and the bin.
+        let (p, _) = layout_islands(40.0, 420.0, Contents { tasks: 12, bin: true, ..Contents::default() }, super::super::islands::SLOT, 1.0);
+        let (more, bin, tasks) = (p.more.unwrap(), p.bin.unwrap(), &p.tasks);
+        assert!(tasks.len() > 2 && tasks.len() < 12);
+        let (from, to) = reach(tasks.iter().map(|r| (*r, true)), true).unwrap();
+        let middle = |r: &RectF| r.x + r.w / 2.0;
+        assert_eq!((from, to), (middle(&tasks[0]), middle(tasks.last().unwrap())));
+        // Half of an icon beyond its last place still touches none of their middles.
+        let half = tasks[0].w / 2.0;
+        assert!(from - half >= middle(&p.start) && to + half <= middle(&more) && middle(&more) < middle(&bin));
+    }
+
+    #[test]
+    fn a_held_icon_goes_no_further_than_its_own_kind_stands() {
+        let cell = |i: usize| RectF { x: 50.0 + 40.0 * i as f32, y: 0.0, w: 40.0, h: 40.0 };
+        let of = |pins: &[bool], pinned| reach(pins.iter().enumerate().map(|(i, p)| (cell(i), *p)), pinned);
+        assert_eq!(of(&[true, true, false, false], true), Some((70.0, 110.0)));
+        assert_eq!(of(&[true, true, false, false], false), Some((150.0, 190.0)));
+        assert_eq!(of(&[true, false], true), Some((70.0, 70.0)), "alone it stays where it is");
+        assert_eq!(of(&[false], true), None);
+    }
 
     #[test]
     fn an_icon_hops_until_its_app_has_a_new_window_or_eight_times() {

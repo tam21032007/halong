@@ -10,6 +10,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
+use windows::Win32::Graphics::Direct2D::{ID2D1Device, ID2D1DeviceContext};
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_ASYNC_GETDATA_DONOTFLUSH, D3D11_QUERY_DESC, D3D11_QUERY_EVENT, ID3D11Device, ID3D11DeviceContext, ID3D11Query,
 };
@@ -22,6 +23,8 @@ const AHEAD: usize = 1;
 const PATIENCE: Duration = Duration::from_millis(2);
 
 struct Pace {
+    /// What is drawn with, to know its drawings by.
+    d2d: ID2D1Device,
     d3d: ID3D11Device,
     context: ID3D11DeviceContext,
     /// One mark behind each drawing that may not be done yet, the oldest first.
@@ -31,20 +34,28 @@ struct Pace {
 }
 
 thread_local! {
-    /// The device this thread draws with.
-    static PACE: RefCell<Option<Pace>> = const { RefCell::new(None) };
+    /// The devices this thread draws with: that of the dock and the island, and
+    /// those of windows that have one of their own (`RenderDevice::own`).
+    static PACES: RefCell<Vec<Pace>> = const { RefCell::new(Vec::new()) };
 }
 
-/// From now on this thread draws with `d3d`.
-pub fn follow(d3d: &ID3D11Device) {
-    let context = unsafe { d3d.GetImmediateContext() };
-    PACE.set(context.ok().map(|context| Pace { d3d: d3d.clone(), context, marks: VecDeque::new(), spare: Vec::new() }));
+/// From now on this thread draws with `d2d`, which stands on `d3d`.
+pub fn follow(d2d: &ID2D1Device, d3d: &ID3D11Device) {
+    let Ok(context) = (unsafe { d3d.GetImmediateContext() }) else { return };
+    PACES.with_borrow_mut(|all| all.push(Pace { d2d: d2d.clone(), d3d: d3d.clone(), context, marks: VecDeque::new(), spare: Vec::new() }));
 }
 
-/// Something was drawn on a surface.
-pub fn drew() {
-    PACE.with_borrow_mut(|p| {
-        if let Some(p) = p {
+/// It is drawn with no more. Until this is said the device can't go.
+pub fn leave(d2d: &ID2D1Device) {
+    // The thread's own things may be gone already, when the program ends.
+    let _ = PACES.try_with(|all| all.try_borrow_mut().map(|mut all| all.retain(|p| p.d2d != *d2d)));
+}
+
+/// Something was drawn on a surface with `ctx`.
+pub fn drew(ctx: &ID2D1DeviceContext) {
+    let Ok(d2d) = (unsafe { ctx.GetDevice() }) else { return };
+    PACES.with_borrow_mut(|all| {
+        if let Some(p) = all.iter_mut().find(|p| p.d2d == d2d) {
             p.drew();
         }
     });
@@ -113,16 +124,24 @@ mod tests {
     fn many_drawings_at_once_need_no_more_than_a_few_marks() {
         let _queue = crate::ui_thread().unwrap();
         let dev = RenderDevice::new().unwrap();
-        let (text, theme) = (TextCache::default(), Theme::default());
-        let surface = dev.create_surface(64.0, 64.0).unwrap();
-        for _ in 0..40 {
-            draw_on(&surface, &dev.dwrite, &text, &theme, 1.0, |p| p.round_rect(RectF { x: 4.0, y: 4.0, w: 40.0, h: 40.0 }, 6.0, Rgba(1, 2, 3, 255))).unwrap();
-        }
-        PACE.with_borrow(|p| {
-            let p = p.as_ref().unwrap();
-            assert!(p.marks.len() <= AHEAD, "{}", p.marks.len());
-            assert!(p.marks.len() + p.spare.len() <= AHEAD + 1, "they are used again");
-        });
-        PACE.set(None);
+        let own = dev.own();
+        let draw = |dev: &RenderDevice, times: usize| {
+            let (text, theme) = (TextCache::default(), Theme::default());
+            let surface = dev.create_surface(64.0, 64.0).unwrap();
+            for _ in 0..times {
+                draw_on(&surface, &dev.dwrite, &text, &theme, 1.0, |p| p.round_rect(RectF { x: 4.0, y: 4.0, w: 40.0, h: 40.0 }, 6.0, Rgba(1, 2, 3, 255))).unwrap();
+            }
+        };
+        let marks = |dev: &RenderDevice| PACES.with_borrow(|all| all.iter().find(|p| p.d2d == dev.d2d).map(|p| (p.marks.len(), p.spare.len())));
+        draw(&dev, 40);
+        assert_eq!(marks(&own), Some((0, 0)), "each device has its own");
+        let (on_the_way, spare) = marks(&dev).unwrap();
+        assert!(on_the_way + spare > 0, "it was this device that drew");
+        assert!(on_the_way <= AHEAD && on_the_way + spare <= AHEAD + 1, "they are used again");
+        draw(&own, 3);
+        let d2d = own.d2d.clone();
+        drop(own);
+        assert!(PACES.with_borrow(|all| all.iter().all(|p| p.d2d != d2d)), "nothing holds one that is gone");
+        leave(&dev.d2d);
     }
 }

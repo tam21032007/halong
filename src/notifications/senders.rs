@@ -5,7 +5,7 @@
 
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::System::Com::CoTaskMemFree;
-use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
+use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
 use windows::Win32::UI::Shell::{IShellItem, SHCreateItemFromParsingName, SHLoadIndirectString, SIGDN_NORMALDISPLAY};
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -35,17 +35,21 @@ pub fn on_a_drive(path: &str) -> bool {
     b.len() > 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && matches!(b[2], b'\\' | b'/')
 }
 
-fn registered(id: &str, value: PCWSTR) -> Option<String> {
+/// What the app `id` has registered for its notifications.
+pub(super) fn registered(id: &str, value: PCWSTR) -> Option<String> {
     if !valid_app_id(id) {
         return None;
     }
-    let key = HSTRING::from(format!(r"Software\Classes\AppUserModelId\{id}"));
-    [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE].into_iter().find_map(|root| {
-        let mut text = [0u16; MOST];
-        let mut len = size_of_val(&text) as u32;
-        let r = unsafe { RegGetValueW(root, &key, value, RRF_RT_REG_SZ, None, Some(text.as_mut_ptr().cast()), Some(&mut len)) };
-        (r == ERROR_SUCCESS).then(|| until_nul(&text)).filter(|t| !t.is_empty())
-    })
+    let key = format!(r"Software\Classes\AppUserModelId\{id}");
+    [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE].into_iter().find_map(|root| text(root, &key, value))
+}
+
+/// A text in the registry, only read; `None` for an empty one too.
+pub(super) fn text(root: HKEY, key: &str, value: PCWSTR) -> Option<String> {
+    let mut text = [0u16; MOST];
+    let mut len = size_of_val(&text) as u32;
+    let r = unsafe { RegGetValueW(root, &HSTRING::from(key), value, RRF_RT_REG_SZ, None, Some(text.as_mut_ptr().cast()), Some(&mut len)) };
+    (r == ERROR_SUCCESS).then(|| until_nul(&text)).filter(|t| !t.is_empty())
 }
 
 /// A registered name in words: some only say where the words are.

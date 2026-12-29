@@ -101,17 +101,25 @@ impl Tip {
         }
     }
 
-    /// Like `show`, but a tip already up with as many lines only has its
+    /// Like `show`, but a tip already up there with as many lines only has its
     /// words drawn again, with no blink: for words that change while shown.
     pub fn update(&mut self, dev: &RenderDevice, cache: &TextCache, theme: &Theme, n: &Named) {
         let lines = tip_lines(n.text);
-        if let Some(t) = self.shown.as_mut().filter(|t| t.lines == lines.len()) {
+        if let Some(t) = self.shown.as_mut().filter(|t| t.stays(&lines, n)) {
             match t.redraw(dev, cache, theme, &lines, n) {
                 Ok(()) => return,
                 Err(e) => log::debug(&format!("taskbar tip redraw failed: {e}")),
             }
         }
         self.show(dev, cache, theme, n);
+    }
+
+    /// The dock looks different from now on, and so does the name that is up.
+    pub fn wear(&mut self, dev: &RenderDevice, cache: &TextCache, theme: &Theme) {
+        if let Some(Err(e)) = self.shown.as_mut().map(|t| t.wear(dev, cache, theme)) {
+            log::debug(&format!("taskbar tip keeps its old look: {e}"));
+            self.hide();
+        }
     }
 
     pub fn hide(&mut self) {
@@ -190,7 +198,12 @@ struct TipWindow {
     hwnd: HWND,
     visual: IslandVisual,
     dock: isize,
-    lines: usize,
+    /// What it names is here (px on the screen).
+    anchor: RectI,
+    words: Vec<String>,
+    /// How wide they are drawn (DIP), and pixels in a DIP.
+    wide: f32,
+    scale: f32,
     window: RectI,
     /// Where it is, or is going (px on the screen).
     at: RectI,
@@ -249,11 +262,11 @@ impl TipWindow {
                 return Err(e);
             }
         };
-        let mut t = TipWindow { hwnd, visual, dock: n.dock, lines: lines.len(), window, at: window, origin: Vector2 { x: 0.0, y: 0.0 } };
-        let (w, at) = t.measure(dev, cache, lines, n);
+        let mut t = TipWindow::of(hwnd, visual, window);
+        let at = t.takes(dev, cache, lines, n);
         t.at = at;
         t.visual.resize_content(dev, at.width() as f32, at.height() as f32)?;
-        t.draw(dev, cache, theme, lines, w, n.mon.scale)?;
+        t.draw(dev, cache, theme)?;
         t.shape(n, false)?;
         let hidden = t.visual.wait_inside();
         unsafe {
@@ -264,15 +277,41 @@ impl TipWindow {
         Ok(t)
     }
 
+    /// With no words yet.
+    fn of(hwnd: HWND, visual: IslandVisual, window: RectI) -> TipWindow {
+        TipWindow { hwnd, visual, dock: 0, anchor: window, words: Vec::new(), wide: 0.0, scale: 1.0, window, at: window, origin: Vector2 { x: 0.0, y: 0.0 } }
+    }
+
     /// How wide it gets (DIP), and where it stands.
-    fn measure(&self, dev: &RenderDevice, cache: &TextCache, lines: &[String], n: &Named) -> (f32, RectI) {
+    fn measure(dev: &RenderDevice, cache: &TextCache, lines: &[String], n: &Named) -> (f32, RectI) {
         let (w, h) = size_of(lines, |l| cache.width(&dev.dwrite, l, TEXT, 400));
         let px = |v: f32| (v * n.mon.scale).round() as i32;
         (w, place(n, (px(w), px(h))))
     }
 
-    fn draw(&self, dev: &RenderDevice, cache: &TextCache, theme: &Theme, lines: &[String], w: f32, scale: f32) -> Result<()> {
-        draw_on(self.visual.content_surface(), &dev.dwrite, cache, theme, scale, |p| paint(p, lines, w))
+    /// These are its words from now on. Where that has it stand.
+    fn takes(&mut self, dev: &RenderDevice, cache: &TextCache, lines: &[String], n: &Named) -> RectI {
+        let (wide, at) = Self::measure(dev, cache, lines, n);
+        (self.dock, self.anchor, self.words, self.wide, self.scale) = (n.dock, n.anchor, lines.to_vec(), wide, n.mon.scale);
+        at
+    }
+
+    fn draw(&self, dev: &RenderDevice, cache: &TextCache, theme: &Theme) -> Result<()> {
+        draw_on(self.visual.content_surface(), &dev.dwrite, cache, theme, self.scale, |p| paint(p, &self.words, self.wide))
+    }
+
+    /// New words can go where the old ones are: they name the same thing, and are as
+    /// many. The same number of lines says nothing by itself: they may be about
+    /// something on another screen.
+    fn stays(&self, lines: &[String], n: &Named) -> bool {
+        self.words.len() == lines.len() && self.dock == n.dock && self.anchor == n.anchor
+    }
+
+    /// Its glass and its words as the dock looks now.
+    fn wear(&mut self, dev: &RenderDevice, cache: &TextCache, theme: &Theme) -> Result<()> {
+        self.visual.set_pace(super::pace());
+        self.visual.set_theme(theme)?;
+        self.draw(dev, cache, theme)
     }
 
     fn shape(&mut self, n: &Named, moves: bool) -> Result<()> {
@@ -285,14 +324,13 @@ impl TipWindow {
     /// The same glass goes on to name something else. False: that is out of its
     /// reach.
     fn go(&mut self, dev: &RenderDevice, cache: &TextCache, theme: &Theme, lines: &[String], n: &Named) -> Result<bool> {
-        let (w, at) = self.measure(dev, cache, lines, n);
+        let (_, at) = Self::measure(dev, cache, lines, n);
         if n.dock != self.dock || !holds(self.window, at) {
             return Ok(false);
         }
-        self.at = at;
-        self.lines = lines.len();
+        self.at = self.takes(dev, cache, lines, n);
         self.visual.turn_page(dev, at.width() as f32, at.height() as f32)?;
-        self.draw(dev, cache, theme, lines, w, n.mon.scale)?;
+        self.draw(dev, cache, theme)?;
         self.visual.goes(Move::Follow);
         self.shape(n, true)?;
         Ok(true)
@@ -301,13 +339,13 @@ impl TipWindow {
     /// New words in the same place; it grows if they need more room, and never gets
     /// narrower, so it doesn't jump about as numbers change.
     fn redraw(&mut self, dev: &RenderDevice, cache: &TextCache, theme: &Theme, lines: &[String], n: &Named) -> Result<()> {
-        let (w, at) = self.measure(dev, cache, lines, n);
+        let at = self.takes(dev, cache, lines, n);
         if at.width() > self.at.width() {
             self.at = at;
             self.visual.resize_content(dev, at.width() as f32, at.height() as f32)?;
             self.shape(n, false)?;
         }
-        self.draw(dev, cache, theme, lines, w, n.mon.scale)
+        self.draw(dev, cache, theme)
     }
 }
 
@@ -363,6 +401,64 @@ mod tests {
             let w = strip(&n);
             assert!(w.width() < 1920 || w.height() < 200, "{side:?}: it isn't as large as the screen");
         }
+    }
+
+    fn themes() -> [Theme; 2] {
+        let plain = |t: Theme| Theme { backdrop: crate::config::Backdrop::Solid, ..t };
+        super::super::peek::pictures::themes().map(|(_, t)| plain(t))
+    }
+
+    /// With Windows' own compositor, in no window: its glass, and the colour its words
+    /// are written in.
+    #[test]
+    fn a_reused_tip_refreshes_its_glass() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let cache = TextCache::default();
+        let [dark, light] = themes();
+        assert!(dark.is_dark() && !light.is_dark());
+        let mon = screen(1.0);
+        let cell = |x| RectI { left: x, top: 1020, right: x + 40, bottom: 1060 };
+        let named = |text, x| Named { text, anchor: cell(x), mon: &mon, side: Side::Bottom, grown: false, dock: 1 };
+        let mut t = TipWindow::of(HWND::default(), IslandVisual::nowhere(&dev), strip(&named("", 2800)));
+        t.visual.set_theme(&dark).unwrap();
+        t.dock = 1;
+        assert!(t.go(&dev, &cache, &dark, &["Mail".into()], &named("Mail", 2800)).unwrap());
+        let looks = |t: &TipWindow| {
+            let all = super::super::again::pixels::of(&dev, t.visual.content_surface(), 20, 20);
+            let ink = all.into_iter().max_by_key(|p| p[3]).unwrap();
+            (t.visual.behind_it().unwrap(), ink[3] > 200 && ink[0] > 128)
+        };
+        let glass = |t: &Theme| (t.tint.0, t.tint.1, t.tint.2);
+        assert_eq!(looks(&t), (glass(&dark), true), "light words on dark glass");
+        // The dock turns light while it is up: this one too, with the words it has.
+        let mut tip = Tip { shown: Some(t), going: Vec::new() };
+        tip.wear(&dev, &cache, &light);
+        let t = tip.shown.as_mut().unwrap();
+        assert_eq!((looks(t), t.words.concat()), ((glass(&light), false), "Mail".into()));
+        // And so it stays on the way to the next button.
+        assert!(t.go(&dev, &cache, &light, &["Music".into()], &named("Music", 2900)).unwrap());
+        assert_eq!(looks(t), (glass(&light), false));
+    }
+
+    #[test]
+    fn same_line_count_does_not_reuse_another_monitor() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let cache = TextCache::default();
+        let (mon, other) = (screen(1.0), MonitorInfo { rect: RectI { left: 0, top: 0, right: 1920, bottom: 1080 }, ..screen(1.25) });
+        let cell = |x| RectI { left: x, top: 1020, right: x + 40, bottom: 1060 };
+        let here = Named { text: "", anchor: cell(2800), mon: &mon, side: Side::Bottom, grown: false, dock: 1 };
+        let mut t = TipWindow::of(HWND::default(), IslandVisual::nowhere(&dev), strip(&here));
+        let (one, two) = (["62%".to_string()], ["63%".to_string(), "".to_string()]);
+        t.takes(&dev, &cache, &one, &here);
+        assert!(t.stays(&["63%".into()], &here), "a number that goes up is only written anew");
+        assert!(!t.stays(&two, &here));
+        assert!(!t.stays(&one, &Named { anchor: cell(2700), ..here }), "its button has moved: the name goes there");
+        let there = Named { anchor: cell(800), mon: &other, dock: 2, ..here };
+        assert!(!t.stays(&one, &there));
+        assert!(!t.go(&dev, &cache, &Theme::default(), &one, &there).unwrap(), "made anew, where that one is");
+        assert_eq!((t.dock, t.words.len()), (1, 1), "nothing of it has changed");
     }
 
     /// Names on their glass, to look at.

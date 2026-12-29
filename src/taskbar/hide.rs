@@ -229,6 +229,44 @@ mod tests {
     }
 
     #[test]
+    fn a_called_bar_counts_consecutive_idle_looks() {
+        let called = Hiding::default().set_cover(Cover::Window, false).call();
+        assert_eq!((called.place(), called.watching()), (Place::Out, true));
+        // Left, back on it, left again: only two looks in a row send it away.
+        let mut h = called;
+        let places = [false, true, false, false].map(|busy| {
+            h = h.look(busy);
+            h.place()
+        });
+        assert_eq!(places, [Place::Out, Place::Out, Place::Out, Place::Tucked]);
+        assert!(!h.watching(), "nobody looks any more");
+        // A look that finds a button held down elsewhere counts for both.
+        assert_eq!(called.look(false).look(false).place(), Place::Tucked);
+        // One that shows an app that flashes stays for that, whatever the looks find.
+        assert_eq!(called.flash().look(false).look(false).look(false).place(), Place::Out);
+    }
+
+    #[test]
+    fn slip_and_edge_gap_are_independent() {
+        // At 125 %, 40 px off each edge.
+        let docks = [
+            (Side::Bottom, RectI { left: 600, top: 980, right: 1320, bottom: 1040 }, (900, 1070), (590, 1070)),
+            (Side::Top, RectI { left: 600, top: 40, right: 1320, bottom: 100 }, (900, 10), (590, 10)),
+            (Side::Left, RectI { left: 40, top: 300, right: 100, bottom: 800 }, (10, 500), (10, 290)),
+            (Side::Right, RectI { left: 1820, top: 300, right: 1880, bottom: 800 }, (1910, 500), (1910, 290)),
+        ];
+        for (side, dock, in_the_gap, past_its_end) in docks {
+            let near = around(dock, 1.25);
+            assert_eq!((near.left, near.top, near.right, near.bottom), (dock.left - 10, dock.top - 10, dock.right + 10, dock.bottom + 10), "{side:?}");
+            let strip = keep_open_strip(dock, SCREEN, 2, side);
+            let stays = |(x, y): (i32, i32)| near.contains(x, y) || strip.contains(x, y);
+            // The gap is wider than that, and its middle still keeps the dock out.
+            assert!(stays(in_the_gap) && !near.contains(in_the_gap.0, in_the_gap.1), "{side:?}");
+            assert!(!stays(past_its_end), "{side:?}: in the corner beside it are other things");
+        }
+    }
+
+    #[test]
     fn a_called_dock_stays_only_with_the_pointer_on_it_or_just_beside_it() {
         let dock = RectI { left: 310, top: 1000, right: 1610, bottom: 1070 };
         let near = around(dock, 1.25);

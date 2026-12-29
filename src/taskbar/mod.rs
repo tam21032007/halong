@@ -11,6 +11,7 @@
 //! the outer call returns.
 
 
+mod again;
 pub mod appbar;
 mod logos;
 mod net;
@@ -20,17 +21,20 @@ pub mod bar;
 pub(crate) mod bin;
 mod buttons;
 mod choose_icon;
+mod clicks;
 pub mod clock;
 mod disks;
 mod drag;
 pub mod drop;
 pub mod explorer;
 pub mod flyout;
+mod follow;
 mod gauges;
 pub mod geometry;
 pub mod grow;
 mod haul;
 pub mod hide;
+mod hover;
 mod islands;
 pub mod icon_helper;
 pub mod icon_cache;
@@ -49,6 +53,7 @@ mod peekbar;
 mod quick;
 pub mod pins;
 mod relaunch;
+mod ring;
 mod said;
 mod shortcuts;
 mod spring;
@@ -78,26 +83,29 @@ use std::collections::{HashMap, VecDeque};
 
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Power::{HPOWERNOTIFY, RegisterPowerSettingNotification, UnregisterPowerSettingNotification};
-use windows::Win32::System::SystemServices::{GUID_ACDC_POWER_SOURCE, GUID_BATTERY_PERCENTAGE_REMAINING, MK_LBUTTON};
+use windows::Win32::System::SystemServices::{GUID_ACDC_POWER_SOURCE, GUID_BATTERY_PERCENTAGE_REMAINING};
 use windows::Win32::UI::Input::KeyboardAndMouse::{TME_HOVER, TME_LEAVE, TRACKMOUSEEVENT, TRACKMOUSEEVENT_FLAGS, TrackMouseEvent};
 
 use windows::Win32::UI::WindowsAndMessaging::{
-    DEVICE_NOTIFY_WINDOW_HANDLE, HSHELL_GETMINRECT, HWND_BROADCAST, KillTimer, PBT_POWERSETTINGCHANGE, PostMessageW, RegisterWindowMessageW, SPI_SETWORKAREA, SetTimer, WM_CLOSE, WM_GETOBJECT, WM_SETTINGCHANGE, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP,
-    WM_CAPTURECHANGED, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_POWERBROADCAST, WM_RBUTTONUP, WM_TIMER,
+    DEVICE_NOTIFY_WINDOW_HANDLE, HSHELL_GETMINRECT, HWND_BROADCAST, KillTimer, PBT_POWERSETTINGCHANGE, PostMessageW, RegisterWindowMessageW, SPI_SETWORKAREA, SetTimer, WM_CLOSE, WM_GETOBJECT, WM_SETTINGCHANGE, WM_LBUTTONUP, WM_MBUTTONDBLCLK, WM_MBUTTONDOWN, WM_MBUTTONUP,
+    WM_CANCELMODE, WM_CAPTURECHANGED, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_POWERBROADCAST, WM_RBUTTONDBLCLK, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_TIMER,
 };
 
 use windows::core::w;
 
 use crate::config::{BatteryOpens, Config, TaskbarCfg, Theme};
-use crate::events::{AppEvent, EventSender, WM_APP_LAUNCHER, WM_APP_ANIM_DONE, WM_APP_APPBAR, WM_APP_BIN, WM_APP_BIN_FULL, WM_APP_NET, WM_APP_NUMBER, WM_APP_PINS, WM_APP_TASKS};
+use crate::events::{AppEvent, EventSender, WM_APP_LAUNCHER, WM_APP_ANIM_DONE, WM_APP_APPBAR, WM_APP_BIN, WM_APP_BIN_FULL, WM_APP_LET_GO, WM_APP_NET, WM_APP_NUMBER, WM_APP_PINS, WM_APP_TASKS};
 use windows::Win32::UI::Shell::ABN_POSCHANGED;
 use crate::layout::RectI;
 use crate::log;
 use crate::monitors::{self, MonitorInfo};
 use crate::notifications::store::NotifItem;
-use crate::render::device::RenderDevice;
+use crate::render::device::{OwnDevice, RenderDevice};
+use crate::render::spring::still;
 use crate::ui::painter::TextCache;
 use bar::{Bar, BarHit, BarScene, Mic, Net, Sound};
+use clicks::{Button, Ends};
+use follow::Follows;
 use geometry::Side;
 use hide::Place;
 use tasks::{ShellEvent, TaskList};
@@ -114,7 +122,7 @@ const TIMER_FADE: usize = 2;
 const TIMER_EXPLORER: usize = 5;
 /// The next frame of the icons growing or shrinking.
 const TIMER_LENS: usize = 7;
-/// A second look at the windows; see `look_again`.
+/// A second look at windows; see `follow::Looks`.
 const TIMER_LOOK: usize = 8;
 /// A work area change the guard held back, tried again (issue #9).
 const TIMER_SPACE: usize = 9;
@@ -139,14 +147,13 @@ const TIMER_RAISE: usize = 18;
 const TIMER_BIN: usize = 19;
 /// Our own Start or Search has been closed for a while.
 const TIMER_REST: usize = 20;
-// 21 to 23 are in haul.rs, gauges.rs and spring.rs.
+// 21 to 26 are in haul.rs, gauges.rs, spring.rs, tuck.rs, drag.rs and again.rs.
 /// Longer than Windows takes to bring every window back after Win+D.
 const RAISE_MS: u32 = 700;
 const LANG_MS: u32 = 300;
 const DEAD_MS: u32 = 1000;
 /// How many looks: a big app can take a few seconds to end.
 const DEAD_LOOKS: u32 = 4;
-const LOOK_MS: u32 = 500;
 const EXPLORER_MS: u32 = 500;
 const EXPLORER_LOOKS: u32 = 20;
 const WM_MOUSELEAVE: u32 = 0x02A3;
@@ -260,6 +267,12 @@ enum Deferred {
     News(News),
     /// The end of a drag (a dock's message, `haul::waits`).
     Haul(u32, usize, isize),
+    /// A button of the mouse, told to this window (raw HWND).
+    Button { hwnd: isize, msg: u32, wp: usize, lp: isize },
+    /// Esc was pressed for the press with this number, or its window lost the pointer.
+    LetGo(u32),
+    /// Something to do with the frame that Win+T moves along the apps.
+    Ring(ring::Event),
     /// The icon with this key was clicked in quick settings (`true`: with the
     /// right button).
     PressTray(String, bool),
@@ -395,6 +408,13 @@ struct Host {
     kept: Vec<RectI>,
     /// The bar (raw HWND) and part under the pointer.
     hover: Option<(isize, BarHit)>,
+    /// That part by its name, and where it was then.
+    hovered: Option<(clicks::Target, RectI)>,
+    /// The pointer has been on it long enough for its tip.
+    rested: bool,
+    /// Something has come under the pointer that rested there: until it moves from here
+    /// (px on the screen), it has no tip.
+    asleep: Option<(i32, i32)>,
     /// Whether the microphone is muted; `None` without one.
     mic: Option<bool>,
     /// The speaker as its button last showed it; `None` without one.
@@ -413,8 +433,6 @@ struct Host {
     start_was_open: bool,
     /// Whether Windows' Search was open when its button was pressed.
     search_was_open: bool,
-    /// The app the middle button was pressed on.
-    middle_pressed: Option<String>,
     /// The network as its button last showed it.
     net: Net,
     /// The network's speed, while its popup shows.
@@ -457,24 +475,29 @@ struct Host {
     tray_view: traybar::TrayView,
     /// The label naming what the pointer rests on.
     tip: tip::Tip,
+    /// The keyboard goes along the apps (Win+T).
+    ring: Option<ring::Ring>,
     /// Previews of an app's windows.
     peek: Option<peek::Peek>,
     /// Previews that are fading out.
     peeks_going: Vec<peek::Peek>,
+    /// The window that was asked to close last, and when.
+    asked_to_close: Option<(isize, std::time::Instant)>,
+    /// When windows are looked at again, and what the timer was set to for it.
+    looks: follow::Looks,
+    look_at: Option<std::time::Instant>,
     /// Where the pointer was as it came onto the button it is on (screen px).
     aim: Option<(i32, i32)>,
-    /// A button crossed on the way to the previews (bar, group): it shows
-    /// its own only if the pointer stays on it.
-    aim_wait: Option<(usize, usize)>,
+    /// A button crossed on the way to the previews: it shows its own only if
+    /// the pointer stays on it.
+    aim_wait: Option<peekbar::Crossed>,
     badges: badges::Badges,
     /// The screen (monitor id) each window is on.
     screens: HashMap<isize, String>,
     /// A window just minimised or restored from a dock: (hwnd, bar index, ms since boot).
     min_bar: Option<(isize, usize, u64)>,
-    /// A button held down, or dragged.
-    press: Option<drag::Press>,
-    /// A press on an icon in the "^" flyout.
-    flyout_press: Option<drag::FlyoutPress>,
+    /// Where a button of the mouse went down, and what hangs on it.
+    clicks: clicks::Clicks,
     /// Something dragged over the dock from elsewhere.
     over: drop::DragOver,
     /// The bar (raw HWND) it is over.
@@ -485,8 +508,10 @@ struct Host {
     whole: Config,
     /// Our own Start, from its first opening on.
     launcher: Option<Box<launcher::Launcher>>,
-    /// What it is drawn on, while it was open lately, and where it floats.
-    launcher_dev: Option<RenderDevice>,
+    /// What it is drawn with, while it was open lately, and where it floats.
+    launcher_dev: Option<OwnDevice>,
+    /// Its words: what the dock's are drawn with belongs to the dock's device.
+    launcher_text: TextCache,
     launcher_place: Option<launcher::Place>,
     /// The window that had the keyboard before it opened.
     before_launcher: Option<isize>,
@@ -574,6 +599,13 @@ fn run(job: Deferred) {
                 h.on_haul(msg, WPARAM(wp), LPARAM(lp));
             }
         }
+        Deferred::Button { hwnd, msg, wp, lp } => {
+            if let Some(h) = slot.as_mut() {
+                h.on_message(HWND(hwnd as *mut _), msg, WPARAM(wp), LPARAM(lp));
+            }
+        }
+        Deferred::LetGo(no) => slot.iter_mut().for_each(|h| h.break_off_no(no)),
+        Deferred::Ring(e) => slot.iter_mut().for_each(|h| ring::on(h, e)),
     });
 }
 
@@ -626,13 +658,19 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
     if let Some(h) = slot.as_mut()
         && Some(h.mode) == want
     {
-        let pins_changed = h.cfg.pinned != cfg.taskbar.pinned;
         let in_place = h.side == geometry::resolve_side(cfg.taskbar.edge, h.windows_side);
         // A change to the bars themselves only makes them again, in place:
         // taking the host down would give Windows' bar back for a moment.
         let same = in_place && same_bars(&h.cfg, &cfg.taskbar) && h.whole.general.size == cfg.general.size;
+        // What is dragged goes back before anything else is as the settings say. With
+        // nothing new for the dock it stays on the pointer, where it is.
+        let goes_on = same && h.drag_goes_on(&cfg.taskbar);
+        if !goes_on {
+            h.break_off_drag();
+        }
+        let pins_changed = !goes_on && h.cfg.pinned != cfg.taskbar.pinned;
         if same || h.remake_bars(cfg) {
-            sync_in_place(h, cfg, pins_changed);
+            sync_in_place(h, cfg, goes_on, pins_changed);
             return;
         }
     }
@@ -648,9 +686,12 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
     *slot = want.and_then(|mode| Host::start(mode, cfg, dev, tx));
 }
 
-/// Applies a changed config to a running host whose bars are in place.
-fn sync_in_place(h: &mut Host, cfg: &Config, pins_changed: bool) {
-    h.cfg = cfg.taskbar.clone();
+/// Applies a changed config to a running host whose bars are in place. `drags`: the
+/// dock's part of it is the same but for the drag that goes on.
+fn sync_in_place(h: &mut Host, cfg: &Config, drags: bool, pins_changed: bool) {
+    if !drags {
+        h.cfg = cfg.taskbar.clone();
+    }
     h.whole = cfg.clone();
     if let Some(l) = &mut h.launcher {
         l.set_config(cfg);
@@ -691,9 +732,11 @@ pub fn on_event(e: &AppEvent) {
         }
         AppEvent::Volume { level, muted, .. } => run(Deferred::Sound(Some((*level, *muted)))),
         AppEvent::Notifications(all) => {
-            // An app turned off in Windows gets no badge either.
+            // An app turned off in Windows gets no badge either. What they say is
+            // nothing to a badge, so it isn't kept here.
             use crate::notifications::windows_settings::{Allowed, for_app};
-            let all: Vec<NotifItem> = all.iter().filter(|i| for_app(&i.aumid) != Allowed::Nothing).cloned().collect();
+            let badge = |i: &NotifItem| NotifItem { id: i.id, aumid: i.aumid.clone(), ..NotifItem::default() };
+            let all: Vec<NotifItem> = all.iter().filter(|i| for_app(&i.aumid) != Allowed::Nothing).map(badge).collect();
             NOTES.with_borrow_mut(|n| *n = all.clone());
             run(Deferred::Notifications(all));
         }
@@ -723,6 +766,12 @@ pub fn on_launcher_picked(id: u32) {
 /// Something was opened from it.
 pub fn close_launcher() {
     run(Deferred::LauncherDone);
+}
+
+/// Something else of ours was clicked, which takes no keyboard: the dock doesn't keep it
+/// then either (Win+T).
+pub fn used_elsewhere() {
+    run(Deferred::Ring(ring::Event::Used));
 }
 
 /// The foreground window changed.
@@ -839,8 +888,24 @@ pub fn route(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
             QUEUE.with_borrow_mut(|q| q.push_back(Deferred::Number(wp.0, lp.0 != 0)));
             return Some(LRESULT(0));
         }
+        if let Some(job) = ring::waits(hwnd.0 as isize, msg, wp, lp) {
+            QUEUE.with_borrow_mut(|q| q.push_back(job));
+            return Some(LRESULT(0));
+        }
         if haul::waits(msg) {
             QUEUE.with_borrow_mut(|q| q.push_back(Deferred::Haul(msg, wp.0, lp.0)));
+            return Some(LRESULT(0));
+        }
+        if clicks::waits(msg) {
+            QUEUE.with_borrow_mut(|q| q.push_back(Deferred::Button { hwnd: hwnd.0 as isize, msg, wp: wp.0, lp: lp.0 }));
+            return Some(LRESULT(0));
+        }
+        if let Some(no) = clicks::breaks_off(hwnd.0 as isize, msg) {
+            QUEUE.with_borrow_mut(|q| q.push_back(Deferred::LetGo(no)));
+            return Some(LRESULT(0));
+        }
+        if msg == WM_APP_LET_GO {
+            QUEUE.with_borrow_mut(|q| q.push_back(Deferred::LetGo(wp.0 as u32)));
             return Some(LRESULT(0));
         }
         if is_explorer_news(msg, wp) {
@@ -911,6 +976,9 @@ impl Host {
             held: Vec::new(),
             kept: Vec::new(),
             hover: None,
+            hovered: None,
+            rested: false,
+            asleep: None,
             mic: mic_muted(),
             sound: speaker(),
             lang: shown_lang(cfg.taskbar.language),
@@ -920,7 +988,6 @@ impl Host {
             quick_was_open: false,
             start_was_open: false,
             search_was_open: false,
-            middle_pressed: None,
             net: net::link(),
             speed: None,
             live: None,
@@ -942,21 +1009,25 @@ impl Host {
             tray: None,
             tray_view: traybar::TrayView::default(),
             tip: tip::Tip::default(),
+            ring: None,
             peek: None,
             peeks_going: Vec::new(),
+            asked_to_close: None,
+            looks: Default::default(),
+            look_at: None,
             aim: None,
             aim_wait: None,
             badges: badges::Badges::default(),
             screens: HashMap::new(),
             min_bar: None,
-            press: None,
-            flyout_press: None,
+            clicks: Default::default(),
             over: drop::DragOver::default(),
             dragged_on: None,
             handoff: shortcuts::FocusHandoff::default(),
             whole: cfg.clone(),
             launcher: None,
             launcher_dev: None,
+            launcher_text: TextCache::default(),
             launcher_place: None,
             before_launcher: None,
             rests_left: 0,
@@ -995,7 +1066,7 @@ impl Host {
         if !crate::trial::on() && !(mode == Mode::Preview && smooth::in_the_way()) {
             h.start_tray();
         }
-        NOTES.with_borrow(|n| h.badges.update(n));
+        NOTES.with_borrow(|n| _ = h.badges.update(n));
         h.redraw_all();
         h.refresh_hiding();
         h.arm_clock();
@@ -1046,6 +1117,8 @@ impl Host {
     /// Makes the bars again for `cfg`, with Windows' bar left as it is.
     /// False when none could be made: the host then starts afresh.
     fn remake_bars(&mut self, cfg: &Config) -> bool {
+        self.break_off();
+        ring::on(self, ring::Event::Gone);
         // Reading them takes longer than all the rest.
         if !same_icons(&self.cfg, &cfg.taskbar) || self.whole.general.size != cfg.general.size {
             self.icons.clear();
@@ -1054,14 +1127,9 @@ impl Host {
         self.side = geometry::resolve_side(self.cfg.edge, self.windows_side);
         self.close_flyout();
         self.close_panels();
-        // Previews and the wait before them name a dock by its index, which
-        // may be gone (or another one) after the bars are made again.
-        self.haul = None;
-        self.peek = None;
-        self.aim_wait = None;
+        self.drop_haul();
+        self.drop_peek();
         self.hover = None;
-        self.press = None;
-        self.flyout_press = None;
         self.min_bar = None;
         self.stop_speed();
         self.fading.clear();
@@ -1126,6 +1194,10 @@ impl Host {
         self.watch_power();
         self.watch_tasks();
         self.watch_bin();
+        // What still waits does so on another window now.
+        self.look_at = None;
+        self.arm_looks();
+        self.rest_goes_on();
         self.place_tray();
     }
 
@@ -1260,6 +1332,7 @@ impl Host {
                 log::debug(&format!("taskbar theme failed: {e}"));
             }
         }
+        self.tip.wear(&self.dev, &self.text, &self.theme);
     }
 
     fn scene(&mut self, i: usize) -> BarScene {
@@ -1297,12 +1370,18 @@ impl Host {
 
     /// Draws dock `i`; one that is tucked away is drawn when it comes out.
     pub(super) fn redraw(&mut self, i: usize) {
+        self.mind_ring_key();
         if self.bars[i].hiding.place() != Place::Out {
             // It is to come out with the icons of what has opened meanwhile.
             return self.read_new_icons(i);
         }
         let scene = self.scene(i);
-        self.bars[i].draw(&self.dev, &self.text, &self.theme, scene);
+        let moved = self.bars[i].draw(&self.dev, &self.text, &self.theme, scene);
+        self.after_layout(i, moved);
+        self.dim_started(i);
+        if self.ring_on(i) {
+            ring::on(self, ring::Event::Drawn);
+        }
         if self.main_bar() == Some(i) {
             self.publish_tray_rects_for(Some(i));
         }
@@ -1435,6 +1514,7 @@ impl Host {
     }
 
     fn on_foreground(&mut self) {
+        ring::on(self, ring::Event::Front);
         // Explorer can show its bar again (e.g. around the Start menu).
         if self.mode == Mode::Real {
             explorer::rehide();
@@ -1498,6 +1578,16 @@ impl Host {
         let wanted = geometry::wanted_monitors(&all, self.cfg.monitors);
         let ids: Vec<String> = self.bars.iter().map(|b| b.monitor.id.clone()).collect();
         let (create, remove) = geometry::reconcile(&ids, &wanted);
+        // What names a dock by its number goes first: that may be another's soon, or
+        // nobody's. So does what runs on the window of one that stays.
+        self.break_off();
+        ring::on(self, ring::Event::Gone);
+        self.drop_haul();
+        self.drop_peek();
+        self.stop_speed();
+        self.hover = None;
+        self.min_bar = None;
+        self.last_close = None;
         self.close_panels();
         // While it is still known which dock had made room for it.
         self.launcher_closes();
@@ -1512,14 +1602,10 @@ impl Host {
         }
         self.add_bars(create);
         self.keep_space();
-        self.hover = None;
         // New scales need new icons, and a flyout may hang from a gone bar.
         self.icons.clear();
         self.flyout = None;
         self.tell_open();
-        self.haul = None;
-        self.peek = None;
-        self.min_bar = None;
         self.fading.clear();
         self.redraw_all();
         self.refresh_hiding();
@@ -1530,6 +1616,7 @@ impl Host {
     /// Windows' own pins changed: picks up new ones, drops unpinned ones.
     fn on_windows_pins(&mut self) {
         log::debug("taskbar: Windows' pins changed");
+        self.break_off_drag();
         self.load_pins();
         self.redraw_all();
     }
@@ -1578,7 +1665,7 @@ impl Host {
             }
             self.cfg.windows_pins = Some(windows);
         }
-        self.tasks.set_pins(entries.iter().map(|e| known.keys(e)).collect());
+        self.tasks.set_pins(entries.iter().map(|e| known.keys(e)).collect(), &entries);
         log::debug(&format!("taskbar: pins took {} ms", started.elapsed().as_millis()));
     }
 
@@ -1613,16 +1700,23 @@ impl Host {
 
     /// Win+1 to 9 while ours replaces Windows' taskbar; the Windows key and
     /// Win+S only while they open something of ours. One switch is for both.
-    fn watch_keys(&self) {
+    fn watch_keys(&mut self) {
         use numkeys::Wants;
         let real = self.mode == Mode::Real && !self.bars.is_empty();
         let on = |o: crate::config::Opens| real && self.cfg.win_keys && o == crate::config::Opens::Own;
         numkeys::dock(Wants::default().and(Wants::NUMBERS, real).and(Wants::START, on(self.cfg.start_opens)).and(Wants::SEARCH, on(self.cfg.start_opens)));
+        self.mind_ring_key();
+        if !(self.whole.keys.apps && numkeys::runs()) {
+            ring::on(self, ring::Event::Gone);
+        }
     }
 
     fn on_notifications(&mut self, all: &[NotifItem]) {
-        self.badges.update(all);
-        self.saw_active();
+        // Only the words of one changed: the dock doesn't show them.
+        if !self.badges.update(all) {
+            return;
+        }
+        self.read_by_eye();
         self.sync_alerts();
         self.redraw_all();
     }
@@ -1643,27 +1737,21 @@ impl Host {
             }
             return;
         }
-        let next = match at {
-            Some(px) if self.cfg.zoom && b.grows_at(px) => lens::Lens { at: px as f32 / b.monitor.scale, on: true, ..b.lens },
-            _ => lens::Lens { on: false, ..b.lens },
-        };
-        if next == b.lens {
-            return;
+        let on = at.filter(|px| self.cfg.zoom && b.grows_at(*px)).map(|px| px as f32 / b.monitor.scale);
+        let cells = b.growing();
+        let turn = b.lens.point(on, still(), self.cfg.speed.pace(), &cells);
+        if turn.comes {
+            // Over a gap no button asks for the leave message. Without it
+            // nearby icons could stay large after the pointer has left.
+            track_leave(b.hwnd, TME_LEAVE);
         }
-        let turned = next.on != b.lens.on;
-        b.lens = next;
-        if turned {
+        if turn.steps {
             unsafe {
                 SetTimer(Some(b.hwnd), TIMER_LENS, lens::FRAME_MS, None);
             }
-            // Over a gap no button asks for the leave message. Without it
-            // nearby icons could stay large after the pointer has left.
-            if next.on {
-                track_leave(b.hwnd, TME_LEAVE);
-            }
-        } else if next.step(self.cfg.speed.pace()).is_none() {
-            // Still coming in, the timer paints it.
-            self.bars[i].repaint(&self.dev, &self.text, &self.theme);
+        }
+        if turn.draws {
+            b.repaint(&self.dev, &self.text, &self.theme);
         }
     }
 
@@ -1671,7 +1759,8 @@ impl Host {
         let out = self.bars[i].hiding.place() == Place::Out;
         match self.bars[i].lens.step(self.cfg.speed.pace()).filter(|_| out) {
             Some(l) => {
-                self.bars[i].lens = l;
+                // Movement was switched off meanwhile.
+                self.bars[i].lens = if still() { l.arrived() } else { l };
                 // Zoom changes the drawing inside each button, never its bounds.
                 self.bars[i].repaint(&self.dev, &self.text, &self.theme);
             }
@@ -1681,16 +1770,10 @@ impl Host {
         }
     }
 
-    /// Runs `f` on the task list and redraws when a button changed (a title
-    /// alone changes nothing on the dock).
+    /// Runs `f` on the task list and shows it when a button changed.
     fn update_tasks(&mut self, f: impl FnOnce(&mut TaskList) -> bool) {
-        let (groups, active) = (self.tasks.groups().to_vec(), self.tasks.active());
-        if f(&mut self.tasks) && (self.tasks.groups() != groups.as_slice() || self.tasks.active() != active) {
-            log::debug(&format!("taskbar: {} buttons", self.tasks.groups().len()));
-            self.redraw_all();
-            self.refresh_flyout();
-            self.refresh_peek();
-            self.refresh_hiding();
+        if follow::changes(&mut self.tasks, f) {
+            self.show();
         }
     }
 
@@ -1700,19 +1783,22 @@ impl Host {
                 self.on_window(w);
                 self.look_again();
             }
-            Some(ShellEvent::Redraw(w)) => self.on_window(w),
-            Some(ShellEvent::Destroyed(w)) => self.update_tasks(|t| t.remove(w)),
+            Some(ShellEvent::Redraw(w)) => {
+                for new in follow::changed(self, w, std::time::Instant::now()) {
+                    self.pass_to(new, false);
+                }
+                self.arm_looks();
+            }
+            Some(ShellEvent::Destroyed(w)) => follow::destroyed(self, w),
             // Our own dock, menus and flyouts coming forward change nothing.
             Some(ShellEvent::Activated(Some(h))) if self.is_ours(h) => {}
             Some(ShellEvent::Activated(w)) => {
                 if let Some(h) = w {
                     winwatch::on_front(h);
                 }
-                self.read_if_new(&ShellEvent::Activated(w));
-                self.update_tasks(|t| t.set_active(w));
-                self.saw_active();
-                self.sync_alerts();
-                self.redraw_all();
+                if let Some(new) = follow::activated(self, w) {
+                    self.pass_to(new, false);
+                }
                 self.look_again();
             }
             Some(ShellEvent::Flash(w)) => {
@@ -1753,13 +1839,12 @@ impl Host {
 
     /// Re-reads one window: it gains, keeps or loses its button.
     fn on_window(&mut self, w: isize) {
-        let task = winwatch::task(HWND(w as *mut _));
-        let new = task.is_some() && self.tasks.window(w).is_none();
-        self.update_tasks(|t| match task {
-            Some(tw) => t.upsert(tw),
-            None => t.remove(w),
-        });
-        if new {
+        self.read_windows(&[w]);
+    }
+
+    /// The same for several, and the dock is drawn once for all of them.
+    fn read_windows(&mut self, windows: &[isize]) {
+        for w in follow::read(self, windows) {
             self.pass_to(w, false);
         }
     }
@@ -1775,10 +1860,28 @@ impl Host {
 
     /// Some apps (Discord, when opened from the tray) show a window first and
     /// ask for its button a moment later, which nobody is told about.
-    fn look_again(&self) {
-        if let Some(b) = self.bars.first() {
-            unsafe {
-                SetTimer(Some(b.hwnd), TIMER_LOOK, LOOK_MS, None);
+    fn look_again(&mut self) {
+        self.looks.look_around(std::time::Instant::now());
+        self.arm_looks();
+    }
+
+    /// The timer on the first dock is for what is due next, if anything is.
+    fn arm_looks(&mut self) {
+        let next = self.looks.next();
+        if next == self.look_at {
+            return;
+        }
+        self.look_at = next;
+        let Some(b) = self.bars.first() else { return };
+        unsafe {
+            match next {
+                Some(at) => {
+                    let wait = at.saturating_duration_since(std::time::Instant::now()).as_millis().max(1) as u32;
+                    SetTimer(Some(b.hwnd), TIMER_LOOK, wait, None);
+                }
+                None => {
+                    let _ = KillTimer(Some(b.hwnd), TIMER_LOOK);
+                }
             }
         }
     }
@@ -1787,10 +1890,16 @@ impl Host {
         unsafe {
             let _ = KillTimer(Some(hwnd), TIMER_LOOK);
         }
-        let (come, gone) = self.tasks.differences(&winwatch::task_handles());
-        for w in come.into_iter().chain(gone) {
-            self.on_window(w);
+        self.look_at = None;
+        let (mut windows, around) = self.looks.due(std::time::Instant::now());
+        // One that has gone without a word has no button any more.
+        windows.retain(|w| self.tasks.window(*w).is_some());
+        if around {
+            let (come, gone) = self.tasks.differences(&winwatch::task_handles());
+            windows.extend(come.into_iter().chain(gone));
         }
+        self.read_windows(&windows);
+        self.arm_looks();
     }
 
     /// The window follows a dock that finished shrinking.
@@ -1818,6 +1927,9 @@ impl Host {
     }
 
     fn on_message(&mut self, hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
+        if let Some(done) = self.on_ring_message(hwnd, msg, wp, lp) {
+            return Some(done);
+        }
         if self.flyout.as_ref().is_some_and(|f| f.flyout.hwnd == hwnd) {
             return self.on_flyout(msg, wp, lp);
         }
@@ -1847,8 +1959,17 @@ impl Host {
             }
             return crate::access::answer(hwnd, wp, lp);
         }
+        if let Some(press) = Button::down(msg) {
+            let (x, y) = point(lp);
+            self.on_press(i, press, self.bars[i].hit(x, y), (x, y));
+        }
+        // Whose the end of a click is shows before anything closes for it.
+        let ends = Button::up(msg).map(|b| {
+            let (x, y) = point(lp);
+            self.on_release(i, b, self.bars[i].hit(x, y))
+        });
         // A click leaves the previews to what it opens.
-        let clicked = matches!(msg, WM_LBUTTONUP | WM_MBUTTONUP | WM_RBUTTONUP);
+        let clicked = ends.as_ref().is_some_and(|e| *e != Ends::Nothing);
         if clicked {
             self.close_peek();
         }
@@ -1858,8 +1979,8 @@ impl Host {
         let (open_before, panel_before) = (self.open_flyout(), self.bars[i].panel);
         self.panel_asked = false;
         match msg {
-            WM_TIMER if wp.0 == peekbar::TIMER_PEEK => self.on_peek_timer(i),
-            WM_TIMER if wp.0 == peekbar::TIMER_AIM => self.on_aim_timer(i),
+            WM_TIMER if wp.0 == peekbar::TIMER_PEEK => self.on_peek_timer(hwnd),
+            WM_TIMER if wp.0 == peekbar::TIMER_AIM => self.on_aim_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_LENS => self.on_lens_timer(i),
             WM_APP_NUMBER => self.on_number(wp.0, lp.0 != 0),
             WM_APP_LAUNCHER => self.on_launcher_key(launcher_key(wp)),
@@ -1873,10 +1994,19 @@ impl Host {
             WM_TIMER if wp.0 == gauges::TIMER_GAUGES => self.on_gauge_timer(),
             WM_TIMER if wp.0 == haul::TIMER_HAUL => self.on_haul_timer(),
             WM_TIMER if wp.0 == spring::TIMER_SPRING => self.on_spring_timer(i),
-            // The end of a drag isn't a click.
-            WM_LBUTTONUP if self.end_press() => {}
-            WM_CAPTURECHANGED => {
-                self.end_press();
+            WM_TIMER if wp.0 == drag::TIMER_DRAG => self.on_drag_timer(),
+            WM_TIMER if wp.0 == again::TIMER_AGAIN => self.bars[i].try_again(&self.dev, &self.text, &self.theme),
+            WM_APP_LET_GO => self.break_off_no(wp.0 as u32),
+            WM_LBUTTONUP | WM_MBUTTONUP | WM_RBUTTONUP if !matches!(ends, Some(Ends::Click(_))) => {
+                if let Some(Ends::Drag(p)) = ends {
+                    let how = p.ending();
+                    self.end_drag(p, how);
+                }
+            }
+            WM_CAPTURECHANGED => self.break_off_in(hwnd.0 as isize),
+            WM_CANCELMODE => {
+                self.break_off_in(hwnd.0 as isize);
+                return None;
             }
             WM_TIMER if wp.0 == TIMER_LOOK => self.on_look_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_RAISE => {
@@ -1912,12 +2042,11 @@ impl Host {
             WM_TIMER if wp.0 == tuck::TIMER_TOUCH => self.on_touch_timer(i),
             WM_MOUSEMOVE if self.bars[i].hiding.place() != Place::Out => self.on_edge_touch(i),
             // Clicks on the edge aren't clicks on the tucked dock's buttons.
-            WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_MBUTTONUP | WM_RBUTTONUP if self.bars[i].hiding.place() != Place::Out => {}
+            WM_LBUTTONDOWN | WM_LBUTTONDBLCLK | WM_LBUTTONUP | WM_MBUTTONUP | WM_RBUTTONUP if self.bars[i].hiding.place() != Place::Out => {}
             WM_LBUTTONDOWN => {
                 let (x, y) = point(lp);
                 let hit = self.bars[i].hit(x, y);
                 self.note_panel_open(hit);
-                self.on_press(i, x, y);
                 self.bars[i].press(hit.map(|h| (h, x, y)), &self.theme);
                 self.press_icon(i, hit);
             }
@@ -1932,15 +2061,26 @@ impl Host {
                 if !self.drags_island() {
                     self.move_lens(i, Some(if self.side.is_vertical() { y } else { x }));
                 }
-                if wp.0 & MK_LBUTTON.0 as usize == 0 {
-                    self.press = None;
-                    self.bars[i].put_down();
-                } else if self.on_drag(i, x, y) {
+                if self.clicks.came_up(wp) {
+                    self.break_off();
+                }
+                if self.on_drag(i, x, y) {
                     return Some(LRESULT(0));
+                }
+                if self.wakes_up() {
+                    self.hover = None;
                 }
                 self.set_hover(i, self.bars[i].hit(x, y));
             }
-            WM_MOUSELEAVE => self.on_bar_left(i),
+            WM_MOUSELEAVE => {
+                // Nobody tells of a button that comes up elsewhere: what gave way under it
+                // comes back now.
+                if self.clicks.now().is_some_and(|p| !p.is_drag()) {
+                    self.bars[i].press(None, &self.theme);
+                }
+                self.press_left(self.bars[i].hwnd.0 as isize);
+                self.on_bar_left(i);
+            }
             WM_MOUSEHOVER => self.on_bar_hover(i),
             WM_LBUTTONDBLCLK => {
                 let (x, y) = point(lp);
@@ -1985,18 +2125,11 @@ impl Host {
                     None => {}
                 }
             }
-            WM_MBUTTONDOWN => {
-                let (x, y) = point(lp);
-                self.middle_pressed = match self.bars[i].hit(x, y) {
-                    Some(BarHit::Task(g)) => self.bar_groups(i).get(g).map(|g| g.key.clone()),
-                    _ => None,
-                };
-            }
+            WM_MBUTTONDOWN | WM_MBUTTONDBLCLK | WM_RBUTTONDOWN | WM_RBUTTONDBLCLK => {}
             WM_MBUTTONUP => {
                 let (x, y) = point(lp);
-                let pressed = self.middle_pressed.take();
-                if let Some(BarHit::Task(g)) = self.bars[i].hit(x, y) {
-                    self.middle_click(i, g, pressed.as_deref());
+                if let (Some(Ends::Click(press)), Some(BarHit::Task(g))) = (ends, self.bars[i].hit(x, y)) {
+                    self.middle_click(i, g, &press);
                 }
             }
             // Over the speaker the wheel always turns the volume, as on Windows' bar.
@@ -2086,6 +2219,8 @@ impl Host {
             return;
         }
         self.hover = new;
+        self.hovered = part.and_then(|p| self.named(i, p));
+        (self.rested, self.asleep) = (false, None);
         // The name that is up goes along to the next part, if that has one.
         let named = self.tip.is_shown();
         if new.is_none() {
@@ -2194,10 +2329,56 @@ fn click(h: BarHit, tx: &EventSender) {
     }
 }
 
+impl Follows for Host {
+    fn tasks(&mut self) -> &mut TaskList {
+        &mut self.tasks
+    }
+
+    fn ask(&mut self, w: isize) -> Option<tasks::TaskWindow> {
+        winwatch::task(HWND(w as *mut _))
+    }
+
+    fn saw_active(&mut self) -> bool {
+        self.read_by_eye()
+    }
+
+    fn show(&mut self) {
+        log::debug(&format!("taskbar: {} buttons", self.tasks.groups().len()));
+        // On which screen a window is counts for which docks show it.
+        let seen = self.windows_seen();
+        self.note_screens(&seen);
+        if let Some(p) = &mut self.peek {
+            p.fresh = false;
+        }
+        self.redraw_all();
+        self.refresh_flyout();
+        // They may have gone along with their button by now (`after_layout`).
+        if self.peek.as_ref().is_some_and(|p| !p.fresh) {
+            self.refresh_peek();
+        }
+        self.hide_for(seen);
+    }
+
+    fn looks(&mut self) -> &mut follow::Looks {
+        &mut self.looks
+    }
+
+    fn is_watched(&self, w: isize) -> bool {
+        self.peek.as_ref().is_some_and(|p| p.windows.contains(&w)) || self.flyout.as_ref().is_some_and(|f| f.rows.contains(&w))
+    }
+
+    fn renamed(&mut self) {
+        self.refresh_flyout();
+        self.refresh_peek();
+    }
+}
+
 impl Drop for Host {
     /// Takes the bars down; in Real mode gives Windows' bar back, then
     /// ends the watchdog, unless that isn't done yet.
     fn drop(&mut self) {
+        numkeys::ring(false);
+        ring::on(self, ring::Event::Gone);
         numkeys::dock(numkeys::Wants::default());
         // Apps' icons go back to Windows' bar alone before it returns.
         self.tray = None;
@@ -2296,8 +2477,8 @@ mod tests {
 
     #[test]
     fn the_dock_timers_never_share_an_id() {
-        // 13 is free, and from 25 on.
-        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE, TIMER_TRAY_MENU, TIMER_RAISE, TIMER_BIN, TIMER_REST, peekbar::TIMER_PEEK, peekbar::TIMER_AIM, tuck::TIMER_EDGE, tuck::TIMER_AWAY, haul::TIMER_HAUL, gauges::TIMER_GAUGES, spring::TIMER_SPRING, tuck::TIMER_TOUCH];
+        // 13 is free, and from 28 on.
+        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE, TIMER_TRAY_MENU, TIMER_RAISE, TIMER_BIN, TIMER_REST, peekbar::TIMER_PEEK, peekbar::TIMER_AIM, tuck::TIMER_EDGE, tuck::TIMER_AWAY, haul::TIMER_HAUL, gauges::TIMER_GAUGES, spring::TIMER_SPRING, tuck::TIMER_TOUCH, drag::TIMER_DRAG, again::TIMER_AGAIN, ring::TIMER_RING];
         let mut seen = std::collections::HashSet::new();
         assert!(ids.iter().all(|i| seen.insert(*i)), "{ids:?}");
         // Win+Space changes it without a reliable word from Windows (#37),

@@ -76,9 +76,9 @@ fn same(a: &str, b: &str) -> bool {
 
 /// The pin a window goes under: the one with its own app id, else the first
 /// of its program.
-fn pin_of(w: &TaskWindow, pins: &[PinKeys]) -> Option<usize> {
-    let by_id = |p: &PinKeys| matches!((p.aumid.as_deref(), w.aumid.as_deref()), (Some(a), Some(b)) if same(a, b));
-    pins.iter().position(by_id).or_else(|| pins.iter().position(|p| matches_pin(w, p)))
+fn pin_of(w: &TaskWindow, pins: &[Pin]) -> Option<usize> {
+    let by_id = |p: &Pin| matches!((p.keys.aumid.as_deref(), w.aumid.as_deref()), (Some(a), Some(b)) if same(a, b));
+    pins.iter().position(by_id).or_else(|| pins.iter().position(|p| matches_pin(w, &p.keys)))
 }
 
 pub fn matches_pin(w: &TaskWindow, p: &PinKeys) -> bool {
@@ -165,8 +165,21 @@ pub fn app_key(p: &PinKeys) -> Option<String> {
     known(&p.aumid).or_else(|| known(&p.exe))
 }
 
-fn pin_key(i: usize, p: &PinKeys) -> String {
-    app_key(p).unwrap_or_else(|| format!("pin:{i}"))
+/// A pinned app.
+#[derive(Clone, Debug)]
+struct Pin {
+    keys: PinKeys,
+    /// The key of its button (`numbered` if it names no app).
+    key: String,
+    /// What it opens, as the settings have it.
+    opens: String,
+}
+
+/// The key of a pin that names neither an app nor a program (a folder, a website):
+/// a number, which it keeps while the program runs, wherever it is dragged. Its place
+/// would be another's by then.
+fn numbered(n: usize) -> String {
+    format!("pin:{n}")
 }
 
 /// One button on the dock: a pinned app, or an app with open windows.
@@ -184,7 +197,9 @@ pub struct Group {
 /// The running windows and pins, grouped into buttons.
 #[derive(Default)]
 pub struct TaskList {
-    pins: Vec<PinKeys>,
+    pins: Vec<Pin>,
+    /// How many pins have got a number.
+    numbers: usize,
     /// Task windows in the order they arrived.
     windows: Vec<TaskWindow>,
     flashing: Vec<isize>,
@@ -192,6 +207,8 @@ pub struct TaskList {
     /// The order the person gave unpinned apps (group keys); the rest
     /// follow as they arrive.
     order: Vec<String>,
+    /// What that was before the drag that is on.
+    held: Option<Vec<String>>,
     /// Unpinned apps in the order they first showed: an app keeps its
     /// place while it has a window, whichever of them closes.
     arrived: Vec<String>,
@@ -205,14 +222,33 @@ impl TaskList {
         TaskList::default()
     }
 
-    pub fn set_pins(&mut self, pins: Vec<PinKeys>) {
-        self.pins = pins;
+    /// What identifies the pins, and what each of them `opens`.
+    pub fn set_pins(&mut self, pins: Vec<PinKeys>, opens: &[String]) {
+        let mut before: Vec<Pin> = std::mem::take(&mut self.pins).into_iter().filter(|p| app_key(&p.keys).is_none()).collect();
+        for (i, keys) in pins.into_iter().enumerate() {
+            let opens = opens.get(i).cloned().unwrap_or_default();
+            let key = app_key(&keys).unwrap_or_else(|| match before.iter().position(|b| b.opens == opens) {
+                // The same one as before, wherever it stands now.
+                Some(b) => before.remove(b).key,
+                None => {
+                    self.numbers += 1;
+                    numbered(self.numbers - 1)
+                }
+            });
+            self.pins.push(Pin { keys, key, opens });
+        }
         self.rebuild();
     }
 
     /// Puts the pin in slot `from` in slot `to`, the others making way.
     pub fn move_pin(&mut self, from: usize, to: usize) {
         self.pins = super::drag::moved(&self.pins, from, to);
+        self.rebuild();
+    }
+
+    /// Puts the pins where `way` has them (`drag::back_in_order`).
+    pub fn order_pins(&mut self, way: &[usize]) {
+        self.pins = way.iter().filter_map(|i| self.pins.get(*i).cloned()).collect();
         self.rebuild();
     }
 
@@ -237,7 +273,7 @@ impl TaskList {
         if old == new || self.windows.iter().any(|w| window_key(w) == old) {
             return;
         }
-        for list in [&mut self.order, &mut self.arrived] {
+        for list in [&mut self.order, &mut self.arrived].into_iter().chain(&mut self.held) {
             if !list.iter().any(|k| k == new)
                 && let Some(k) = list.iter_mut().find(|k| *k == old)
             {
@@ -325,9 +361,28 @@ impl TaskList {
         }
     }
 
+    /// Unpinned apps are about to be dragged: remembers their order.
+    pub fn hold_order(&mut self) {
+        self.held = Some(self.order.clone());
+    }
+
+    /// The drag is over, and they stay where they are.
+    pub fn keep_order(&mut self) {
+        self.held = None;
+    }
+
+    /// It was broken off: those that are still there stand as they did, and what has
+    /// come since follows.
+    pub fn put_order_back(&mut self) {
+        if let Some(was) = self.held.take() {
+            self.order = was;
+            self.rebuild();
+        }
+    }
+
     /// The button of `app`: its pin, or that of its windows.
     pub fn button_of(&self, app: &PinKeys) -> Option<&Group> {
-        let pinned = |g: &&Group| g.pin.and_then(|i| self.pins.get(i)).is_some_and(|p| super::pins::same_keys(p, app));
+        let pinned = |g: &&Group| g.pin.and_then(|i| self.pins.get(i)).is_some_and(|p| super::pins::same_keys(&p.keys, app));
         let runs = |g: &&Group| g.windows.iter().filter_map(|h| self.window(*h)).any(|w| matches_pin(w, app));
         self.groups.iter().find(pinned).or_else(|| self.groups.iter().find(runs))
     }
@@ -342,7 +397,7 @@ impl TaskList {
             .pins
             .iter()
             .enumerate()
-            .map(|(i, p)| Group { key: pin_key(i, p), pin: Some(i), windows: Vec::new(), flashing: false })
+            .map(|(i, p)| Group { key: p.key.clone(), pin: Some(i), windows: Vec::new(), flashing: false })
             .collect();
         for w in &self.windows {
             if let Some(i) = pin_of(w, &self.pins) {
@@ -507,6 +562,41 @@ mod tests {
     }
 
     #[test]
+    fn cancel_restores_only_surviving_items() {
+        let keys = |t: &TaskList| t.groups().iter().map(|g| g.key.clone()).collect::<Vec<_>>();
+        let open = |t: &mut TaskList, all: &[(isize, &str)]| all.iter().for_each(|(h, k)| assert!(t.upsert(w(*h, "", Some(k)))));
+        let mut t = TaskList::new();
+        open(&mut t, &[(1, "a"), (2, "b"), (3, "c")]);
+        t.hold_order();
+        t.move_group("a", "b");
+        t.move_group("a", "c");
+        assert_eq!(keys(&t), ["b", "c", "a"]);
+        // One closes meanwhile, and another one opens.
+        t.remove(3);
+        open(&mut t, &[(4, "d")]);
+        t.put_order_back();
+        assert_eq!(keys(&t), ["a", "b", "d"]);
+        // What the person had put in order before that is the order to go back to, and
+        // an app that said its name only now keeps its place.
+        t.move_group("d", "a");
+        t.hold_order();
+        t.move_group("b", "d");
+        t.upsert(w(4, "", Some("d.app")));
+        t.put_order_back();
+        assert_eq!(keys(&t), ["d.app", "a", "b"]);
+        // Let go of, they stay, and a late end of the drag changes nothing.
+        t.hold_order();
+        t.move_group("b", "a");
+        t.keep_order();
+        t.put_order_back();
+        assert_eq!(keys(&t), ["d.app", "b", "a"]);
+        // Pins: the list and what is known of each move together.
+        t.set_pins(vec![pin_exe("b"), pin_exe("a"), pin_exe("d")], &[]);
+        t.order_pins(&super::super::drag::back_in_order(&["a", "b", "c"], &["b", "a", "d"]));
+        assert_eq!(keys(&t)[..3], ["a", "b", "d"]);
+    }
+
+    #[test]
     fn a_hidden_app_is_off_the_dock_until_it_calls() {
         let g = |key: &str, flashing| Group { key: key.into(), pin: None, windows: vec![1], flashing };
         let all = [g("a", false), g("b", false), g("c", true)];
@@ -541,7 +631,7 @@ mod tests {
     #[test]
     fn an_app_opened_elsewhere_is_known_by_its_pin_or_its_windows() {
         let mut t = TaskList::new();
-        t.set_pins(vec![pin_exe(r"C:\A\a.exe"), PinKeys { aumid: Some("Maker.B".into()), exe: None }]);
+        t.set_pins(vec![pin_exe(r"C:\A\a.exe"), PinKeys { aumid: Some("Maker.B".into()), exe: None }], &[]);
         t.upsert(w(1, r"C:\C\c.exe", None));
         let button = |k: PinKeys| t.button_of(&k).map(|g| (g.pin, g.windows.clone()));
         assert_eq!(button(pin_exe(r"c:\a\A.EXE")), Some((Some(0), vec![])));
@@ -587,7 +677,7 @@ mod tests {
         let (main, work, home) = ("MSEdge", "MSEdge.UserData.Profile1", "MSEdge.UserData.Profile2");
         let windows = |pins: Vec<PinKeys>| {
             let mut t = TaskList::new();
-            t.set_pins(pins);
+            t.set_pins(pins, &[]);
             t.upsert(w(1, edge, Some(work)));
             t.upsert(w(2, edge, Some(main)));
             t.upsert(w(3, edge, Some(home)));
@@ -605,7 +695,7 @@ mod tests {
         let chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe";
         let windows = |pin: PinKeys, ids: [Option<&str>; 3]| {
             let mut t = TaskList::new();
-            t.set_pins(vec![pin]);
+            t.set_pins(vec![pin], &[]);
             for (h, id) in (1..).zip(ids) {
                 t.upsert(w(h, chrome, id));
             }
@@ -721,7 +811,7 @@ mod tests {
     #[test]
     fn windows_of_one_app_share_a_group_and_pins_come_first_in_pin_order() {
         let mut t = TaskList::new();
-        t.set_pins(vec![pin_exe("c:\\b.exe"), PinKeys { aumid: Some("App.A".into()), exe: None }]);
+        t.set_pins(vec![pin_exe("c:\\b.exe"), PinKeys { aumid: Some("App.A".into()), exe: None }], &[]);
         t.upsert(w(1, "C:\\Z.exe", None));
         t.upsert(w(2, "C:\\a.exe", Some("app.a")));
         t.upsert(w(3, "c:\\z.exe", None));
@@ -732,7 +822,7 @@ mod tests {
     #[test]
     fn a_pin_dragged_along_takes_its_windows_with_it() {
         let mut t = TaskList::new();
-        t.set_pins(vec![pin_exe(r"C:\a.exe"), pin_exe(r"C:\b.exe"), pin_exe(r"C:\c.exe")]);
+        t.set_pins(vec![pin_exe(r"C:\a.exe"), pin_exe(r"C:\b.exe"), pin_exe(r"C:\c.exe")], &[]);
         t.upsert(w(1, r"c:\a.exe", None));
         t.move_pin(0, 2);
         let order: Vec<_> = t.groups().iter().map(|g| (g.pin, g.windows.clone())).collect();
@@ -740,9 +830,27 @@ mod tests {
     }
 
     #[test]
+    fn a_pin_that_names_no_app_keeps_its_key_while_the_program_runs() {
+        let opens = |all: &str| all.chars().map(String::from).collect::<Vec<_>>();
+        let none = |n: usize| vec![PinKeys::default(); n];
+        let mut t = TaskList::new();
+        t.set_pins(none(3), &opens("xyz"));
+        let first = keys(&t);
+        assert_eq!(first, ["pin:0", "pin:1", "pin:2"]);
+        assert_eq!(t.groups().iter().map(|g| g.pin).collect::<Vec<_>>(), [Some(0), Some(1), Some(2)]);
+        // Read again after others were taken off and put on: x is still x, and what is
+        // new has a number of its own.
+        t.set_pins(none(3), &opens("wzx"));
+        assert_eq!(keys(&t), ["pin:3", first[2].as_str(), first[0].as_str()]);
+        // The same thing pinned twice is two buttons.
+        t.set_pins(none(2), &opens("ww"));
+        assert_eq!(keys(&t), ["pin:3", "pin:4"]);
+    }
+
+    #[test]
     fn unpinned_apps_keep_the_order_they_are_dragged_into() {
         let mut t = TaskList::new();
-        t.set_pins(vec![pin_exe(r"C:\p.exe")]);
+        t.set_pins(vec![pin_exe(r"C:\p.exe")], &[]);
         for (h, exe) in [(1, r"c:\a.exe"), (2, r"c:\b.exe"), (3, r"c:\c.exe")] {
             t.upsert(w(h, exe, None));
         }
@@ -781,7 +889,7 @@ mod tests {
     #[test]
     fn a_pinned_app_keeps_its_slot_when_its_last_window_closes() {
         let mut t = TaskList::new();
-        t.set_pins(vec![pin_exe("C:\\a.exe")]);
+        t.set_pins(vec![pin_exe("C:\\a.exe")], &[]);
         assert!(t.upsert(w(1, "c:\\A.exe", None)));
         assert!(t.remove(1));
         assert_eq!(t.groups().len(), 1);

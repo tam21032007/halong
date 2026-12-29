@@ -361,6 +361,7 @@ fn draw_large(p: &mut Painter, r: RectF, w: &Waiting, hits: &mut Vec<HitRegion>)
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::notifications::store::Key;
 
     #[test]
     fn screenshots_are_known_by_who_took_them() {
@@ -403,7 +404,7 @@ mod tests {
 
     #[test]
     fn only_the_snipping_tool_tells_of_a_screenshot() {
-        let of = |aumid: &str| PopupKind::Notification { id: 1, app: "A".into(), title: "T".into(), body: String::new(), aumid: aumid.into(), face: None };
+        let of = |aumid: &str| PopupKind::Notification { key: Key::nth(1), app: "A".into(), title: "T".into(), body: String::new(), aumid: aumid.into(), face: None };
         assert!(from_snipping(&of("Microsoft.ScreenSketch_8wekyb3d8bbwe!App")) && !from_snipping(&of("a.b")));
         assert!(!told(&of("Microsoft.ScreenSketch_8wekyb3d8bbwe!App")), "none was offered on this thread");
     }

@@ -203,7 +203,9 @@ pub struct Launcher {
     /// The apps Windows is taking off just now (entries).
     going: Vec<String>,
     account: Account,
+    /// The account's, and what it is made of.
     picture: Option<ID2D1Bitmap1>,
+    pixels: Option<account::Picture>,
     can: power::Can,
     /// The room there is on the screen, and the glass in it (DIP).
     room: (f32, f32),
@@ -337,6 +339,7 @@ impl Launcher {
             going: Vec::new(),
             account: Account::default(),
             picture: None,
+            pixels: None,
             can: power::Can::default(),
             room: (0.0, 0.0),
             size: (0.0, 0.0),
@@ -461,11 +464,21 @@ impl Launcher {
         crate::access::forget(hwnd);
     }
 
-    /// It has been closed for a while. The icons stay: together they are small,
-    /// and reading them again is work.
+    /// It has been closed for a while, and the device it was drawn with goes. What
+    /// its pictures are made of stays: that is small, and reading it again is work.
     pub fn slim(&mut self) {
         self.placed.clear();
         self.known = pins::Known::new(pins::keys_for);
+        self.search.put_away();
+        self.picture = None;
+        self.look = None;
+    }
+
+    /// From now on it is drawn with `dev`: its pictures are there before the first
+    /// drawing.
+    pub fn bring_back(&mut self, dev: &RenderDevice) {
+        self.search.bring_back(dev);
+        self.picture = self.pixels.as_ref().and_then(|p| made(dev, p));
     }
 
     /// Everything has to be drawn again.
@@ -626,7 +639,9 @@ impl Launcher {
             }
             News::Account { account, picture } => {
                 self.account = account;
-                self.picture = picture.and_then(|(w, h, px)| crate::render::image::upload_pbgra(dev, w, h, &px).ok());
+                // Too late, it is only kept, for `bring_back`.
+                self.picture = picture.as_ref().filter(|_| !self.search.is_away()).and_then(|p| made(dev, p));
+                self.pixels = picture;
                 self.chrome_old = true;
             }
             other => {
@@ -1109,6 +1124,10 @@ impl Launcher {
         self.stale();
         self.lay();
     }
+}
+
+fn made(dev: &RenderDevice, (w, h, px): &account::Picture) -> Option<ID2D1Bitmap1> {
+    crate::render::image::upload_pbgra(dev, *w, *h, px).ok()
 }
 
 /// Since when a question stands there, and whether it can be answered yet: not by

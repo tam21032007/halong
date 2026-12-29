@@ -33,6 +33,12 @@ pub(super) const HEAD: f32 = 10.0;
 pub(super) const MARGIN: f32 = 8.0;
 /// An app's button and its icon.
 pub(super) const SLOT: f32 = 42.0;
+
+/// How long the buttons are next to that, for icons of this size: those smaller than
+/// usual only leave room.
+pub(super) fn slots(icons: f32) -> f32 {
+    icons.max(1.0)
+}
 pub(super) const ICON: f32 = 26.0;
 /// Room between an icon and the glass's two sides, together, on the thinnest.
 const ICON_ROOM: f32 = 8.0;
@@ -390,6 +396,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn small_pictures_keep_the_slot_radius() {
+        use crate::render::lens::reach;
+        assert_eq!([0.6, 0.8, 1.0].map(|k| reach(slots(k))), [92.0; 3], "their buttons are as far apart as ever");
+        assert_eq!(reach(slots(1.25)), 115.0);
+        // In buttons it is the same at each size.
+        assert!([0.8, 1.0, 1.25, 1.5].iter().all(|k| (reach(slots(*k)) / (SLOT * slots(*k)) - 92.0 / 42.0).abs() < 1e-4));
+    }
+
+    #[test]
     fn with_the_usual_setting_islands_are_as_thick_as_smooths() {
         let usual = crate::config::TaskbarCfg::default();
         assert_eq!((thickness(usual.height_dip(), usual.icon_scale()), HEAD), (40.0, 10.0));
@@ -540,6 +555,7 @@ mod tests {
                     several: i == 0,
                     active: i == 1,
                     flashing: i == 3,
+                    pinned: true,
                 }
             })
             .collect()
@@ -626,6 +642,13 @@ mod tests {
 
     /// The whole row in a strip `room` long, as the window has it.
     fn picture(name: &str, room: f32, theme: &Theme, change: impl FnOnce(&mut Painter, &mut BarScene), lens: impl FnOnce(&DockParts) -> Lens, hover: Option<BarHit>) {
+        picture_started(name, room, theme, change, lens, hover, (&[], None));
+    }
+
+    /// The same with lights behind apps that were started, each this far up, and the frame
+    /// around the one that the keyboard is on.
+    #[allow(clippy::type_complexity)]
+    fn picture_started(name: &str, room: f32, theme: &Theme, change: impl FnOnce(&mut Painter, &mut BarScene), lens: impl FnOnce(&DockParts) -> Lens, hover: Option<BarHit>, (lit_up, ringed): (&[(usize, f32)], Option<usize>)) {
         let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
         let cache = TextCache::default();
         let width = |s: &str, size: f32, weight: u16| cache.width(&dwrite, s, size, weight);
@@ -645,10 +668,33 @@ mod tests {
                 let (r, radius) = lit(h, r, on.rect, 1.0);
                 p.round_rect(r, radius, theme.glow());
             }
+            for (g, k) in lit_up {
+                let (r, radius) = lit(BarHit::Task(*g), parts.tasks[*g], parts.tasks[*g], 1.0);
+                let c = crate::render::play::started_on(theme);
+                p.round_rect(r, radius, c.alpha(f32::from(c.3) / 255.0 * k));
+            }
+            if let Some(cell) = ringed.map(|g| parts.tasks[g]) {
+                let (r, radius) = lit(BarHit::Task(0), cell, cell, 1.0);
+                p.round_rect_stroke(r, radius, crate::render::marks::RING, theme.accent);
+            }
             let lens = lens(&parts);
             let look = Look { theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, pictures: 1.0, radius: 0.0, width: &width, away: &Springs::default(), dots: true };
             paint(p, &parts, &scene, &look);
         });
+    }
+
+    /// The light behind an app that was started, half way up and at its brightest, beside
+    /// one that calls and one under the pointer.
+    #[test]
+    #[ignore = "pictures of the dock as islands"]
+    fn picture_started_apps() {
+        for (name, theme) in super::super::peek::pictures::themes() {
+            let apps = |p: &mut Painter, s: &mut BarScene| {
+                s.tasks = made_up_apps(p, 6);
+                s.tasks[1].active = false;
+            };
+            picture_started(&format!("islands-started-{name}"), 1000.0, &theme, apps, |_| Lens::default(), Some(BarHit::Task(5)), (&[(0, 0.5), (1, 1.0)], Some(2)));
+        }
     }
 
     #[test]

@@ -157,6 +157,9 @@ fn out_with_start(open: bool, was: bool, goes: bool) -> bool {
     open || was && goes
 }
 
+/// Windows, each with the screen it is on.
+pub(super) type SeenOn = Vec<(isize, String, Seen)>;
+
 /// A window and the screen it is on.
 fn see(hwnd: HWND) -> Option<(String, Seen)> {
     let mut r = RECT::default();
@@ -197,9 +200,21 @@ impl Host {
 
     /// The windows changed: docks go or come back as `hide` says.
     pub(super) fn refresh_hiding(&mut self) {
+        let seen = self.windows_seen();
+        if self.note_screens(&seen) {
+            self.redraw_all();
+        }
+        self.hide_for(seen);
+    }
+
+    /// The windows that are on a screen now and the desktop, the front one first.
+    pub(super) fn windows_seen(&self) -> SeenOn {
         let wanted: HashSet<isize> = self.tasks.handles().collect();
-        let seen: Vec<(isize, String, Seen)> = in_front_order(&wanted).into_iter().filter_map(|h| see(h).map(|(id, s)| (h.0 as isize, id, s))).collect();
-        self.note_screens(seen.iter().filter(|(_, _, s)| !monitors::is_desktop(&s.class)).map(|(h, id, _)| (*h, id.clone())).collect());
+        in_front_order(&wanted).into_iter().filter_map(|h| see(h).map(|(id, s)| (h.0 as isize, id, s))).collect()
+    }
+
+    /// Docks go or come back for these windows.
+    pub(super) fn hide_for(&mut self, seen: SeenOn) {
         let windows: Vec<(String, Seen)> = seen.into_iter().map(|(_, id, s)| (id, s)).collect();
         let game = monitors::game_holds_screen();
         let mut reshaped = false;
@@ -236,17 +251,14 @@ impl Host {
     }
 
     /// Where the windows on screen are now. Minimised ones stay with the
-    /// screen they were last on.
-    fn note_screens(&mut self, now: Vec<(isize, String)>) {
+    /// screen they were last on. True when a dock shows other apps for it.
+    pub(super) fn note_screens(&mut self, seen: &SeenOn) -> bool {
         let mut next = self.screens.clone();
-        next.extend(now);
+        next.extend(seen.iter().filter(|(_, _, s)| !monitors::is_desktop(&s.class)).map(|(h, id, _)| (*h, id.clone())));
         next.retain(|h, _| self.tasks.window(*h).is_some());
-        if next != self.screens {
-            self.screens = next;
-            if self.apart() {
-                self.redraw_all();
-            }
-        }
+        let others = next != self.screens;
+        self.screens = next;
+        others && self.apart()
     }
 
     /// The pointer is on dock `i` or still at the edge that called it, or a
@@ -260,9 +272,10 @@ impl Host {
             || self.flyout.as_ref().is_some_and(|f| f.bar == i)
             || b.panel.is_some()
             || crate::ui::menu::owner() == Some(b.hwnd.0 as isize)
-            || self.peek.as_ref().is_some_and(|p| p.bar == i)
+            || self.peek.as_ref().is_some_and(|p| p.dock == b.hwnd)
             || self.is_hauling(i)
             || self.drags_on(i)
+            || self.ring_on(i)
             || (out && menu_against(b.body(), b.monitor.rect))
     }
 
@@ -281,6 +294,10 @@ impl Host {
         if was.place() == next.place() {
             return;
         }
+        self.mind_ring_key();
+        if next.place() != Place::Out && self.ring_on(i) {
+            super::ring::on(self, super::ring::Event::Gone);
+        }
         self.raise_later();
         let done = if next.place() == Place::Out {
             // Drawn before it slides in: it may be out of date.
@@ -292,10 +309,13 @@ impl Host {
             self.tip.hide();
             self.close_peek();
             self.set_hover(i, None);
+            self.break_off_in(self.bars[i].hwnd.0 as isize);
             if self.flyout.as_ref().is_some_and(|f| f.bar == i) {
                 self.close_flyout();
             }
             self.close_panels();
+            // Its buttons can't be pressed any more.
+            self.tell_readers(i);
             self.bars[i].put_away(was.place())
         };
         if let Err(e) = done {

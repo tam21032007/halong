@@ -46,6 +46,8 @@ pub fn moved(p: &CompositionPropertySet, x: i32, y: i32) {
 }
 
 fn wall<R>(dev: &RenderDevice, f: impl FnOnce(&Wall) -> Result<R>) -> Result<R> {
+    // One picture for all windows, which outlives them.
+    let dev = dev.lasting();
     WALL.with_borrow_mut(|kept| {
         if kept.as_ref().is_none_or(|w| w.c != dev.compositor) {
             let c = dev.compositor.clone();

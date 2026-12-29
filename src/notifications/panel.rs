@@ -12,17 +12,19 @@ use windows::Win32::System::SystemInformation::GetTickCount64;
 
 use smooth_core::config::Agents;
 
+use super::activator::{self, Click, Handed};
 use super::banner;
 use super::listener::{self, Listener, has_package_identity};
-use super::store::{DismissTracker, NotifItem, NotifStore, is_muted, muted_with};
+use super::store::{DismissTracker, Key, NotifItem, NotifStore, is_muted, muted_with};
 use super::swipe::{Lift, Swipe};
+
 use crate::clipboard::panel::relative_time;
 use crate::config::Rgba;
 use crate::events::AppEvent;
 use crate::i18n::tr;
 use crate::layout::RectF;
 use crate::panels::{ClosedLine, Ctx, HomePart, Panel, PanelId, StripIndicator};
-use crate::popups::{COPIED_MS, GLYPH_CODE, GLYPH_COPIED, GLYPH_COPY, PopupKind, spaced};
+use crate::popups::{COPIED_MS, Fate, GLYPH_CODE, GLYPH_COPIED, GLYPH_COPY, PopupKind, spaced};
 use crate::setup::identity::{self, Outcome};
 use crate::ui::app_icons;
 use crate::ui::hit::{Action, HitRegion};
@@ -61,17 +63,19 @@ const ACCESS_PAGE: &str = "ms-settings:privacy-notifications";
 const CODE_H: f32 = 24.0;
 const CODE_TEXT: f32 = 12.0;
 
+/// What is done with one message names it by its `Key`: the list may have
+/// changed since it was drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum NotifAction {
-    Open(u32),
-    Dismiss(u32),
+    Open(Key),
+    Dismiss(Key),
     DismissAll,
     /// Toggle Windows Do Not Disturb (Quiet Hours) on/off.
     ToggleDnd,
     /// Never pop up this item's app again.
-    Mute(u32),
+    Mute(Key),
     /// Copy the login code in this message.
-    CopyCode(u32),
+    CopyCode(Key),
     /// The code was copied elsewhere (from its popup).
     CodeTaken,
     /// Windows' page with the switch for it.
@@ -111,7 +115,7 @@ impl Access {
 /// A login code that has just come.
 #[derive(Clone, Debug, PartialEq)]
 struct Offer {
-    id: u32,
+    key: Key,
     code: String,
     from: String,
     until: u64,
@@ -133,12 +137,57 @@ struct Rules<'a> {
 
 /// Items that should pop up: new since the last list, not muted, and only
 /// after the first list (what was already there at start isn't news).
-/// `banner`: whether Windows lets the item's app show banners.
-pub fn new_popups<'a>(known: &HashSet<u32>, items: &'a [NotifItem], muted: &[String], primed: bool, banner: &dyn Fn(&NotifItem) -> bool) -> Vec<&'a NotifItem> {
+/// `known`: those there were (`Key::whose`), so one whose words changed isn't
+/// new, but another sender's under the same number is. `banner`: whether
+/// Windows lets the item's app show banners.
+pub fn new_popups<'a>(known: &HashSet<(u32, u64)>, items: &'a [NotifItem], muted: &[String], primed: bool, banner: &dyn Fn(&NotifItem) -> bool) -> Vec<&'a NotifItem> {
     if !primed {
         return Vec::new();
     }
-    items.iter().filter(|i| !known.contains(&i.id) && !is_muted(&i.app, muted) && banner(i)).collect()
+    items.iter().filter(|i| !known.contains(&i.key().whose()) && !is_muted(&i.app, muted) && banner(i)).collect()
+}
+
+/// Those Windows has a banner for as well, now: which are new, say something new
+/// or were sent once more. `there`: the numbers of those it lets have one.
+fn with_banners<'a>(before: &NotifStore, items: &'a [NotifItem], there: &HashSet<u32>) -> Vec<&'a NotifItem> {
+    let is_news = |i: &&NotifItem| before.find(i.key()).is_none_or(|old| (old.key(), old.at_ms) != (i.key(), i.at_ms));
+    items.iter().filter(|i| there.contains(&i.id)).filter(is_news).collect()
+}
+
+/// Where a click on a message leads.
+#[derive(Clone, Debug, PartialEq)]
+enum Way<'a> {
+    /// An address the message gives itself.
+    Link(&'a str),
+    /// The place in its app that belongs to it, if the app goes by its name.
+    Named(&'a str),
+    App,
+    Nowhere,
+}
+
+fn way(i: &NotifItem) -> Way<'_> {
+    match (&i.link, &i.tag) {
+        (Some(link), _) => Way::Link(link),
+        _ if i.aumid.is_empty() => Way::Nowhere,
+        (None, Some(tag)) => Way::Named(tag),
+        (None, None) => Way::App,
+    }
+}
+
+/// So long a click that was passed on isn't passed on again, if the app hasn't
+/// answered; after that, somebody who clicks once more means it.
+const PASSED_MS: u64 = 10_000;
+
+/// What became of a click on a message.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Opened {
+    /// It is there, or on its way.
+    Yes,
+    /// It says something else by now, or its number is another one's: nothing is
+    /// opened that wasn't clicked, and nothing taken away.
+    Stale,
+    /// It isn't there any more.
+    Gone,
 }
 
 /// Whether the panel should queue popup banners for new notifications.
@@ -195,7 +244,7 @@ fn unread_badge(n: usize) -> Option<String> {
 /// A card in view as last drawn: all of it, and the part the list shows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Card {
-    id: u32,
+    key: Key,
     whole: RectF,
     seen: RectF,
     /// Where its login code is copied.
@@ -206,6 +255,31 @@ struct Card {
 /// its buttons (placed by the whole card, scrolled partly out of view or not).
 fn card_at(cards: &[Card], x: f32, y: f32) -> Option<Card> {
     cards.iter().copied().find(|c| c.seen.contains(x, y) && !card_buttons(c.whole).iter().chain(&c.code).any(|b| b.contains(x, y)))
+}
+
+/// The buttons of a card.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Button {
+    Mute,
+    Close,
+    Code,
+}
+
+/// The button at (`x`, `y`), and whose it is.
+fn button_at(cards: &[Card], x: f32, y: f32) -> Option<(Key, Button)> {
+    let c = cards.iter().find(|c| c.seen.contains(x, y))?;
+    let [mute, close] = card_buttons(c.whole);
+    // The code is drawn first, so a press where they touch is the button's.
+    let all = [(Some(mute), Button::Mute), (Some(close), Button::Close), (c.code, Button::Code)];
+    all.into_iter().find(|(r, _)| r.is_some_and(|r| r.contains(x, y))).map(|(_, b)| (c.key, b))
+}
+
+/// A press on one of them. The list may move under it: it counts only where it
+/// is let go on the same button of the same message.
+#[derive(Clone, Copy)]
+struct Held {
+    on: (Key, Button),
+    at: (f32, f32),
 }
 
 /// A card's mute and close buttons, at its end.
@@ -243,6 +317,8 @@ pub struct NotifPanel {
     popups: Vec<PopupKind>,
     /// A card being pressed or swiped (#73).
     swipe: Option<Swipe>,
+    /// A card's button that is pressed.
+    held: Option<Held>,
     /// The cards in view as last drawn, to find the one pressed.
     cards: Vec<Card>,
     /// Recently dismissed IDs suppressed against stale async WinRT snapshots.
@@ -256,15 +332,25 @@ pub struct NotifPanel {
     /// The login code the closed island offers.
     offer: Option<Offer>,
     /// The message whose code was copied, and when.
-    copied: Option<(u32, u64)>,
+    copied: Option<(Key, u64)>,
     /// The row the pointer is on has buttons.
     pointed: Pointed,
+    /// Tells an app which of its messages was clicked; it answers later.
+    tell: Box<dyn Fn(Click)>,
+    /// What they were told and haven't answered yet, and since when.
+    passed: Vec<(Click, u64)>,
 }
 
 impl NotifPanel {
     pub fn new(ctx_tx: &crate::events::EventSender) -> Self {
         app_icons::start(ctx_tx.clone());
-        NotifPanel { listener: Some(Listener::start(ctx_tx.clone())), dnd: windows_settings::do_not_disturb(), ..Self::bare() }
+        let tx = ctx_tx.clone();
+        NotifPanel {
+            listener: Some(Listener::start(ctx_tx.clone())),
+            dnd: windows_settings::do_not_disturb(),
+            tell: Box::new(move |c| activator::click(c, tx.clone())),
+            ..Self::bare()
+        }
     }
 
     /// Without anything that reads.
@@ -280,6 +366,7 @@ impl NotifPanel {
             clear_armed: None,
             popups: Vec::new(),
             swipe: None,
+            held: None,
             cards: Vec::new(),
             dismissed: DismissTracker::default(),
             dnd: false,
@@ -288,6 +375,8 @@ impl NotifPanel {
             offer: None,
             copied: None,
             pointed: Pointed::default(),
+            tell: Box::new(|_| {}),
+            passed: Vec::new(),
         }
     }
 
@@ -344,7 +433,7 @@ impl NotifPanel {
     fn apply_snapshot(&mut self, items: &[NotifItem], now_ms: u64, rules: &Rules, policy: &mut dyn FnMut(&NotifItem) -> Allowed) {
         let live = self.dismissed.filter(items.to_vec(), now_ms);
         let mut kept = Vec::with_capacity(live.len());
-        let mut banners = HashSet::new();
+        let (mut banners, mut shown_there) = (HashSet::new(), HashSet::new());
         for mut item in live {
             if !rules.codes {
                 item.code = None;
@@ -356,30 +445,38 @@ impl NotifPanel {
             if windows_settings::pops(allow, rules.without_banners) {
                 banners.insert(item.id);
             }
+            if allow == Allowed::Banner {
+                shown_there.insert(item.id);
+            }
             kept.push(item);
         }
-        let mut known: HashSet<u32> = self.store.items.iter().map(|i| i.id).collect();
-        for i in &kept {
-            if self.dismissed.was_dismissed(i.id) {
-                known.insert(i.id);
-            }
+        if self.primed {
+            with_banners(&self.store, &kept, &shown_there).into_iter().for_each(banner::note);
         }
+        let known: HashSet<(u32, u64)> = self.store.items.iter().map(|i| i.key().whose()).collect();
         let mut fresh = new_popups(&known, &kept, rules.muted, self.primed, &|i| banners.contains(&i.id));
         // The newest last: it takes the place of those before it.
         fresh.sort_by_key(|i| (i.at_ms, i.id));
         for i in &fresh {
             self.pop_up(i, now_ms, rules);
         }
+        // One that is gone needn't be looked for any more, though another
+        // sender's may have its number.
+        let ids: HashSet<u32> = kept.iter().map(|i| i.id).collect();
+        let stay: HashSet<u32> = kept.iter().filter(|i| known.contains(&i.key().whose())).map(|i| i.id).collect();
+        self.unread.retain(|id| stay.contains(id));
         if !self.is_open {
             self.unread.extend(fresh.iter().map(|i| i.id));
         }
-        let ids: HashSet<u32> = kept.iter().map(|i| i.id).collect();
         self.store.sync(&ids);
         for i in kept {
             self.store.upsert(i);
         }
-        self.unread.retain(|id| ids.contains(id));
-        self.forget_offer(|o| ids.contains(&o.id));
+        // So is a code whose message is gone, or says another one.
+        self.offer = self.offer.take().and_then(|o| {
+            let code = self.store.find(o.key)?.code.clone()?;
+            Some(Offer { code, ..o })
+        });
         // Each picture takes memory: it goes with the last message it is for.
         app_icons::keep_faces(&self.store.items.iter().filter_map(|i| i.face.as_ref()).map(|f| f.path.as_str()).collect());
         self.primed = true;
@@ -391,78 +488,143 @@ impl NotifPanel {
         let words = format!("{}\n{}", i.title, i.body);
         let again = self.said.as_ref().is_some_and(|(last, at)| *last == words && now_ms.saturating_sub(*at) < SAID_MS);
         self.said = Some((words, now_ms));
-        if again || (rules.agents && i.app.starts_with(AGENTS_APP)) {
-            banner::ours();
+        if again {
+            return banner::repeats(i.key());
+        }
+        if rules.agents && i.app.starts_with(AGENTS_APP) {
+            return banner::shown(i.key());
+        }
+        // Better answered in Windows' banner, if that is there.
+        if i.answer && banner::says(i.key()) {
             return;
         }
-        if i.answer && banner::leave() {
-            return;
-        }
-        if let Some(code) = &i.code {
-            let from = if i.title.is_empty() { i.app.clone() } else { i.title.clone() };
-            self.offer = Some(Offer { id: i.id, code: code.clone(), from: from.clone(), until: now_ms + CODE_MS });
-            self.popups.push(PopupKind::Code { code: code.clone(), from, copied: false });
+        if let Some(popup) = Self::code_popup(i) {
+            if let PopupKind::Code { code, from, .. } = &popup {
+                self.offer = Some(Offer { key: i.key(), code: code.clone(), from: from.clone(), until: now_ms + CODE_MS });
+            }
+            self.popups.push(popup);
         } else if allow_popups(rules.popups, rules.suppressed) {
-            self.popups.push(PopupKind::Notification {
-                id: i.id,
-                face: i.face.clone(),
-                app: i.app.clone(),
-                title: i.title.clone(),
-                body: i.body.clone(),
-                aumid: i.aumid.clone(),
-            });
+            self.popups.push(Self::words_popup(i));
         }
     }
 
-    /// The closed island offers its code only while `keep` says so.
-    fn forget_offer(&mut self, keep: impl FnOnce(&Offer) -> bool) {
-        self.offer = self.offer.take().filter(keep);
+    /// The popup of the login code in `i`, if there is one.
+    fn code_popup(i: &NotifItem) -> Option<PopupKind> {
+        let from = if i.title.is_empty() { &i.app } else { &i.title };
+        i.code.as_ref().map(|code| PopupKind::Code { key: i.key(), code: code.clone(), from: from.clone(), copied: false })
     }
 
-    /// Copies the code in message `id`, marked as private, so that neither our
-    /// history nor Windows' keeps it.
-    fn copy_code(&mut self, id: u32, hwnd: windows::Win32::Foundation::HWND) {
+    /// The popup of what `i` says.
+    fn words_popup(i: &NotifItem) -> PopupKind {
+        PopupKind::Notification {
+            key: i.key(),
+            face: i.face.clone(),
+            app: i.app.clone(),
+            title: i.title.clone(),
+            body: i.body.clone(),
+            aumid: i.aumid.clone(),
+        }
+    }
+
+    /// The closed island offers the code of `key` no longer.
+    fn forget_offer(&mut self, key: Key) {
+        self.offer = self.offer.take().filter(|o| !o.key.same_message(key));
+    }
+
+    /// Copies the code in `key`, marked as private, so that neither our history
+    /// nor Windows' keeps it.
+    fn copy_code(&mut self, key: Key, hwnd: windows::Win32::Foundation::HWND) {
         use crate::clipboard::watch::{Payload, write};
-        let Some(code) = self.store.items.iter().find(|i| i.id == id).and_then(|i| i.code.as_deref()) else { return };
+        let Some(code) = self.store.find(key).filter(|i| i.key() == key).and_then(|i| i.code.as_deref()) else { return };
         match write(hwnd, Payload::Text(code), true) {
             Ok(()) => {
-                self.copied = Some((id, tick_ms()));
-                self.forget_offer(|o| o.id != id);
+                self.copied = Some((key, tick_ms()));
+                self.forget_offer(key);
             }
             // Never the code itself.
             Err(e) => crate::log::debug(&format!("copying a login code failed: {e}")),
         }
     }
 
-    /// Whether the code in `id` was copied a moment ago.
-    fn was_copied(&self, id: u32) -> bool {
-        self.copied.is_some_and(|(c, at)| c == id && tick_ms().saturating_sub(at) < COPIED_MS)
+    /// Whether the code in `key` was copied a moment ago.
+    fn was_copied(&self, key: Key) -> bool {
+        self.copied.is_some_and(|(c, at)| c == key && tick_ms().saturating_sub(at) < COPIED_MS)
     }
 
-    /// Opens what `id` is about: where it says itself, or its app. It is then
-    /// read and leaves the list, as in Windows' notification centre (#73).
-    /// False when it isn't there any more.
-    fn open(&mut self, id: u32) -> bool {
-        let Some(i) = self.store.items.iter().find(|i| i.id == id) else { return false };
+    /// Opens what `key` is about, as it was when it was clicked: where it says
+    /// itself, or its app. It is then read and leaves the list, as in Windows'
+    /// notification centre (#73).
+    fn open(&mut self, key: Key) -> Opened {
+        let Some(i) = self.store.items.iter().find(|i| i.id == key.id) else { return Opened::Gone };
+        if i.key() != key {
+            return Opened::Stale;
+        }
         // The link is one anybody can open (`toast::link`), and the app is
         // checked and opened as a shell item, never as a command line.
-        match &i.link {
-            Some(link) => crate::controls::system::open(link),
-            None if !i.aumid.is_empty() => crate::search::running::go_to(&i.aumid, &i.app),
-            None => {}
+        match way(i) {
+            Way::Link(link) => crate::controls::system::open(link),
+            Way::Named(tag) => {
+                let click = Click { key, aumid: i.aumid.clone(), app: i.app.clone(), tag: tag.to_string() };
+                self.pass_on(click, tick_ms());
+                // It stays until the app has it: told that it was taken away, the
+                // app might forget what it was about.
+                return Opened::Yes;
+            }
+            Way::App => crate::search::running::go_to(&i.aumid, &i.app),
+            Way::Nowhere => {}
         }
-        self.dismiss(id);
-        true
+        self.dismiss(key);
+        Opened::Yes
     }
 
-    fn dismiss(&mut self, id: u32) {
-        self.forget_offer(|o| o.id != id);
-        self.unread.remove(&id);
-        self.store.remove(id);
-        self.dismissed.mark(id, tick_ms());
-        if let Some(l) = &self.listener {
-            l.dismiss(id);
+    /// Tells the app of a click, once.
+    fn pass_on(&mut self, click: Click, now_ms: u64) {
+        self.passed.retain(|(_, at)| now_ms.saturating_sub(*at) < PASSED_MS);
+        if self.passed.iter().any(|(c, _)| c.key == click.key) {
+            return;
         }
+        self.passed.push((click.clone(), now_ms));
+        (self.tell)(click);
+    }
+
+    /// The app was told, or couldn't be. What was clicked is read then and leaves
+    /// the list, if it is still the same. Some: the app to go to instead, by its
+    /// id and its name.
+    fn told(&mut self, key: Key, handed: Handed) -> Option<(String, String)> {
+        let at = self.passed.iter().position(|(c, _)| c.key == key)?;
+        let (click, _) = self.passed.remove(at);
+        if handed == Handed::Unknown {
+            return None;
+        }
+        if self.store.find(key).is_some_and(|i| i.key() == key) {
+            self.dismiss(key);
+        }
+        (handed == Handed::No).then_some((click.aumid, click.app))
+    }
+
+    /// Takes this message away, whatever it says by now, but never another one
+    /// that has its number.
+    fn dismiss(&mut self, key: Key) {
+        if self.store.find(key).is_none() {
+            return;
+        }
+        self.forget_offer(key);
+        self.unread.remove(&key.id);
+        self.store.remove(key.id);
+        self.dismissed.mark(key.id, Some(key.from), tick_ms());
+        if let Some(l) = &self.listener {
+            l.dismiss(key);
+        }
+    }
+
+    /// No popups any more from the app this message is from. False: it is gone.
+    fn mute(&mut self, key: Key, muted: &[String]) -> bool {
+        let Some(app) = self.store.find(key).map(|i| i.app.clone()) else { return false };
+        let list = muted_with(muted, &app);
+        if let Err(e) = crate::settings::edit::save_key("notifications", "muted_apps", &crate::settings::edit::toml_array(&list)) {
+            crate::log::debug(&format!("mute failed: {e}"));
+        }
+        true
     }
 
     /// Buttons in the middle of `r`, the first one is meant to be pressed.
@@ -477,6 +639,12 @@ impl NotifPanel {
             hits.push(HitRegion { rect: b, action: Action::Notif(*action), drag: false });
             x += w + GAP;
         }
+    }
+
+    /// The button that `h` pressed, if the pointer is still on it where the
+    /// cards are now.
+    fn let_go_on(&self, h: &Held) -> Option<(Key, Button)> {
+        button_at(&self.cards, h.at.0, h.at.1).filter(|(key, b)| *b == h.on.1 && key.same_message(h.on.0))
     }
 
     /// Why there is no list, and what helps; false when there may be one.
@@ -560,8 +728,8 @@ impl NotifPanel {
 
     /// The button that copies a message's code, at the lower right of its card
     /// `r`. How far left it reaches is left to the words.
-    fn draw_code(&self, p: &mut Painter, r: RectF, id: u32, code: &str, hits: &mut Vec<HitRegion>) -> RectF {
-        let copied = self.was_copied(id);
+    fn draw_code(&self, p: &mut Painter, r: RectF, key: Key, code: &str, hits: &mut Vec<HitRegion>) -> RectF {
+        let copied = self.was_copied(key);
         let st = TextStyle { size: CODE_TEXT, weight: 600, color: p.theme.text, ..TextStyle::default() };
         let words = spaced(code);
         let w = p.text_width(&words, &st).ceil();
@@ -570,25 +738,26 @@ impl NotifPanel {
         p.text(&words, RectF { x: b.x + 11.0, w: w + 2.0, ..b }, &st);
         let ink = if copied { p.theme.good() } else { p.theme.accent };
         p.icon(if copied { GLYPH_COPIED } else { GLYPH_COPY }, RectF { x: b.x + b.w - 24.0, w: 16.0, ..b }, 11.0, ink);
-        hits.push(HitRegion { rect: b, action: Action::Notif(NotifAction::CopyCode(id)), drag: false });
+        hits.push(HitRegion { rect: b, action: Action::Notif(NotifAction::CopyCode(key)), drag: false });
         b
     }
 
     /// Draws one, and says where its code is copied. `on`: with its buttons.
     fn draw_item(&self, p: &mut Painter, r: RectF, it: &NotifItem, on: bool, now: i64, hits: &mut Vec<HitRegion>) -> Option<RectF> {
+        let key = it.key();
         // A card being swiped follows the pointer.
-        let r = match self.swipe.filter(|s| s.id() == it.id) {
+        let r = match self.swipe.filter(|s| s.key().same_message(key)) {
             Some(s) => RectF { x: r.x + s.offset(), ..r },
             None => r,
         };
         p.light_as(RectF { y: r.y + 1.0, h: r.h - 2.0, ..r }, parts::ROW);
-        hits.push(HitRegion { rect: r, action: Action::Notif(NotifAction::Open(it.id)), drag: false });
+        hits.push(HitRegion { rect: r, action: Action::Notif(NotifAction::Open(key)), drag: false });
         // The picture of who wrote it, or the app's own, says who sent it (#24).
         let pic = RectF { x: r.x + 8.0, y: r.y + (r.h - APP_ICON) / 2.0, w: APP_ICON, h: APP_ICON };
         if !app_icons::sender(p, &it.aumid, it.face.as_ref(), pic, pic) {
             parts::letter(p, pic, &it.app);
         }
-        let code = it.code.as_ref().map(|c| self.draw_code(p, r, it.id, c, hits));
+        let code = it.code.as_ref().map(|c| self.draw_code(p, r, key, c, hits));
         let [mute, close] = card_buttons(r);
         let x = pic.x + pic.w + 12.0;
         let w = (mute.x - 6.0 - x).max(0.0);
@@ -611,8 +780,8 @@ impl NotifPanel {
             let age = TextStyle { size: 11.5, color: p.theme.faint(), align: Align::Right, ..TextStyle::default() };
             p.text(&relative_time(now, it.at_ms), RectF { x: mute.x, y: r.y + 8.0, w: r.x + r.w - 8.0 - mute.x, h: 16.0 }, &age);
         }
-        hits.push(HitRegion { rect: mute, action: Action::Notif(NotifAction::Mute(it.id)), drag: false });
-        hits.push(HitRegion { rect: close, action: Action::Notif(NotifAction::Dismiss(it.id)), drag: false });
+        hits.push(HitRegion { rect: mute, action: Action::Notif(NotifAction::Mute(key)), drag: false });
+        hits.push(HitRegion { rect: close, action: Action::Notif(NotifAction::Dismiss(key)), drag: false });
         code
     }
 
@@ -650,7 +819,7 @@ impl NotifPanel {
                     let seen = RectF { y: r.y.max(list.y), h: (r.y + r.h).min(list.y + list.h) - r.y.max(list.y), ..r };
                     let on = pointed.row(seen);
                     let code = self.draw_item(p, r, it, on, now, hits);
-                    cards.push(Card { id: it.id, whole: r, seen, code });
+                    cards.push(Card { key: it.key(), whole: r, seen, code });
                 }
                 y += ITEM_H;
             }
@@ -685,6 +854,7 @@ impl Panel for NotifPanel {
         self.is_open = false;
         self.clear_armed = None;
         self.swipe = None;
+        self.held = None;
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
@@ -720,16 +890,11 @@ impl Panel for NotifPanel {
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Notif(a) = a else { return false };
         match *a {
-            NotifAction::Open(id) => return self.open(id),
-            NotifAction::Dismiss(id) => self.dismiss(id),
-            NotifAction::Mute(id) => {
-                let Some(app) = self.store.items.iter().find(|i| i.id == id).map(|i| i.app.clone()) else { return false };
-                let list = muted_with(&ctx.cfg.notifications.muted_apps, &app);
-                if let Err(e) = crate::settings::edit::save_key("notifications", "muted_apps", &crate::settings::edit::toml_array(&list)) {
-                    crate::log::debug(&format!("mute failed: {e}"));
-                }
-            }
-            NotifAction::CopyCode(id) => self.copy_code(id, ctx.hwnd),
+            // A click on what isn't there like that any more is dealt with too.
+            NotifAction::Open(key) => return self.open(key) != Opened::Gone,
+            NotifAction::Dismiss(key) => self.dismiss(key),
+            NotifAction::Mute(key) => return self.mute(key, &ctx.cfg.notifications.muted_apps),
+            NotifAction::CopyCode(key) => self.copy_code(key, ctx.hwnd),
             NotifAction::CodeTaken => self.offer = None,
             NotifAction::AllowInWindows => {
                 crate::controls::system::open(ACCESS_PAGE);
@@ -765,11 +930,11 @@ impl Panel for NotifPanel {
                 }
                 self.clear_armed = None;
                 self.offer = None;
-                let ids = self.store.clear();
-                self.dismissed.mark_all(ids.iter().copied(), tick_ms());
+                let all = self.store.clear();
+                self.dismissed.mark_all(all.iter().copied(), tick_ms());
                 self.unread.clear();
                 if let Some(l) = &self.listener {
-                    l.dismiss_all(ids);
+                    l.dismiss_all(all);
                 }
             }
         }
@@ -783,11 +948,17 @@ impl Panel for NotifPanel {
                 self.refresh_dnd();
                 true
             }
-            AppEvent::BannerCame => {
+            AppEvent::BannerCame(turn) => {
                 if let Some(l) = &self.listener {
-                    l.look();
+                    l.banner(*turn);
                 }
                 false
+            }
+            AppEvent::NotificationTold { key, handed } => {
+                if let Some((aumid, app)) = self.told(*key, *handed) {
+                    crate::search::running::go_to(&aumid, &app);
+                }
+                true
             }
             AppEvent::Identity(how) if *how != Outcome::Done => {
                 self.access = Access::refused_now();
@@ -830,6 +1001,26 @@ impl Panel for NotifPanel {
         std::mem::take(&mut self.popups)
     }
 
+    /// One that isn't in the list any more stays for its time: it was read
+    /// elsewhere, and a click on it goes to its app.
+    fn fate(&self, k: &PopupKind) -> Fate {
+        let Some(key) = k.message() else { return Fate::Same };
+        let Some(i) = self.store.items.iter().find(|i| i.id == key.id) else { return Fate::Same };
+        if !i.key().same_message(key) {
+            return Fate::Gone;
+        }
+        let now = match k {
+            PopupKind::Code { copied: true, .. } => return Fate::Same,
+            // Without a code there is nothing left to copy.
+            PopupKind::Code { .. } => match Self::code_popup(i) {
+                Some(now) => now,
+                None => return Fate::Gone,
+            },
+            _ => Self::words_popup(i),
+        };
+        if now == *k { Fate::Same } else { Fate::Now(now) }
+    }
+
     /// Until the tick by a copied code is a copy sign again.
     fn tick_ms(&self) -> Option<u32> {
         self.copied.filter(|(_, at)| tick_ms().saturating_sub(*at) < COPIED_MS).map(|_| COPIED_MS as u32 / 4)
@@ -847,11 +1038,15 @@ impl Panel for NotifPanel {
 
     /// A press on a card, not on its buttons, may become a swipe (#73).
     fn on_press(&mut self, x: f32, y: f32, _ctx: &mut Ctx) -> bool {
-        self.swipe = card_at(&self.cards, x, y).map(|c| Swipe::start(c.id, x, y, c.whole.w, self.scroll));
-        self.swipe.is_some()
+        self.swipe = card_at(&self.cards, x, y).map(|c| Swipe::start(c.key, x, y, c.whole.w, self.scroll));
+        self.held = button_at(&self.cards, x, y).map(|on| Held { on, at: (x, y) });
+        self.swipe.is_some() || self.held.is_some()
     }
 
     fn on_press_move(&mut self, x: f32, y: f32) {
+        if let Some(h) = &mut self.held {
+            h.at = (x, y);
+        }
         if let Some(s) = &mut self.swipe {
             s.move_to(x, y);
             if let Some(to) = s.scroll() {
@@ -860,14 +1055,25 @@ impl Panel for NotifPanel {
         }
     }
 
-    fn on_press_end(&mut self, let_go: bool, _ctx: &mut Ctx) -> bool {
+    fn on_press_end(&mut self, let_go: bool, ctx: &mut Ctx) -> bool {
+        if let Some(h) = self.held.take() {
+            match self.let_go_on(&h).filter(|_| let_go) {
+                Some((key, Button::Mute)) => {
+                    self.mute(key, &ctx.cfg.notifications.muted_apps);
+                }
+                Some((key, Button::Close)) => self.dismiss(key),
+                Some((key, Button::Code)) => self.copy_code(key, ctx.hwnd),
+                None => {}
+            }
+            return true;
+        }
         let Some(s) = self.swipe.take() else { return false };
         if let_go {
             match s.end() {
-                Lift::Tap(id) => {
-                    self.open(id);
+                Lift::Tap(key) => {
+                    self.open(key);
                 }
-                Lift::Dismiss(id) => self.dismiss(id),
+                Lift::Dismiss(key) => self.dismiss(key),
                 Lift::Back => {}
             }
         }
@@ -879,7 +1085,7 @@ impl Panel for NotifPanel {
     }
 }
 
-fn now_unix_ms() -> i64 {
+pub(super) fn now_unix_ms() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
 }
 
@@ -916,6 +1122,11 @@ mod tests {
         NotifItem { id, app: app.into(), title: format!("t{id}"), at_ms: id as i64, ..NotifItem::default() }
     }
 
+    /// The message `id` as the list has it.
+    fn key(panel: &NotifPanel, id: u32) -> Key {
+        panel.store.items.iter().find(|i| i.id == id).expect("in the list").key()
+    }
+
     fn with_code(id: u32, app: &str, title: &str, code: &str) -> NotifItem {
         NotifItem { title: title.into(), body: format!("Your code is {code}"), code: Some(code.into()), ..n(id, app) }
     }
@@ -943,39 +1154,67 @@ mod tests {
         let whole = RectF { x: 0.0, y: 80.0, w: 400.0, h: 60.0 };
         let seen = RectF { y: 100.0, h: 40.0, ..whole };
         let code = RectF { x: 300.0, y: 115.0, w: 90.0, h: 19.0 };
-        let cards = [Card { id: 7, whole, seen, code: Some(code) }];
+        let cards = [Card { key: Key::nth(7), whole, seen, code: Some(code) }];
         let [mute, close] = card_buttons(whole);
         assert!(close.y + close.h > seen.y, "the close button still shows");
         assert_eq!(card_at(&cards, close.x + 5.0, seen.y + 2.0), None);
         assert_eq!(card_at(&cards, mute.x + 5.0, seen.y + 2.0), None);
-        assert_eq!(card_at(&cards, 50.0, 120.0).map(|c| c.id), Some(7));
+        assert_eq!(card_at(&cards, 50.0, 120.0).map(|c| c.key.id), Some(7));
         assert_eq!(card_at(&cards, 50.0, 85.0), None, "hidden under the header");
         assert_eq!(card_at(&cards, 310.0, 120.0), None, "a click on the code copies it");
+        let on = |x, y| button_at(&cards, x, y).map(|(_, b)| b);
+        assert_eq!((on(close.x + 5.0, seen.y + 2.0), on(mute.x + 5.0, seen.y + 2.0), on(310.0, 120.0)), (Some(Button::Close), Some(Button::Mute), Some(Button::Code)));
+        assert_eq!((on(close.x + 5.0, whole.y + 6.0), on(50.0, 120.0)), (None, None), "under the header, or on the words");
+    }
+
+    #[test]
+    fn a_press_counts_for_the_message_it_began_on_though_the_list_moves() {
+        let mut panel = panel_for_test();
+        list(&mut panel, &[n(1, "A"), n(2, "B")], 0, &ON);
+        let row = |i: f32| RectF { x: 0.0, y: i * ITEM_H, w: 400.0, h: ITEM_H };
+        let card = |key, i| Card { key, whole: row(i), seen: row(i), code: None };
+        let (one, two) = (key(&panel, 1), key(&panel, 2));
+        panel.cards = vec![card(two, 0.0), card(one, 1.0)];
+        let close = card_buttons(row(0.0))[1];
+        let at = (close.x + 5.0, close.y + 5.0);
+        let held = Held { on: button_at(&panel.cards, at.0, at.1).unwrap(), at };
+        assert_eq!(panel.let_go_on(&held), Some((two, Button::Close)));
+        assert_eq!(panel.let_go_on(&Held { at: (50.0, 20.0), ..held }), None, "let go beside it");
+        // Another message comes above it, and its cross is under the pointer now.
+        list(&mut panel, &[n(1, "A"), n(2, "B"), n(3, "C")], 10, &ON);
+        panel.cards = vec![card(key(&panel, 3), 0.0), card(two, 1.0), card(one, 2.0)];
+        assert_eq!(panel.let_go_on(&held), None);
+        // A press on the words opens the one it began on, wherever that is now.
+        let press = Swipe::start(two, 50.0, 20.0, 400.0, 0.0);
+        assert_eq!(press.end(), Lift::Tap(two));
+        assert_eq!(panel.open(two), Opened::Yes);
+        assert_eq!(ids(&panel), [1, 3]);
     }
 
     #[test]
     fn scrolled_cards_are_clipped_to_the_list_so_clear_all_keeps_clicks() {
         use crate::ui::hit::hit_test;
+        let open = |id| Action::Notif(NotifAction::Open(Key::nth(id)));
         let clear = RectF { x: 300.0, y: 10.0, w: 80.0, h: 24.0 };
         let list = RectF { x: 0.0, y: 40.0, w: 400.0, h: 120.0 };
         let mut hits = vec![
             HitRegion { rect: clear, action: Action::Notif(NotifAction::DismissAll), drag: false },
             // Partially scrolled under the header (overlaps `clear`).
-            HitRegion { rect: RectF { x: 0.0, y: 10.0, w: 400.0, h: 60.0 }, action: Action::Notif(NotifAction::Open(1)), drag: false },
-            HitRegion { rect: RectF { x: 320.0, y: 14.0, w: 24.0, h: 24.0 }, action: Action::Notif(NotifAction::Mute(1)), drag: false },
-            HitRegion { rect: RectF { x: 350.0, y: 14.0, w: 24.0, h: 24.0 }, action: Action::Notif(NotifAction::Dismiss(1)), drag: false },
+            HitRegion { rect: RectF { x: 0.0, y: 10.0, w: 400.0, h: 60.0 }, action: open(1), drag: false },
+            HitRegion { rect: RectF { x: 320.0, y: 14.0, w: 24.0, h: 24.0 }, action: Action::Notif(NotifAction::Mute(Key::nth(1))), drag: false },
+            HitRegion { rect: RectF { x: 350.0, y: 14.0, w: 24.0, h: 24.0 }, action: Action::Notif(NotifAction::Dismiss(Key::nth(1))), drag: false },
             // Completely above / below the list.
-            HitRegion { rect: RectF { x: 0.0, y: 0.0, w: 400.0, h: 30.0 }, action: Action::Notif(NotifAction::Open(2)), drag: false },
-            HitRegion { rect: RectF { x: 0.0, y: 170.0, w: 400.0, h: 40.0 }, action: Action::Notif(NotifAction::Open(3)), drag: false },
+            HitRegion { rect: RectF { x: 0.0, y: 0.0, w: 400.0, h: 30.0 }, action: open(2), drag: false },
+            HitRegion { rect: RectF { x: 0.0, y: 170.0, w: 400.0, h: 40.0 }, action: open(3), drag: false },
             // Partially extending past the bottom of the list.
-            HitRegion { rect: RectF { x: 0.0, y: 140.0, w: 400.0, h: 50.0 }, action: Action::Notif(NotifAction::Open(4)), drag: false },
+            HitRegion { rect: RectF { x: 0.0, y: 140.0, w: 400.0, h: 50.0 }, action: open(4), drag: false },
         ];
         clip_list_hits(&mut hits, 1, list);
         assert_eq!(hit_test(&hits, 340.0, 20.0).map(|h| &h.action), Some(&Action::Notif(NotifAction::DismissAll)));
-        assert_eq!(hit_test(&hits, 50.0, 50.0).map(|h| &h.action), Some(&Action::Notif(NotifAction::Open(1))));
-        assert!(!hits.iter().any(|h| matches!(h.action, Action::Notif(NotifAction::Mute(1) | NotifAction::Dismiss(1)))));
-        assert!(!hits.iter().any(|h| matches!(h.action, Action::Notif(NotifAction::Open(2 | 3)))));
-        let bottom = hits.iter().find(|h| h.action == Action::Notif(NotifAction::Open(4))).unwrap();
+        assert_eq!(hit_test(&hits, 50.0, 50.0).map(|h| &h.action), Some(&open(1)));
+        assert!(!hits.iter().any(|h| matches!(h.action, Action::Notif(NotifAction::Mute(_) | NotifAction::Dismiss(_)))));
+        assert!(!hits.iter().any(|h| h.action == open(2) || h.action == open(3)));
+        let bottom = hits.iter().find(|h| h.action == open(4)).unwrap();
         assert_eq!(bottom.rect.y, 140.0);
         assert_eq!(bottom.rect.h, 20.0);
     }
@@ -987,7 +1226,7 @@ mod tests {
         list(&mut panel, &[n(1, "A"), n(2, "A"), n(3, "A")], 10, &ON);
         assert_eq!(panel.unread.len(), 3);
         // Opened from its popup, or read elsewhere: nothing left to look for.
-        assert!(panel.open(3));
+        assert_eq!(panel.open(key(&panel, 3)), Opened::Yes);
         assert_eq!(panel.unread.len(), 2);
         list(&mut panel, &[n(2, "A")], 20, &ON);
         assert_eq!(panel.unread, HashSet::from([2]));
@@ -1014,7 +1253,7 @@ mod tests {
     #[test]
     fn only_new_unmuted_items_pop_up() {
         let items = [n(1, "Mail"), n(2, "Mail"), n(3, "Spam")];
-        let got = new_popups(&HashSet::from([1]), &items, &["spam".to_string()], true, &|_| true);
+        let got = new_popups(&HashSet::from([items[0].key().whose()]), &items, &["spam".to_string()], true, &|_| true);
         assert_eq!(got.iter().map(|i| i.id).collect::<Vec<_>>(), [2]);
     }
 
@@ -1023,6 +1262,24 @@ mod tests {
         let items = [n(1, "Mail"), n(2, "Chat")];
         let got = new_popups(&HashSet::new(), &items, &[], true, &|i: &NotifItem| i.app != "Chat");
         assert_eq!(got.iter().map(|i| i.id).collect::<Vec<_>>(), [1]);
+    }
+
+    #[test]
+    fn a_banner_of_windows_is_expected_for_what_is_new_or_sent_again() {
+        let mut before = NotifStore::default();
+        for i in [n(1, "Mail"), n(2, "Mail"), n(3, "Mail"), n(4, "Mail")] {
+            before.upsert(i);
+        }
+        let now = [
+            n(1, "Mail"),
+            NotifItem { title: "Updated".into(), ..n(2, "Mail") },
+            NotifItem { at_ms: 99, ..n(3, "Mail") },
+            n(4, "Chat"),
+            n(5, "Mail"),
+            n(6, "Quiet"),
+        ];
+        let got = with_banners(&before, &now, &HashSet::from([1, 2, 3, 4, 5]));
+        assert_eq!(got.iter().map(|i| i.id).collect::<Vec<_>>(), [2, 3, 4, 5]);
     }
 
     #[test]
@@ -1068,14 +1325,16 @@ mod tests {
 
     #[test]
     fn a_login_code_is_offered_instead_of_its_message_and_even_in_do_not_disturb() {
-        let code = |from: &str| PopupKind::Code { code: "482913".into(), from: from.into(), copied: false };
+        let code = |i: &NotifItem, from: &str| PopupKind::Code { key: i.key(), code: "482913".into(), from: from.into(), copied: false };
+        let bank = with_code(1, "Phone", "Bank", "482913");
         for rules in [ON, Rules { suppressed: true, ..ON }, Rules { popups: false, ..ON }] {
             let mut panel = panel_for_test();
-            assert_eq!(list(&mut panel, &[with_code(1, "Phone", "Bank", "482913")], 1_000, &rules), [code("Bank")]);
-            assert_eq!(panel.offer.as_ref().map(|o| (o.id, o.until)), Some((1, 1_000 + CODE_MS)));
+            assert_eq!(list(&mut panel, &[bank.clone()], 1_000, &rules), [code(&bank, "Bank")]);
+            assert_eq!(panel.offer.as_ref().map(|o| (o.key, o.until)), Some((bank.key(), 1_000 + CODE_MS)));
         }
         // Without a title, the app says where it is from.
-        assert_eq!(list(&mut panel_for_test(), &[with_code(1, "Phone", "", "482913")], 0, &ON), [code("Phone")]);
+        let bare = with_code(1, "Phone", "", "482913");
+        assert_eq!(list(&mut panel_for_test(), &[bare.clone()], 0, &ON), [code(&bare, "Phone")]);
         // Not wanted, or from an app that is muted.
         let mut panel = panel_for_test();
         let off = list(&mut panel, &[with_code(1, "Phone", "Bank", "482913")], 0, &Rules { codes: false, ..ON });
@@ -1097,7 +1356,7 @@ mod tests {
         let line = panel.closed_line().expect("on the closed island");
         assert_eq!((line.title.as_str(), line.detail.as_str()), ("482 913", "Bank"));
         assert!(panel.closed_line_ms().is_some_and(|ms| ms > 0 && u64::from(ms) <= CODE_MS));
-        panel.dismiss(1);
+        panel.dismiss(bank.key());
         assert_eq!((panel.closed_line(), panel.closed_line_ms()), (None, None));
 
         // Read on the phone, so Windows takes it away.
@@ -1150,9 +1409,139 @@ mod tests {
     #[test]
     fn a_message_that_is_gone_cant_be_opened() {
         let mut panel = panel_for_test();
-        assert!(!panel.open(5), "the popup then goes to the app itself");
-        list(&mut panel, &[n(5, "")], 0, &ON);
-        assert!(panel.open(5) && panel.store.items.is_empty(), "opened, so read");
+        let five = n(5, "");
+        assert_eq!(panel.open(five.key()), Opened::Gone, "the popup then goes to the app itself");
+        list(&mut panel, &[five.clone()], 0, &ON);
+        assert_eq!((panel.open(five.key()), panel.store.items.len()), (Opened::Yes, 0), "opened, so read");
+    }
+
+    #[test]
+    fn a_changed_toast_with_the_same_id_refreshes_once() {
+        let of = |words: &str, at_ms| NotifItem { title: words.into(), at_ms, ..n(7, "A") };
+        let mut panel = panel_for_test();
+        let first = list(&mut panel, &[of("v1", 1)], 0, &ON);
+        let [shown] = &first[..] else { panic!("one popup") };
+        // The words change while the popup is there: it says so, and no other comes.
+        for turn in 0..2 {
+            assert!(list(&mut panel, &[of("v2", 2)], 10_000 + turn, &ON).is_empty());
+            assert_eq!((panel.unread.len(), panel.store.items.len(), panel.store.items[0].title.as_str()), (1, 1, "v2"));
+        }
+        let Fate::Now(now) = panel.fate(shown) else { panic!("it says something else now") };
+        assert_eq!((now.message(), panel.fate(&now)), (Some(of("v2", 2).key()), Fate::Same));
+        // The time alone changes nothing on it, and what was read stays read.
+        panel.unread.clear();
+        assert!(list(&mut panel, &[of("v2", 9)], 20_000, &ON).is_empty());
+        assert_eq!((panel.fate(&now), panel.unread.len()), (Fate::Same, 0));
+        // Whoever clicks what stood there before gets nothing he didn't click.
+        assert_eq!((panel.open(of("v1", 1).key()), panel.store.items.len()), (Opened::Stale, 1));
+    }
+
+    #[test]
+    fn a_stale_popup_cannot_open_or_dismiss_another_sender() {
+        let (a, b) = (n(7, "A"), n(7, "B"));
+        let mut panel = panel_for_test();
+        let of_a = list(&mut panel, &[a.clone()], 0, &ON);
+        let of_b = list(&mut panel, &[b.clone()], 10_000, &ON);
+        assert_eq!((of_a.len(), of_b.len()), (1, 1), "another sender's is new");
+        assert_eq!((panel.fate(&of_a[0]), panel.fate(&of_b[0])), (Fate::Gone, Fate::Same));
+        assert_eq!(panel.open(a.key()), Opened::Stale);
+        panel.dismiss(a.key());
+        assert_eq!((panel.store.items.clone(), panel.unread.clone()), (vec![b.clone()], HashSet::from([7])), "still there to be read");
+        // Seen before, it is no reason to say that the other one was.
+        panel.unread.clear();
+        list(&mut panel, &[a], 20_000, &ON);
+        assert_eq!(panel.unread, HashSet::from([7]));
+        // Nor does what was dismissed keep the other one out.
+        panel.dismiss(key(&panel, 7));
+        assert_eq!(list(&mut panel, &[b], 30_000, &ON).len(), 1);
+    }
+
+    fn from_chat(id: u32, tag: &str) -> NotifItem {
+        NotifItem { aumid: "com.example.chat".into(), tag: Some(tag.into()), ..n(id, "Chat") }
+    }
+
+    /// A panel whose apps only write down which click they were told of.
+    fn panel_with_ear() -> (NotifPanel, std::rc::Rc<std::cell::RefCell<Vec<Click>>>) {
+        let heard = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let ear = heard.clone();
+        (NotifPanel { tell: Box::new(move |c| ear.borrow_mut().push(c)), ..panel_for_test() }, heard)
+    }
+
+    #[test]
+    fn a_protocol_link_wins_over_an_electron_tag() {
+        let i = NotifItem { link: Some("https://example.com/".into()), ..from_chat(1, "8412") };
+        assert_eq!(way(&i), Way::Link("https://example.com/"));
+        assert_eq!(way(&NotifItem { link: None, ..i.clone() }), Way::Named("8412"));
+        assert_eq!(way(&NotifItem { link: None, tag: None, ..i.clone() }), Way::App);
+        assert_eq!(way(&NotifItem { link: None, aumid: String::new(), ..i }), Way::Nowhere, "nobody to be told");
+    }
+
+    #[test]
+    fn a_click_on_a_named_message_is_passed_on_once_and_then_it_is_read() {
+        let (mut panel, heard) = panel_with_ear();
+        let (one, two) = (from_chat(1, "8411"), from_chat(2, "8412"));
+        list(&mut panel, &[one.clone(), two.clone()], 0, &ON);
+        // Twice in a row, on the popup or the row.
+        assert_eq!((panel.open(two.key()), panel.open(two.key())), (Opened::Yes, Opened::Yes));
+        assert_eq!(heard.take(), [Click { key: two.key(), aumid: two.aumid.clone(), app: "Chat".into(), tag: "8412".into() }]);
+        assert_eq!(ids(&panel), [1, 2], "there until the app has it");
+        assert_eq!(panel.told(two.key(), Handed::Yes), None);
+        assert_eq!((ids(&panel), panel.told(two.key(), Handed::No)), (vec![1], None), "and one answer is all");
+        // One that isn't told is gone to as before.
+        panel.open(one.key());
+        assert_eq!(panel.told(one.key(), Handed::No), Some(("com.example.chat".into(), "Chat".into())));
+        assert!(ids(&panel).is_empty());
+        // Where nobody knows, nothing more happens; who clicks once more means it.
+        list(&mut panel, &[one.clone()], 10_000, &ON);
+        heard.take();
+        panel.dismissed = DismissTracker::default();
+        list(&mut panel, &[one.clone()], 10_001, &ON);
+        panel.open(one.key());
+        assert_eq!((panel.told(one.key(), Handed::Unknown), ids(&panel)), (None, vec![1]));
+        panel.open(one.key());
+        assert_eq!(heard.borrow().len(), 2);
+    }
+
+    #[test]
+    fn a_late_activation_cannot_dismiss_a_replacement() {
+        let first = from_chat(7, "8411");
+        for next in [from_chat(7, "8412"), NotifItem { aumid: "com.example.mail".into(), ..from_chat(7, "1") }, NotifItem { body: "One more line".into(), ..first.clone() }] {
+            for handed in [Handed::Yes, Handed::No, Handed::Unknown] {
+                let (mut panel, _) = panel_with_ear();
+                list(&mut panel, &[first.clone()], 0, &ON);
+                panel.open(first.key());
+                list(&mut panel, &[next.clone()], 10, &ON);
+                let instead = panel.told(first.key(), handed);
+                assert_eq!(instead.is_some(), handed == Handed::No, "the app is still gone to, if it wasn't told");
+                assert_eq!(panel.store.items, [next.clone()], "nobody has read this one");
+            }
+        }
+    }
+
+    #[test]
+    fn an_app_that_hangs_can_be_clicked_again_after_a_while() {
+        let (mut panel, heard) = panel_with_ear();
+        let click = || Click { key: Key::nth(1), aumid: "com.example.chat".into(), app: "Chat".into(), tag: "8411".into() };
+        for at in [0, 500, PASSED_MS - 1] {
+            panel.pass_on(click(), at);
+        }
+        assert_eq!(heard.borrow().len(), 1);
+        panel.pass_on(click(), PASSED_MS);
+        assert_eq!((heard.borrow().len(), panel.passed.len()), (2, 1));
+    }
+
+    #[test]
+    fn a_code_that_changes_is_the_one_that_is_offered() {
+        let of = |code: &str| with_code(1, "Phone", "Bank", code);
+        let mut panel = panel_for_test();
+        let now = tick_ms();
+        let popups = list(&mut panel, &[of("482913")], now, &ON);
+        assert!(list(&mut panel, &[of("550011")], now + 10, &ON).is_empty());
+        assert_eq!(panel.closed_line().map(|l| l.title).as_deref(), Some("550 011"));
+        assert!(matches!(panel.fate(&popups[0]), Fate::Now(PopupKind::Code { code, copied: false, .. }) if code == "550011"));
+        // No code any more: nothing to copy.
+        list(&mut panel, &[NotifItem { title: "Bank".into(), body: "Thank you".into(), ..n(1, "Phone") }], now + 20, &ON);
+        assert_eq!((panel.closed_line(), panel.fate(&popups[0])), (None, Fate::Gone));
     }
 
     #[test]

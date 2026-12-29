@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	Durch die Apps auf dem Dock, mit Pfeiltasten und Eingabe
+in front	im Vordergrund
+wants attention	braucht Aufmerksamkeit
+{} unread	{} ungelesen

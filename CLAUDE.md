@@ -2,7 +2,7 @@
 
 A Dynamic Island at the top of the screen, a dock in the place of Windows'
 taskbar, and a Start, a Search and an Alt+Tab of its own, for Windows 11 and 10.
-One Rust program of about 4 MB: no framework, no web view.
+One Rust program of about 5 MB: no framework, no web view.
 
 **Halong** is two programs made into one: **PixelPerch** 1.4.2 (MIT) is the frame,
 **Smooth** 0.6.0 (GPL-3.0) gives it its glass, its movement and some features.
@@ -32,7 +32,8 @@ $env:NP_HOME='D:\try'; .\halong.exe      # a second copy with its own data (src\
 - `#[ignore]`d tests touch the real PC. Only those called `picture_...` are safe to run.
 - `NP_HOME`: nothing goes to the registry, no keys are taken, the dock is only drawn over the taskbar.
   It must be a whole path; with `try` or `.\try` the program ends at once.
-- `scripts\release.ps1` and `store.ps1` stop at once: they belong to the original project.
+- `scripts\release.ps1` makes a release of Halong: tests, the setup and its signature; with `-Publish` it goes to GitHub.
+  `store.ps1` stops at once: it belongs to the original project.
 
 ## Where things are
 
@@ -50,7 +51,7 @@ $env:NP_HOME='D:\try'; .\halong.exe      # a second copy with its own data (src\
 | `src/ai/` | besides the tiles: what is left of the AI plans: `read` (files), `own` (addresses), `limits` (the one thread, and the words), `cards`, `claude_line` (Claude Code's status line) |
 | `src/popups/`, `preview/`, `switcher/` | short popups, the important ones first (`PopupKind::rank`); Space on a file; Alt+Tab |
 | `src/widgets/` | also: `timer` (one for the whole program, focus too), `weather` (one thread for tab, dock and island), `github` |
-| `src/taskbar/` | the dock: `layout` (which cells share an island), `islands` (Smooth's look), `gauges`, `grow` (the window of a panel that grows out of an island), `tip` (names under the pointer), `spring` (icons that move), `touch` (light at the edge), `haul` and `landing` (a window pulled out by its preview), `passing` (the keyboard for what was started); `launcher/` is Start, which is Search too (`layout` says where everything is, `draw` paints it, `sheet` puts it on the glass, `menus`, `host` opens it), `tray/` the icons by the clock |
+| `src/taskbar/` | the dock: `layout` (which cells share an island), `islands` (Smooth's look), `gauges`, `grow` (the window of a panel that grows out of an island), `tip` (names under the pointer), `clicks` (where the button of the mouse went down), `hover` (what a pointer at rest is on when the dock changes under it), `spring` (icons that move), `touch` (light at the edge), `haul` and `landing` (a window pulled out by its preview), `follow` (what Windows tells of windows, taken in whole and drawn once), `passing` (the keyboard for what was started); `launcher/` is Start, which is Search too (`layout` says where everything is, `draw` paints it, `sheet` puts it on the glass, `menus`, `host` opens it), `tray/` the icons by the clock |
 | `src/settings/` | the Settings window: `pages` (every row there is), `model` (what a row can be), `view` (draws it), `window` (mouse, keys, writing); rows that draw themselves are in `more/` (`Block`) |
 | `src/calendar/typed.rs` | dates and times typed in other languages; the words are in `crates/core/src/lang`, how they go together in its `quickadd` |
 | `src/sqlite.rs` | reading other programs' databases with Windows' own SQLite |
@@ -114,6 +115,7 @@ Smooth has the line `//! From Smooth (GPL-3.0-only), changed since.`
 - `Lang::file` is the joined text: a line number in a test's message counts from the main file on.
 - The words of notifications are read from Windows' own list (`notifications/database.rs`): the official calls for them can end the program
   on some builds, which nothing can catch, so they are only used through `official::guarded`.
+- A notification is named by its `Key` (`notifications/store.rs`), never by its number: Windows may give that to another one.
 - A sign without words needs a name for screen readers: `access/names.rs`, or `Painter::call` where it is drawn. What is typed in a
   password box (`Field::secret`) is never logged, copied or told; of a `ControlAction` that fails only its kind is logged. A tab's test for it: `names::check::read`.
 - One box of the island can take the keyboard over from another: ask `field::before` for the window that had it before, not the box.

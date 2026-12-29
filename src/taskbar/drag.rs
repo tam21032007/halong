@@ -1,23 +1,35 @@
 //! Dragging app buttons, tray icons and what stands beside them along the dock
 //! to put them in another order. The others make way as the pointer passes them.
 //! Pinned apps, tray icons, gauges and Windows' signs keep their new order for
-//! good; the rest, until they close.
+//! good; the rest, until they close. Only letting go of the button keeps it: after
+//! Esc, or when something takes the pointer away, all is as it was. So it is when an
+//! app is let go of beyond the line between pinned apps and the others, where the
+//! pointer says that it can't be: nothing is pinned or unpinned by dragging.
 //!
 //! On islands a whole island hangs on the pointer (that of the apps by Start's
 //! mark), above the others; with Ctrl it is the one sign, as on a long dock.
 
-use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, VK_CONTROL};
-use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXDRAG};
+use windows::Win32::Foundation::HWND;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, GetCapture, ReleaseCapture, SetCapture, VIRTUAL_KEY, VK_CONTROL, VK_MENU, VK_SHIFT};
+use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, IDC_ARROW, IDC_NO, KillTimer, LoadCursorW, SM_CXDRAG, SetCursor, SetTimer};
 
 use super::Host;
 use super::bar::BarHit;
+use super::clicks::Press;
+use super::haul::esc_pressed;
+use super::tasks::Group;
 use super::tray::order_key;
-use crate::config::{StatusItem, normalize_status_order};
+use crate::config::{StatusItem, TaskbarCfg, normalize_status_order};
 use crate::layout::RectF;
+use crate::settings::edit::toml_array;
+
+/// Looks for Esc while something is dragged, on the window it is dragged in.
+pub(super) const TIMER_DRAG: usize = 25;
+const LOOK_MS: u32 = 60;
 
 /// What is held.
 #[derive(Clone, PartialEq, Debug)]
-enum What {
+pub(super) enum What {
     /// An app, by its group's key.
     App(String),
     /// A tray icon, by its order key.
@@ -29,13 +41,70 @@ enum What {
     Island(Vec<StatusItem>, f32),
 }
 
-/// A button held down, and dragged once the pointer has moved enough.
-pub(super) struct Press {
-    /// The dock (index), and where it was pressed (px).
-    bar: usize,
-    what: What,
-    at: (i32, i32),
-    dragging: bool,
+/// The order that something is dragged in.
+#[derive(Clone, PartialEq, Debug)]
+pub(super) enum Order {
+    /// The pins, as they are in the settings.
+    Pins(Vec<String>),
+    /// Apps that aren't pinned: nobody but `TaskList` knows it.
+    Apps,
+    Tray(Vec<String>),
+    Status(Vec<StatusItem>),
+}
+
+/// How a drag ends.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(super) enum Ending {
+    /// The button came up: what was dragged stays there.
+    LetGo,
+    /// Esc, another window has the pointer, or the dock is made anew.
+    BrokenOff,
+}
+
+impl Ending {
+    /// The setting that is written, and its value, for a drag that found the order `was`
+    /// and leaves it as it is `now`.
+    pub fn writes(self, was: &Order, now: &Order) -> Option<(&'static str, String)> {
+        if self == Ending::BrokenOff || was == now {
+            return None;
+        }
+        match (was, now) {
+            (_, Order::Pins(list)) => Some(("pinned", toml_array(list))),
+            (_, Order::Tray(list)) => Some(("tray_order", toml_array(list))),
+            (Order::Status(was), Order::Status(now)) => {
+                let now = normalize_status_order(now);
+                let names: Vec<String> = now.iter().map(|i| name_of(*i).to_string()).collect();
+                (normalize_status_order(was) != now).then(|| ("status_order", toml_array(&names)))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// The settings as they are but for a drag that found the order `was`.
+fn without_drag(cfg: &TaskbarCfg, was: &Order) -> TaskbarCfg {
+    let mut cfg = cfg.clone();
+    match was {
+        Order::Pins(list) => cfg.pinned = Some(list.clone()),
+        Order::Apps => {}
+        Order::Tray(list) => cfg.tray_order = list.clone(),
+        Order::Status(list) => cfg.status_order = list.clone(),
+    }
+    cfg
+}
+
+/// Which of `now` stands where once those still there of `was` stand as they did, and
+/// what has come since follows them.
+pub(super) fn back_in_order<T: PartialEq>(was: &[T], now: &[T]) -> Vec<usize> {
+    let mut left: Vec<usize> = (0..now.len()).collect();
+    let mut way = Vec::with_capacity(now.len());
+    for w in was {
+        if let Some(k) = left.iter().position(|i| now[*i] == *w) {
+            way.push(left.remove(k));
+        }
+    }
+    way.extend(left);
+    way
 }
 
 /// A whole island comes along only after this (DIP): Start's mark is clicked in a
@@ -146,13 +215,30 @@ pub fn tray_order_after(dock: &[String], more: &[String], before: &[String], in_
     all
 }
 
-/// A press on an icon in the "^" flyout: which, where (px), and whether it
-/// is being dragged.
-#[derive(Clone, Copy)]
-pub(super) struct FlyoutPress {
-    icon: usize,
-    at: (i32, i32),
-    dragging: bool,
+/// What becomes of the row of apps while one is dragged.
+#[derive(Clone, PartialEq, Debug)]
+enum Step {
+    /// It stands where the pointer is.
+    Stays,
+    /// Pinned apps stay in front of the others: it can't go there.
+    Blocked,
+    /// The pin in this place goes to that one: places among all pins, of which a dock
+    /// may show only some.
+    Pin(usize, usize),
+    /// It goes where the app with this key is; neither is pinned.
+    App(String),
+}
+
+/// The app `key` is dragged, and the pointer is over button `to` of the `groups` the
+/// dock shows.
+fn step(groups: &[Group], key: &str, to: usize) -> Step {
+    let (Some(from), Some(target)) = (groups.iter().position(|g| g.key == key), groups.get(to)) else { return Step::Stays };
+    match (groups[from].pin, target.pin) {
+        _ if from == to => Step::Stays,
+        (Some(a), Some(b)) => Step::Pin(a, b),
+        (None, None) => Step::App(target.key.clone()),
+        _ => Step::Blocked,
+    }
 }
 
 /// `list` with the item at `from` moved to `to`.
@@ -165,55 +251,85 @@ pub fn moved<T: Clone>(list: &[T], from: usize, to: usize) -> Vec<T> {
     v
 }
 
+/// The pointer says that something can't be let go of there. Nobody else changes it
+/// while a window of ours holds it (`SetCapture`).
+fn show_pointer(blocked: bool) {
+    unsafe {
+        if let Ok(c) = LoadCursorW(None, if blocked { IDC_NO } else { IDC_ARROW }) {
+            SetCursor(Some(c));
+        }
+    }
+}
+
 impl Host {
-    /// The button went down on the "^" flyout's icon `icon`, at `at` (px).
-    pub(super) fn flyout_press(&mut self, icon: Option<usize>, at: (i32, i32)) {
-        self.flyout_press = icon.map(|icon| FlyoutPress { icon, at, dragging: false });
-    }
-
-    /// The pointer moved in the "^" flyout with the button down, over icon
-    /// `over`; whether a drag is on.
-    pub(super) fn flyout_drag(&mut self, hwnd: windows::Win32::Foundation::HWND, at: (i32, i32), over: Option<usize>) -> bool {
+    /// Whether what is pressed in this window hangs on the pointer, which is now at `at`
+    /// (client px): from some way off it does. `Some(true)`: from this moment on.
+    fn hangs(&mut self, hwnd: HWND, at: (i32, i32), scale: f32) -> Option<bool> {
+        let p = self.clicks.now().filter(|p| p.window == hwnd.0 as isize)?;
+        let what = p.what.clone()?;
+        if p.is_drag() {
+            return Some(false);
+        }
         let far = unsafe { GetSystemMetrics(SM_CXDRAG) }.max(4) * 2;
-        let Some(mut p) = self.flyout_press else { return false };
-        if !p.dragging {
-            if (at.0 - p.at.0).abs().max((at.1 - p.at.1).abs()) < far {
-                return false;
-            }
-            p.dragging = true;
-            unsafe {
-                SetCapture(hwnd);
-            }
-            self.tip.hide();
+        let far = if matches!(what, What::Island(..)) { far.max((ISLAND_DRAG * scale) as i32) } else { far };
+        if (at.0 - p.at.0).abs().max((at.1 - p.at.1).abs()) < far {
+            return None;
         }
-        if let Some(to) = over.filter(|to| *to != p.icon) {
-            self.move_tray_icon(true, p.icon, to);
-            p.icon = to;
-        }
-        self.flyout_press = Some(p);
-        true
-    }
-
-    /// The button came up in the "^" flyout; whether it ends a drag (and so
-    /// isn't a click).
-    pub(super) fn flyout_release(&mut self) -> bool {
-        let Some(_) = self.flyout_press.take().filter(|p| p.dragging) else { return false };
+        let was = self.order_of(&what);
+        self.clicks.hang(was);
+        // An earlier press doesn't count.
+        esc_pressed();
         unsafe {
-            let _ = ReleaseCapture();
+            SetCapture(hwnd);
+            SetTimer(Some(hwnd), TIMER_DRAG, LOOK_MS, None);
         }
-        self.save_tray_order();
-        true
+        self.tip.hide();
+        Some(true)
     }
 
-    pub(super) fn save_tray_order(&self) {
-        self.save("tray_order", &crate::settings::edit::toml_array(&self.cfg.tray_order));
+    /// The order that `what` is about to be dragged in.
+    fn order_of(&mut self, what: &What) -> Order {
+        match what {
+            What::App(key) if self.tasks.groups().iter().any(|g| g.key == *key && g.pin.is_some()) => Order::Pins(self.cfg.pinned.clone().unwrap_or_default()),
+            What::App(_) => {
+                self.tasks.hold_order();
+                Order::Apps
+            }
+            What::Tray(_) => Order::Tray(self.cfg.tray_order.clone()),
+            What::Status(_) | What::Island(..) => Order::Status(self.cfg.status_order.clone()),
+        }
     }
 
-    pub(super) fn on_press(&mut self, i: usize, x: i32, y: i32) {
-        let what = match self.bars[i].hit(x, y) {
-            Some(BarHit::Task(g)) => self.bar_groups(i).get(g).map(|g| What::App(g.key.clone())),
-            Some(BarHit::Tray(k)) => self.tray_view.shown.get(k).map(|ic| What::Tray(order_key(ic))),
-            Some(hit) => {
+    /// The same order as it is now.
+    fn order_now(&self, was: &Order) -> Order {
+        match was {
+            Order::Pins(_) => Order::Pins(self.cfg.pinned.clone().unwrap_or_default()),
+            Order::Apps => Order::Apps,
+            Order::Tray(_) => Order::Tray(self.cfg.tray_order.clone()),
+            Order::Status(_) => Order::Status(self.cfg.status_order.clone()),
+        }
+    }
+
+    /// The pointer moved in the "^" flyout with the button down on an icon, and is over
+    /// icon `over`.
+    pub(super) fn flyout_drag(&mut self, hwnd: HWND, at: (i32, i32), over: Option<usize>) {
+        if self.hangs(hwnd, at, 1.0).is_none() {
+            return;
+        }
+        let Some(What::Tray(key)) = self.clicks.now().and_then(|p| p.what.as_ref()) else { return };
+        let from = self.tray_view.more.iter().position(|ic| order_key(ic) == *key);
+        if let (Some(from), Some(to)) = (from, over) {
+            self.move_tray_icon(true, from, to);
+        }
+    }
+
+    /// What of dock `i` comes along when it is pressed on `hit`, at `x` (client px),
+    /// and pulled.
+    pub(super) fn can_drag(&self, i: usize, hit: BarHit, x: i32) -> Option<What> {
+        match hit {
+            BarHit::Task(g) => self.bar_groups(i).get(g).map(|g| What::App(g.key.clone())),
+            BarHit::Tray(k) => self.tray_view.shown.get(k).map(|ic| What::Tray(order_key(ic))),
+            hit => {
                 let alone = !self.bars[i].is_islands() || crate::ui::focus::is_held(VK_CONTROL);
                 let island = || {
                     let (g, from) = self.bars[i].island_begins(hit)?;
@@ -222,41 +338,27 @@ impl Host {
                 };
                 if alone || hit == BarHit::Search { item_of(hit).map(What::Status) } else { island() }
             }
-            None => None,
-        };
-        self.press = what.map(|what| Press { bar: i, what, at: (x, y), dragging: false });
+        }
     }
 
     /// Whether a whole island hangs on the pointer: that isn't over any icon then.
     pub(super) fn drags_island(&self) -> bool {
-        matches!(self.press, Some(Press { what: What::Island(..), dragging: true, .. }))
+        self.clicks.now().is_some_and(|p| p.is_drag() && matches!(p.what, Some(What::Island(..))))
     }
 
     /// Whether something of dock `i` is being dragged: it stays out for that.
     pub(super) fn drags_on(&self, i: usize) -> bool {
-        self.press.as_ref().is_some_and(|p| p.dragging && p.bar == i)
+        self.clicks.now().is_some_and(|p| p.is_drag() && p.window == self.bars[i].hwnd.0 as isize)
     }
 
     /// The pointer moved with the button down; whether a drag is on.
     pub(super) fn on_drag(&mut self, i: usize, x: i32, y: i32) -> bool {
-        let far = unsafe { GetSystemMetrics(SM_CXDRAG) }.max(4) * 2;
-        let scale = self.bars[i].monitor.scale;
-        let Some(p) = self.press.as_mut().filter(|p| p.bar == i) else { return false };
-        let far = if matches!(p.what, What::Island(..)) { far.max((ISLAND_DRAG * scale) as i32) } else { far };
-        if !p.dragging {
-            if (x - p.at.0).abs().max((y - p.at.1).abs()) < far {
-                return false;
-            }
-            p.dragging = true;
-            let hwnd = self.bars[i].hwnd;
-            unsafe {
-                SetCapture(hwnd);
-            }
-            self.tip.hide();
+        let Some(begins) = self.hangs(self.bars[i].hwnd, (x, y), self.bars[i].monitor.scale) else { return false };
+        if begins {
             self.close_peek();
             self.close_panels();
             self.bars[i].press(None, &self.theme);
-            if matches!(self.press, Some(Press { what: What::Island(..), .. })) {
+            if self.drags_island() {
                 self.move_lens(i, None);
             }
         }
@@ -265,7 +367,7 @@ impl Host {
     }
 
     fn drag_to(&mut self, i: usize, x: i32, y: i32) {
-        let Some(what) = self.press.as_ref().map(|p| p.what.clone()) else { return };
+        let Some(what) = self.clicks.now().and_then(|p| p.what.clone()) else { return };
         let vertical = self.side.is_vertical();
         let pos = if vertical { y } else { x } as f32 / self.bars[i].monitor.scale;
         let key = match what {
@@ -277,25 +379,20 @@ impl Host {
             What::Status(item) => return self.drag_item_to(i, item, pos, vertical),
             What::Island(items, grip) => return self.drag_island_to(i, &items, x as f32 - grip),
         };
-        let groups = self.bar_groups(i);
         let Some(to) = slot_at(&self.bars[i].parts.tasks, pos - self.bars[i].apps_aside(), vertical) else { return };
-        let Some(from) = groups.iter().position(|g| g.key == key) else { return };
-        let Some(target) = groups.get(to).filter(|_| to != from).cloned() else { return };
-        match (groups[from].pin, target.pin) {
-            (Some(a), Some(b)) => {
-                let list = self.cfg.pinned.clone().unwrap_or_default();
-                self.cfg.pinned = Some(moved(&list, a, b));
-                // Pins without an app of their own are told apart by place.
-                if groups.iter().any(|g| g.key.starts_with("pin:")) {
-                    self.icons.clear();
-                }
+        let step = step(&self.bar_groups(i), &key, to);
+        if self.clicks.block(step == Step::Blocked) {
+            show_pointer(step == Step::Blocked);
+        }
+        match step {
+            Step::Stays | Step::Blocked => return,
+            Step::Pin(a, b) => {
+                self.cfg.pinned = Some(moved(&self.cfg.pinned.clone().unwrap_or_default(), a, b));
                 // The same pins in another order: nothing to read again, which
                 // could hold up the drag at every step (#183).
                 self.tasks.move_pin(a, b);
             }
-            (None, None) => self.tasks.move_group(&key, &target.key),
-            // Pinned apps stay in front of the rest.
-            _ => return,
+            Step::App(target) => self.tasks.move_group(&key, &target),
         }
         self.redraw_all();
         self.set_hover(i, Some(BarHit::Task(to)));
@@ -345,36 +442,88 @@ impl Host {
         self.redraw_all();
     }
 
-    /// The button came up, or the drag was broken off. Whether it ends a
-    /// drag (and so isn't a click).
-    pub(super) fn end_press(&mut self) -> bool {
-        self.bars.iter_mut().for_each(super::bar::Bar::put_down);
-        self.bars.iter_mut().for_each(|b| b.carry_island(None));
-        let Some(p) = self.press.take().filter(|p| p.dragging) else { return false };
+    /// What hangs on the pointer is let go of. `p` is over already (`Clicks::take`), or
+    /// giving the pointer back would end it once more.
+    pub(super) fn end_drag(&mut self, p: Press, how: Ending) {
+        let hwnd = HWND(p.window as *mut _);
         unsafe {
-            let _ = ReleaseCapture();
-        }
-        match p.what {
-            What::Tray(_) => self.save_tray_order(),
-            What::Status(_) | What::Island(..) => {
-                let names: Vec<String> = normalize_status_order(&self.cfg.status_order).into_iter().map(|i| name_of(i).to_string()).collect();
-                self.save("status_order", &crate::settings::edit::toml_array(&names));
-            }
-            What::App(key) => {
-                if self.tasks.groups().iter().any(|g| g.key == key && g.pin.is_some())
-                    && let Some(list) = self.cfg.pinned.clone()
-                {
-                    self.save("pinned", &crate::settings::edit::toml_array(&list));
-                }
+            let _ = KillTimer(Some(hwnd), TIMER_DRAG);
+            // Another window may have it by now.
+            if GetCapture() == hwnd {
+                let _ = ReleaseCapture();
             }
         }
-        true
+        if p.blocked {
+            show_pointer(false);
+        }
+        let Some(was) = p.was else { return };
+        if let Some((key, value)) = how.writes(&was, &self.order_now(&was)) {
+            self.save(key, &value);
+        }
+        match how {
+            Ending::LetGo => self.tasks.keep_order(),
+            Ending::BrokenOff => self.put_back(was),
+        }
+        // Now it swings into its place, wherever that is.
+        for b in &mut self.bars {
+            b.put_down();
+            b.carry_island(None);
+        }
+        // Something else may be under the pointer: its next move says what.
+        if how == Ending::BrokenOff
+            && let Some(i) = self.bar_index(hwnd)
+        {
+            self.set_hover(i, None);
+        }
+    }
+
+    /// Everything is where it was before the drag, but for what has come or gone since.
+    fn put_back(&mut self, was: Order) {
+        if was != Order::Apps && was == self.order_now(&was) {
+            return;
+        }
+        match was {
+            Order::Pins(was) => {
+                let now = self.cfg.pinned.clone().unwrap_or_default();
+                let way = back_in_order(&was, &now);
+                self.cfg.pinned = Some(way.iter().filter_map(|i| now.get(*i).cloned()).collect());
+                self.tasks.order_pins(&way);
+                self.redraw_all();
+            }
+            Order::Apps => {
+                self.tasks.put_order_back();
+                self.redraw_all();
+            }
+            Order::Tray(was) => {
+                self.cfg.tray_order = was;
+                self.refresh_tray();
+                self.refresh_overflow();
+                self.redraw_tray_bars();
+            }
+            Order::Status(was) => self.take_order(was),
+        }
+    }
+
+    /// Whether a drag goes on with these settings: they are what they were when it began.
+    /// So does the next one when the settings come back that the last one has written.
+    pub(super) fn drag_goes_on(&self, cfg: &TaskbarCfg) -> bool {
+        self.clicks.now().and_then(|p| p.was.as_ref()).is_some_and(|was| without_drag(&self.cfg, was) == *cfg)
+    }
+
+    /// Esc by itself breaks a drag off. Where the hook runs it takes the key
+    /// (`numkeys`); this is for a copy without one, and for keys no hook is told of.
+    pub(super) fn on_drag_timer(&mut self) {
+        let held = |k: &VIRTUAL_KEY| unsafe { GetAsyncKeyState(i32::from(k.0)) } < 0;
+        if esc_pressed() && ![VK_CONTROL, VK_MENU, VK_SHIFT].iter().any(held) {
+            self.break_off_drag();
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::taskbar::tasks::{PinKeys, TaskList};
 
     #[test]
     fn the_pointer_is_always_over_some_button() {
@@ -441,6 +590,123 @@ mod tests {
             let c = crate::config::parse(&format!("[taskbar]\nstatus_order = [\"{}\"]", name_of(item))).unwrap();
             assert_eq!(c.taskbar.status_order, [item]);
         }
+    }
+
+    #[test]
+    fn a_broken_off_drag_leaves_what_came_and_went_meanwhile() {
+        let back = |was: &str, now: &str| {
+            let now: Vec<char> = now.chars().collect();
+            back_in_order(&was.chars().collect::<Vec<_>>(), &now).into_iter().map(|i| now[i]).collect::<String>()
+        };
+        assert_eq!(back("abc", "bca"), "abc");
+        assert_eq!(back("abc", "bda"), "abd", "c has gone, d is new");
+        assert_eq!((back("abc", ""), back("", "ba")), (String::new(), "ba".into()));
+        assert_eq!(back("aba", "baa"), "aba", "one that is there twice stays there twice");
+    }
+
+    /// Pins as a drag has them: the list in the settings, and what the dock knows of it.
+    struct Pins {
+        list: Vec<String>,
+        tasks: TaskList,
+        hidden: Vec<String>,
+    }
+
+    impl Pins {
+        /// Those in `named` say which app they are, the others nothing at all.
+        fn new(all: &str, named: &str, hidden: &str) -> Pins {
+            let list: Vec<String> = all.chars().map(String::from).collect();
+            let keys = list.iter().map(|p| PinKeys { aumid: named.contains(p.as_str()).then(|| p.clone()), exe: None }).collect();
+            let mut tasks = TaskList::new();
+            tasks.set_pins(keys, &list);
+            let hidden = tasks.groups().iter().filter(|g| hidden.contains(&list[g.pin.unwrap()])).map(|g| g.key.clone()).collect();
+            Pins { list, tasks, hidden }
+        }
+
+        fn shown(&self) -> Vec<Group> {
+            crate::taskbar::tasks::without_hidden(self.tasks.groups(), &self.hidden)
+        }
+
+        /// What the buttons open, one after the other.
+        fn row(&self) -> String {
+            self.shown().iter().map(|g| self.list[g.pin.unwrap()].as_str()).collect()
+        }
+
+        /// As `Host::drag_to` does it, with the key the press has had all the time.
+        fn drag(&mut self, key: &str, to: usize) {
+            if let Step::Pin(a, b) = step(&self.shown(), key, to) {
+                self.list = moved(&self.list, a, b);
+                self.tasks.move_pin(a, b);
+            }
+        }
+
+        /// As `Host::put_back`.
+        fn cancel(&mut self, was: &[String]) {
+            let way = back_in_order(was, &self.list);
+            self.list = way.iter().map(|i| self.list[*i].clone()).collect();
+            self.tasks.order_pins(&way);
+        }
+    }
+
+    #[test]
+    fn a_positional_pin_survives_two_moves() {
+        // None of them names an app; then one does.
+        for named in ["", "y"] {
+            let mut p = Pins::new("xyz", named, "");
+            let (was, x) = (p.list.clone(), p.shown()[0].key.clone());
+            p.drag(&x, 1);
+            assert_eq!(p.row(), "yxz", "{named:?}");
+            p.drag(&x, 2);
+            assert_eq!((p.row().as_str(), p.list.concat().as_str()), ("yzx", "yzx"), "{named:?}: it is still x");
+            p.cancel(&was);
+            assert_eq!((p.row().as_str(), p.list.concat().as_str()), ("xyz", "xyz"), "{named:?}");
+        }
+        // One between them isn't on the dock, and stays among the pins.
+        let mut p = Pins::new("xhyz", "h", "h");
+        let (was, x) = (p.list.clone(), p.shown()[0].key.clone());
+        assert_eq!(p.row(), "xyz");
+        p.drag(&x, 1);
+        p.drag(&x, 2);
+        assert_eq!((p.row().as_str(), p.list.concat().as_str()), ("yzx", "hyzx"));
+        p.cancel(&was);
+        assert_eq!((p.row().as_str(), p.list.concat().as_str()), ("xyz", "xhyz"));
+    }
+
+    #[test]
+    fn pin_boundary_is_symmetric() {
+        let g = |key: &str, pin| Group { key: key.into(), pin, windows: vec![1], flashing: false };
+        let row = [g("p", Some(0)), g("q", Some(1)), g("a", None), g("b", None)];
+        assert_eq!((step(&row, "q", 2), step(&row, "a", 1)), (Step::Blocked, Step::Blocked), "either way");
+        assert_eq!((step(&row, "p", 3), step(&row, "b", 0)), (Step::Blocked, Step::Blocked));
+        // Back among its own it goes on, and where it stands is no line.
+        assert_eq!((step(&row, "q", 0), step(&row, "a", 3)), (Step::Pin(1, 0), Step::App("b".into())));
+        assert_eq!((step(&row, "q", 1), step(&row, "a", 2)), (Step::Stays, Step::Stays));
+        // Nobody is there, or the app has closed meanwhile.
+        assert_eq!((step(&row, "q", 9), step(&row, "gone", 1)), (Step::Stays, Step::Stays));
+    }
+
+    #[test]
+    fn a_new_order_is_written_once_it_is_another_one() {
+        let order = |first: &[StatusItem]| Order::Status(first.to_vec());
+        assert_eq!(Ending::LetGo.writes(&order(&[]), &order(&crate::config::DEFAULT_STATUS_ORDER)), None, "the usual order, written out");
+        let (key, value) = Ending::LetGo.writes(&order(&[]), &order(&[Clock, Apps])).unwrap();
+        assert!(key == "status_order" && value.starts_with(r#"["clock", "apps""#), "{value}");
+        assert_eq!(Ending::BrokenOff.writes(&order(&[]), &order(&[Clock, Apps])), None);
+        assert_eq!(Ending::LetGo.writes(&Order::Apps, &Order::Apps), None, "apps that aren't pinned: until they close");
+    }
+
+    #[test]
+    fn what_the_last_drag_wrote_does_not_end_the_next() {
+        let v = |s: &str| s.chars().map(String::from).collect::<Vec<_>>();
+        // "a" went to the end and was written; now "b" is on its way there too.
+        let written = TaskbarCfg { pinned: Some(v("bca")), ..TaskbarCfg::default() };
+        let now = TaskbarCfg { pinned: Some(v("cba")), ..written.clone() };
+        assert_eq!(without_drag(&now, &Order::Pins(v("bca"))), written, "it goes on");
+        assert_ne!(without_drag(&now, &Order::Pins(v("bca"))), TaskbarCfg { zoom: !written.zoom, ..written.clone() });
+        let tray = TaskbarCfg { tray_order: v("yx"), ..written.clone() };
+        assert_eq!(without_drag(&tray, &Order::Tray(Vec::new())), written);
+        let status = TaskbarCfg { status_order: vec![Clock, Apps], ..written.clone() };
+        assert_eq!(without_drag(&status, &Order::Status(written.status_order.clone())), written);
+        assert_eq!(without_drag(&written, &Order::Apps), written);
     }
 
     #[test]

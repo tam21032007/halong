@@ -30,6 +30,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{BOOL, PCWSTR, Result, w};
 
 use super::geometry::{self, Side};
+use super::peekbar::Watch;
 use crate::config::{Rgba, Theme};
 use crate::layout::{RectF, RectI};
 use crate::log;
@@ -56,7 +57,8 @@ const COLS: usize = 4;
 /// Down a side there is less room across.
 const ROWS_ASIDE: usize = 4;
 const DOCK_GAP: f32 = 10.0;
-/// Between the popup and the far end of the screen.
+/// Between the popup and the far end of the screen, above a dock along the bottom with
+/// what that takes; down a side half of it, as its window ends there.
 const FAR: f32 = 80.0;
 const RADIUS: f32 = 24.0;
 const CARD_RADIUS: f32 = 15.0;
@@ -116,10 +118,14 @@ impl Card {
     }
 }
 
-/// `n` cards along the dock, more rows of them below, and the popup's size. With
+/// How many of `n` cards stand side by side where there is room enough.
+fn columns(n: usize, vertical: bool) -> usize {
+    if vertical { n.div_ceil(ROWS_ASIDE) } else { n.min(COLS) }.max(1)
+}
+
+/// `n` cards in so many columns, more rows of them below, and the popup's size. With
 /// `keys` there is a row under them for those of a player.
-pub fn cards(n: usize, vertical: bool, keys: bool) -> (Vec<Card>, (f32, f32)) {
-    let cols = if vertical { n.div_ceil(ROWS_ASIDE) } else { n.min(COLS) }.max(1);
+pub fn cards(n: usize, cols: usize, keys: bool) -> (Vec<Card>, (f32, f32)) {
     let apart = ((STEP.0 - CARD.0) / 2.0, (STEP.1 - CARD.1) / 2.0);
     let card = |i: usize| Card::at(PAD + (i % cols) as f32 * STEP.0 + apart.0, PAD + (i / cols) as f32 * STEP.1 + apart.1);
     let (w, h) = (2.0 * PAD + cols as f32 * STEP.0, 2.0 * PAD + n.div_ceil(cols) as f32 * STEP.1);
@@ -141,10 +147,33 @@ pub(super) fn offers(p: &Player, b: PlayerButton) -> bool {
     }
 }
 
-/// Whether `n` previews fit on a screen with this `room` (DIP).
-pub fn fits(n: usize, vertical: bool, keys: bool, room: (f32, f32)) -> bool {
-    let (_, (w, h)) = cards(n, vertical, keys);
-    n > 0 && w + 2.0 * DOCK_GAP <= room.0 && h + FAR <= room.1
+/// In how many columns `n` previews fit beside their button at `anchor` (px on the
+/// screen, which is there too). Down a side only what the button leaves free counts, and
+/// where they would be too high more of them stand side by side. `None`: there is no
+/// room, and a list has to do.
+fn columns_that_fit(n: usize, keys: bool, side: Side, anchor: RectI, screen: RectI, scale: f32) -> Option<usize> {
+    let px = |v: f32| (v * scale).round() as i32;
+    let vertical = side.is_vertical();
+    let usual = columns(n, vertical);
+    let wide = match side {
+        Side::Left => screen.right - px(FAR / 2.0) - anchor.right - px(DOCK_GAP),
+        Side::Right => anchor.left - px(DOCK_GAP) - screen.left - px(FAR / 2.0),
+        Side::Top | Side::Bottom => screen.width() - 2 * px(DOCK_GAP),
+    };
+    let most = if vertical { n.min(COLS).max(usual) } else { usual };
+    (usual..=most).filter(|_| n > 0).find(|cols| {
+        let (_, (w, h)) = cards(n, *cols, keys);
+        px(w) <= wide && px(h + FAR) <= screen.height()
+    })
+}
+
+/// Whether there is room for them.
+pub fn fits(of: &PeekOf) -> bool {
+    fit(of).is_some()
+}
+
+fn fit(of: &PeekOf) -> Option<usize> {
+    columns_that_fit(of.windows.len(), of.player.is_some(), of.side, of.anchor, of.monitor.rect, of.monitor.scale)
 }
 
 /// A picture `src` large, whole, in the middle of `area`; never enlarged.
@@ -304,9 +333,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 /// The previews on screen.
 pub struct Peek {
     pub hwnd: HWND,
-    /// Whose windows these are (a group key), and from which bar.
+    /// Whose windows these are (a group key), and from which dock (its window): the
+    /// number of that can be another's by the time it is asked for.
     pub key: String,
-    pub bar: usize,
+    pub dock: HWND,
     /// The button it hangs from (screen px).
     pub anchor: RectI,
     /// Where it is, or is going (screen px).
@@ -319,9 +349,11 @@ pub struct Peek {
     /// Where that was (client px).
     pub press_at: (i32, i32),
     pub failed_close: Option<usize>,
+    /// It has just been drawn, with everything as it is now (`Host::show`).
+    pub fresh: bool,
     pub tracking: bool,
-    /// Looks in a row that found the pointer elsewhere.
-    pub away: u32,
+    /// Whether the pointer is still at them.
+    pub watch: Watch,
     cards: Vec<Card>,
     /// How large it is (DIP).
     size: (f32, f32),
@@ -342,7 +374,7 @@ pub struct Peek {
 /// What to show and where.
 pub struct PeekOf<'a> {
     pub key: &'a str,
-    pub bar: usize,
+    pub dock: HWND,
     pub anchor: RectI,
     pub monitor: &'a MonitorInfo,
     pub side: Side,
@@ -354,7 +386,8 @@ pub struct PeekOf<'a> {
 /// large they are (DIP).
 fn place(of: &PeekOf) -> (RectI, Vec<Card>, (f32, f32)) {
     let s = of.monitor.scale;
-    let (cards, size) = cards(of.windows.len(), of.side.is_vertical(), of.player.is_some());
+    let cols = fit(of).unwrap_or_else(|| columns(of.windows.len(), of.side.is_vertical()));
+    let (cards, size) = cards(of.windows.len(), cols, of.player.is_some());
     let (w, h) = ((size.0 * s).round() as i32, (size.1 * s).round() as i32);
     (geometry::beside(of.anchor, w, h, of.monitor.rect, (DOCK_GAP * s).round() as i32, of.side), cards, size)
 }
@@ -411,7 +444,7 @@ impl Peek {
         let peek = Peek {
             hwnd,
             key: of.key.to_string(),
-            bar: of.bar,
+            dock: of.dock,
             anchor: of.anchor,
             rect,
             live: of.windows.iter().map(|h| !super::winwatch::is_minimised(*h)).collect(),
@@ -421,8 +454,9 @@ impl Peek {
             pressed: None,
             press_at: (0, 0),
             failed_close: None,
+            fresh: false,
             tracking: false,
-            away: 0,
+            watch: Watch::new(of.dock),
             cards,
             size,
             visual,
@@ -439,7 +473,7 @@ impl Peek {
     /// The same glass goes on to another app: draw that right after this. False: it
     /// can't, as that is on another dock.
     pub fn turn(&mut self, of: PeekOf) -> Result<bool> {
-        if of.bar != self.bar || of.monitor.scale != self.scale {
+        if of.dock != self.dock || of.monitor.scale != self.scale {
             return Ok(false);
         }
         // They can't travel with it.
@@ -449,7 +483,7 @@ impl Peek {
         self.origin = springs_from(self.rect, of.anchor, self.window);
         self.live = of.windows.iter().map(|h| !super::winwatch::is_minimised(*h)).collect();
         (self.key, self.anchor, self.windows, self.player) = (of.key.to_string(), of.anchor, of.windows, of.player);
-        (self.hover, self.pressed, self.failed_close, self.away) = (None, None, None, 0);
+        (self.hover, self.pressed, self.failed_close, self.watch) = (None, None, None, Watch::new(of.dock));
         self.visual.set_highlight_now(None, 0.0, Rgba(0, 0, 0, 0))?;
         self.visual.turn_page(&self.dev, self.rect.width() as f32, self.rect.height() as f32)?;
         self.visual.goes(Move::Follow);
@@ -458,6 +492,16 @@ impl Peek {
         self.clip(self.rect.union(&was));
         self.arrives_after(spring::way_takes(Move::Follow).mul_f32(super::pace()));
         Ok(true)
+    }
+
+    /// Its button is there now. False: the glass has to go along, with `turn`.
+    pub fn hangs_from(&mut self, anchor: RectI, monitor: &MonitorInfo, side: Side) -> bool {
+        let of = PeekOf { key: &self.key, dock: self.dock, anchor, monitor, side, windows: self.windows.clone(), player: self.player.clone() };
+        if place(&of).0 != self.rect {
+            return false;
+        }
+        (self.anchor, self.origin) = (anchor, springs_from(self.rect, anchor, self.window));
+        true
     }
 
     fn arrives_after(&self, time: Duration) {
@@ -638,27 +682,72 @@ pub(super) mod pictures {
 mod tests {
     use super::*;
 
+    /// `n` cards as they stand where there is room enough.
+    fn usual(n: usize, vertical: bool, keys: bool) -> (Vec<Card>, (f32, f32)) {
+        cards(n, columns(n, vertical), keys)
+    }
 
     #[test]
     fn cards_stand_four_in_a_row_with_more_rows_below() {
-        let (v, size) = cards(6, false, false);
+        let (v, size) = usual(6, false, false);
         assert_eq!(size, (964.0, 372.0));
         assert_eq!((v[3].rect.y, v[4].rect.x, v[4].rect.y), (v[0].rect.y, v[0].rect.x, v[0].rect.y + 176.0));
         assert_eq!((v[0].rect.x, v[0].picture.w, v[0].picture.h), (13.0, 214.0, 128.0));
         assert!(v.windows(2).all(|c| c[1].rect.x >= c[0].rect.x + c[0].rect.w || c[1].rect.y >= c[0].rect.y + c[0].rect.h));
         // One is as wide as one, and down a side they stand below each other.
-        assert_eq!(cards(1, false, false).1, (256.0, 196.0));
-        assert_eq!((cards(3, true, false).1, cards(5, true, false).1.0), ((256.0, 548.0), 492.0));
+        assert_eq!(usual(1, false, false).1, (256.0, 196.0));
+        assert_eq!((usual(3, true, false).1, usual(5, true, false).1.0), ((256.0, 548.0), 492.0));
+    }
+
+    /// The columns of previews on a screen this large, over a button in the middle of a
+    /// dock along the bottom, or down the left side.
+    fn columns_on((w, h): (i32, i32), n: usize, keys: bool, side: Side) -> Option<usize> {
+        let screen = RectI { left: 0, top: 0, right: w, bottom: h };
+        let anchor = if side == Side::Bottom { RectI { left: w / 2, top: h - 50, right: w / 2 + 40, bottom: h - 10 } } else { RectI { left: 20, top: h / 2, right: 60, bottom: h / 2 + 40 } };
+        columns_that_fit(n, keys, side, anchor, screen, 1.0)
     }
 
     #[test]
     fn too_many_previews_do_not_fit() {
-        let laptop = (1536.0, 864.0);
-        assert!(fits(16, false, false, laptop) && !fits(17, false, false, laptop));
-        assert!(fits(8, true, false, laptop));
-        assert!(!fits(0, false, false, laptop));
+        let laptop = (1536, 864);
+        let fits = |n, side| columns_on(laptop, n, false, side).is_some();
+        assert!(fits(16, Side::Bottom) && !fits(17, Side::Bottom));
+        assert!(fits(8, Side::Left));
+        assert!(!fits(0, Side::Bottom));
         // A player's keys count too.
-        assert!(fits(12, false, false, (1536.0, 630.0)) && !fits(12, false, true, (1536.0, 630.0)));
+        assert!(columns_on((1536, 630), 12, false, Side::Bottom).is_some() && columns_on((1536, 630), 12, true, Side::Bottom).is_none());
+    }
+
+    #[test]
+    fn vertical_previews_leave_the_anchor_free() {
+        // An upright screen: nine would reach over their button, and no more than four
+        // stand below each other, so there is a list.
+        let upright = (760, 1000);
+        assert_eq!(columns_on(upright, 9, false, Side::Left), None);
+        assert_eq!(columns_on(upright, 8, false, Side::Left), Some(2));
+        assert_eq!(columns_on((1536, 1000), 9, false, Side::Left), Some(3), "with room it is as before");
+        // Too high for one column, but not for two; a player's keys can make it so.
+        assert_eq!((columns_on((1536, 864), 4, false, Side::Left), columns_on((1536, 600), 4, false, Side::Left)), (Some(1), Some(2)));
+        assert_eq!((columns_on((1536, 640), 3, false, Side::Left), columns_on((1536, 640), 3, true, Side::Left)), (Some(1), Some(2)));
+        // Along the bottom the button isn't in the way.
+        assert_eq!((columns_on(upright, 3, false, Side::Bottom), columns_on((1536, 600), 4, false, Side::Bottom)), (Some(3), Some(4)));
+    }
+
+    #[test]
+    fn right_edge_uses_its_own_monitor() {
+        // Upright and at 125 %, left of the main screen and higher than it.
+        let screen = RectI { left: -950, top: -200, right: 0, bottom: 1050 };
+        let monitor = MonitorInfo { id: "left".into(), rect: screen, scale: 1.25, primary: false };
+        let left = RectI { left: -925, top: 400, right: -875, bottom: 450 };
+        let right = RectI { left: -75, right: -25, ..left };
+        for (side, anchor) in [(Side::Left, left), (Side::Right, right)] {
+            let of = |n: isize| PeekOf { key: "a", dock: HWND::default(), anchor, monitor: &monitor, side, windows: (0..n).collect(), player: None };
+            assert!(!fits(&of(9)) && fits(&of(8)), "{side:?}");
+            let (r, cards, _) = place(&of(8));
+            assert!(r.right <= anchor.left || r.left >= anchor.right, "{side:?}: {r:?} lies on the button");
+            assert!(r.left >= screen.left && r.right <= screen.right && r.top >= screen.top && r.bottom <= screen.bottom, "{side:?}: {r:?}");
+            assert_eq!(cards.len(), 8);
+        }
     }
 
     fn player(can_previous: bool, can_toggle: bool, can_next: bool) -> Player {
@@ -668,7 +757,7 @@ mod tests {
     #[test]
     fn keys_get_a_row_only_with_a_player_and_touch_no_card() {
         for vertical in [false, true] {
-            let ((c, small), (same, large)) = (cards(2, vertical, false), cards(2, vertical, true));
+            let ((c, small), (same, large)) = (usual(2, vertical, false), usual(2, vertical, true));
             assert_eq!((c, small.0, small.1 + KEYS_H), (same.clone(), large.0, large.1));
             for k in keys_in(large) {
                 assert!(same.iter().all(|c| k.y >= c.rect.y + c.rect.h) && k.y + k.h <= large.1 - PAD, "{k:?}");
@@ -679,7 +768,7 @@ mod tests {
 
     #[test]
     fn only_a_key_the_player_takes_can_be_pressed() {
-        let (c, size) = cards(1, false, true);
+        let (c, size) = usual(1, false, true);
         let mid = |r: RectF| (r.x + r.w / 2.0, r.y + r.h / 2.0);
         let at = |p: &Player, i: usize| {
             let (x, y) = mid(keys_in(size)[i]);
@@ -697,7 +786,7 @@ mod tests {
     fn a_card_alone_starts_at_its_corner() {
         let c = Card::alone();
         assert_eq!((c.rect.x, c.rect.y, c.rect.w, c.rect.h), (0.0, 0.0, CARD.0, CARD.1));
-        assert!(c.title.w > cards(1, false, false).0[0].title.w, "with room where the button was");
+        assert!(c.title.w > usual(1, false, false).0[0].title.w, "with room where the button was");
     }
 
     /// Previews with and without a player's keys, and one on its way over the
@@ -708,7 +797,7 @@ mod tests {
         use crate::ui::painter::shot;
         for (name, theme) in pictures::themes() {
             for (n, vertical) in [(2, false), (6, false), (1, true)] {
-                let (c, size) = cards(n, vertical, true);
+                let (c, size) = usual(n, vertical, true);
                 shot::take(&format!("peek-{name}-{n}"), size.0 as u32, size.1 as u32, |p| {
                     let p = &mut shot::as_if(p, &theme);
                     pictures::glass(p, RectF { x: 0.0, y: 0.0, w: size.0, h: size.1 }, RADIUS);
@@ -741,7 +830,7 @@ mod tests {
 
     #[test]
     fn the_close_button_is_its_own_part_of_a_card() {
-        let (c, _) = cards(2, true, false);
+        let (c, _) = usual(2, true, false);
         let mid = |r: RectF| (r.x + r.w / 2.0, r.y + r.h / 2.0);
         let (x, y) = mid(c[1].close);
         assert_eq!(hit(&c, None, x, y), Some(PeekHit::Close(1)));

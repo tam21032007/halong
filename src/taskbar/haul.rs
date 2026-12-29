@@ -14,7 +14,7 @@ use windows::Win32::Foundation::{COLORREF, HANDLE, HWND, LPARAM, LRESULT, POINT,
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::SystemServices::{MK_LBUTTON, MK_MBUTTON, MK_RBUTTON};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, ReleaseCapture, SetCapture, VK_ESCAPE, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, GetCapture, ReleaseCapture, SetCapture, VK_ESCAPE, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, GetCursorPos, HWND_TOPMOST, KillTimer, LWA_ALPHA, RegisterClassExW, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW,
     SetLayeredWindowAttributes, SetPropW, SetTimer, SetWindowPos, WM_CAPTURECHANGED, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WNDCLASSEXW,
@@ -154,7 +154,7 @@ fn pointer() -> Option<(i32, i32)> {
 
 /// Whether Esc was pressed since this was last asked. The keyboard belongs to
 /// another program, so nobody tells us.
-fn esc_pressed() -> bool {
+pub(super) fn esc_pressed() -> bool {
     unsafe { GetAsyncKeyState(i32::from(VK_ESCAPE.0)) != 0 }
 }
 
@@ -167,8 +167,8 @@ impl Host {
     /// and the pointer has left there: the window comes along.
     pub(super) fn take_window(&mut self, k: usize, at: (i32, i32)) {
         let Some(p) = &self.peek else { return };
-        let (Some(&win), Some(card), Some(b)) = (p.windows.get(k), p.card_on_screen(k), self.bars.get(p.bar)) else { return };
-        let (bar, dock, scale) = (p.bar, b.hwnd, p.scale());
+        let (Some(&win), Some(card), Some(bar)) = (p.windows.get(k), p.card_on_screen(k), self.bar_index(p.dock)) else { return };
+        let (b, dock, scale) = (&self.bars[bar], p.dock, p.scale());
         let grip = (p.rect.left + at.0 - card.left, p.rect.top + at.1 - card.top);
         let home = home_of(p.rect, b.monitor.rect, self.side);
         let title = self.tasks.window(win).map(|w| w.title.clone()).unwrap_or_default();
@@ -249,6 +249,19 @@ impl Host {
                 self.tip.hide();
                 // It may be on another screen now.
                 self.refresh_hiding();
+            }
+        }
+    }
+
+    /// The docks are about to be others: nothing is carried any more, and nothing looks
+    /// after it.
+    pub(super) fn drop_haul(&mut self) {
+        let Some(h) = self.haul.take() else { return };
+        ON.set(false);
+        unsafe {
+            let _ = KillTimer(Some(h.dock), TIMER_HAUL);
+            if GetCapture() == h.dock {
+                let _ = ReleaseCapture();
             }
         }
     }

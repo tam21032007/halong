@@ -105,6 +105,17 @@ Less memory and less CPU come first here. What was found to cost a lot
   what that took: the device is made without them (`render/device.rs`).
 - **Surfaces share large pictures**, and a small one that stays keeps all of
   its picture. What comes and goes is made on `RenderDevice::apart`.
+- **All drawings of a device share the driver's memory**, which hardly shrinks: one
+  opening of Start left 13 to 22 MB, a visit to Settings 4 to 7. So these two have a
+  device of their own (`RenderDevice::own`), let go of 20 seconds after Start has
+  closed and with the Settings window. A picture made with one device can't be drawn
+  with another: Start keeps the pixels of its icons (`SearchPanel::bring_back`), has a
+  `TextCache` of its own, and what outlives a window is made with `lasting`. It takes
+  about 12 ms, and the driver leaves up to eight event handles behind each time: not
+  for what is opened every minute, such as Alt+Tab and the previews.
+- **What was suspected and costs nothing**: Windows' index with its word breakers (0.2
+  MB after a rest), the list of all apps, the last documents, opening something
+  through the shell (each under 1.5 MB), and the heap that Windows keeps in spare.
 - **Text that moves by parts of a pixel** is drawn anew for each part. What
   scrolls stops at whole pixels (`glide::on_pixel`).
 - The driver keeps what it once needed, so the peak counts, not only the rest.
@@ -215,13 +226,77 @@ copies ask the newest release for `update-arm64.json`.
   After a new layout `shuffle` compares where the apps stood (`ways`): the others
   glide, a new one pops up, one that is gone fades from a picture of the old
   scene. How far one still is from its place is an offset of its own (`slider`),
-  so the zoom can go on moving the place under it. The dots (`render/dots.rs`)
+  so the zoom can go on moving the place under it. The one that is dragged lies above all
+  others (`Hopper::hold`), also those that come meanwhile, and goes no further than its
+  own kind stands (`reach`): not over Start, "more" or the bin. The dots (`render/dots.rs`)
   always have visuals of their own; only the test pictures draw them.
+- **Icons grow over as many buttons at each size** (`render/lens.rs`, `reach`): the pointer's
+  reach is 92 DIP for buttons of 42 and as much more as they are longer. The compositor's
+  formula and `Bar::magnified`, which says how much higher a hop goes, have it from
+  `Bar::reach`.
+- **Win+T goes along the apps** (`ring.rs`, `[keys] apps`, off at first). The hook takes only
+  that key, and only while the main dock has apps and no fullscreen app is over it
+  (`Host::mind_ring_key`). All others come because the dock's own window is in front
+  meanwhile, though a click never brings it there (`WS_EX_NOACTIVATE`). So the
+  keyboard can't stay here: another window in front ends it (`WM_ACTIVATE`,
+  `WM_KILLFOCUS`, and each change of the window in front looks once more), and so does
+  any key without a meaning here, a press of the mouse on anything of ours, half a
+  minute without a key, and whatever takes the dock away. All of them go through
+  `ring::end`: it gives the keyboard back only if the dock still has it. What it does is
+  a function over a trait (`Along`), so that each way out is tested without a window.
+  Enter gives the keyboard back first and then does what Win and the app's number does
+  (`open_by_key`).
+- **An app that is started without a hop gets one light** (`says` in `spring.rs`,
+  `Shines` in `render/play.rs`): with "calm" movement, and with "Icons bounce" off. It is
+  the square of the light under the pointer, in the accent and behind the icon, comes up
+  once and goes out by itself, so no timer waits for it; sooner when the window is there
+  or the button isn't where it was (`dim_started`, after each drawing). With Windows'
+  animations off, and followed, there is none.
+- **A hop ends before the next one begins** (`Air` in `spring.rs`): each begins on the
+  ground, and one started at the top of another had the icon there within 42 ms, more
+  than three times as fast as it falls. As high as the one that is on or lower it is the
+  same hop; a higher one waits until that has landed, at most one, and is forgotten when
+  the window goes down, the icon is taken in hand or the dock goes away. Dot and badge
+  don't wait.
+- **A click is whole or nothing** (`clicks.rs`), with each of the three buttons, on the
+  dock and in the lists that hang from it. `Press` is what the button went down on,
+  by a name that lasts (`Target`: an app's key, a tray icon's id), as another layout
+  gives the numbers in a `BarHit` to others. Coming up over something else it does
+  nothing and closes nothing; nor does it without having gone down here, on a dock
+  that has tucked itself away, or once the bars were made anew. Only messages count:
+  a screen reader posts the two of them with the pointer anywhere. Signs that light up
+  as one button are one, and all that has the dock's own menu is one for the right
+  button. A double click on a tray icon is told as it goes down, so its end is nobody's;
+  nor is that of a double click whose first half has started an app
+  (`Clicks::launches`), or the window that has just come would go down again. The
+  middle button, menus and Win+Shift with a digit don't ask: each time is one window.
+  The middle button closes only the window it would have closed as it went down,
+  and the second half of a double click none of an app that has moved into the place.
+- **A drag is let go of or broken off** (`drag.rs`, `Ending`). As it begins `Press::was`
+  keeps the order there was; only the end of the button writes the new one, once, and
+  only if it is another. Esc, a lost pointer (`WM_CAPTURECHANGED`, `WM_CANCELMODE`), a move
+  without the button, other settings, screens or pins put it back and write nothing:
+  `Host::break_off` first, then whatever changes the list, or it would write the half
+  dragged order. What has come or gone meanwhile stays so. Settings in which nothing of
+  the dock is new don't end it (`drag_goes_on`): each drag writes some, and they come back
+  while the next one may be on. `Clicks::take` ends a press before the pointer is given
+  back, as that is told at once. While the host is busy the buttons wait in their order
+  (`Deferred::Button`), as both halves of a click count now; what breaks a press off
+  waits with the number of that press. Esc is taken by the hook in `numkeys.rs`, so no
+  other program gets it; `TIMER_DRAG` looks for it where that hook isn't called. With
+  Ctrl it is Start's. Pinned apps stay in front of the others: dragged beyond that line
+  an icon waits at it, the pointer shows the sign for "not here", and letting go there
+  breaks the drag off (`Step::Blocked`). Dragging pins and unpins nothing.
 - **A press** is answered with light: islands do it in `Segments`, one long dock
   and the menus with `IslandVisual::press`, as the open island does.
 - **Speed** (`[taskbar] speed`): `IslandVisual::set_pace` scales its springs
   and fades; the bars get it from the config, popups from the thread-local
-  `taskbar::pace()`, the zoom from `Lens::step(pace)`.
+  `taskbar::pace()`, the zoom of one long dock from `Lens::step(pace)`.
+- **One long dock, and that down a side, still draws its zoom** (`taskbar/lens.rs`), the one
+  exception to "nothing is drawn frame by frame": the light behind an app, its dot,
+  Start's mark and the magnifier grow with the icons and are part of the drawing. It is
+  drawn where the pointer changes what is seen, in eight steps as it comes and goes, and
+  in none while Windows' animations are off and followed. Over the signs nothing is.
 
 - **Hiding Windows' taskbar** (`explorer.rs`): it is set to auto-hide and its
   windows are hidden. What it was before goes into `data\taskbar-hidden.txt`
@@ -260,11 +335,23 @@ copies ask the newest release for `update-arm64.json`.
 - **App bars of other programs** (`tray/appbars.rs`): what they ask Explorer for
   lies in memory shared with us, and is laid out again for Explorer. 0x574, which
   Explorer sends while it starts, is only ever posted on.
+- **A drawing that failed is tried again** (`again.rs`): after an error the old picture stays
+  on the screen, and nothing would draw anew until something else happens. Three tries at
+  most, half a second, one and two later, of the dock that failed only, and none for a
+  device that is gone (`render/lost.rs` starts the program again) or for what can't
+  be drawn at all. Only a drawing that works gives new tries.
+- **A dock that goes away forgets the pointer** (`Bar::forget_pointer`), on islands too: it is
+  told nothing while it is away, and called by a key it had come with icons grown
+  where the pointer was last.
 - **Calling a tucked dock** (`tuck.rs`, `hide.rs`): its window is then a strip of
   2 px, as long as the dock: beside it apps have buttons down to the edge. The
   time runs from the first touch, never from the last move: light at the pointer
   after `FELT_MS`, in a window of its own for as long as it shines (`touch.rs`),
   and the dock after `EDGE_MS` more. A button of the mouse held down calls nothing.
+  Out again it is looked after by one timer (`TIMER_AWAY`), only for as long as it is
+  out over a window. Three places keep it (`Host::in_use`): the dock itself with 8 DIP
+  around it, which is for a hand that slips off, the gap to the edge that called it,
+  however wide, and whatever hangs on it. Two looks 250 ms apart must find none of them.
 - **Space for maximised windows** (`workarea.rs`): set without announcing it.
   Explorer puts its own value back whenever it hears of a change, and the two
   would argue for ever. A floating dock keeps its gap on both sides, and room
@@ -277,6 +364,16 @@ copies ask the newest release for `update-arm64.json`.
   The island comes back on top only when it lost its own mark (`stay_on_top` in
   `app.rs`, #416); a window that is always on top itself may stay over it, as
   screenshot tools must.
+- **What Windows tells of a window is shown once** (`follow.rs`): a window that comes to the
+  front can be new, light up another button and take a badge away. All of it goes into
+  `TaskList` and `Badges` first, then `Host::show` draws every dock and lets lists,
+  previews and hiding follow. The order of it is a function over a trait, so that a test
+  counts the drawings; one drawing is one layout and one painting of the whole dock.
+  A known window that says that its title or icon has changed is read at once, and once
+  more when half a second is over if it has said so again (`Looks`): some say so all the
+  time, and reading one opens its process. The end of that turn is fixed. So is that of
+  the look for windows that come without a word, which used to be put off by each
+  message. Unknown windows, and those in open previews or lists, are read each time.
 - **Windows that get no "created" message** (`unheard_of` in `mod.rs`): one that
   comes forward or flashes without a button, like a UAC prompt, is read then
   (#205).
@@ -342,10 +439,35 @@ copies ask the newest release for `update-arm64.json`.
 - **Everything Windows reports to the dock goes to its first bar**: windows, power,
   clock, Win+number, the tray's place. Whoever makes bars anew calls
   `report_to_first_bar`, or the dock hears of no new window.
+- **A dock is known by its window, not by its number**, in all that outlasts one message:
+  screens come and go, and `self.bars[i]` of one that is gone ends the program. The
+  previews and the button that waits for its own (`peekbar.rs`) have the `HWND`, the
+  app's key and the time they are due: a timer's message can lie in the queue after the
+  timer was stopped, and must neither age the previews of another dock nor end a
+  wait that has only begun (`tick`).
+- **The dock changes under a pointer that rests** (`hover.rs`): a `BarHit` is a number,
+  and after a new layout another app has it. So `redraw` ends with `after_layout`: is it
+  still the same thing by name (`Host::hovered`), and where? A tip goes along with its
+  button or goes; what has come there gets its own after the usual while, but not
+  when the one before was clicked, or previews would come up over what somebody works
+  on. Open previews belong to their app (`peek_keeps_up`): they go along with its
+  button, unless one of them is held, and close when it goes under "more".
+- **One glass for all tips** (`tip.rs`): it goes from button to button, so `Host::set_theme`
+  dresses the one that is up along with the docks (`Tip::wear`). New words go where the
+  old ones are only for the same thing on the same dock (`stays`).
+- **Previews down a side** have only the room the button leaves free on its own screen
+  (`columns_that_fit`), four of them below each other at most. Without room a click opens
+  the list, and the pointer gets a tip.
+- **A window is only asked to close** (`Host::ask_to_close`): it may ask whether to save, and
+  stay. So its card stays too until the window has gone (`refresh_peek`), or the pointer
+  has; and a double click asks once.
 - **Re-entrancy**: menus and COM calls pump messages while `Host` is borrowed.
   Messages that come then are queued (`Deferred`). Keep to that pattern, or it
   panics, and a panic ends the app (`panic = "abort"`).
-- **Pins** are imported from Windows once, then kept in the config.
+- **Pins** are imported from Windows once, then kept in the config. One that names neither
+  an app nor a program (a folder, a website) has a number for a key (`TaskList::set_pins`),
+  its own for as long as the program runs: by its place it would be another one after
+  the first step of a drag, and its icon would have to be read again.
 - **Grouping** (`matches_pin`): when a pin and a window both name an app id, the
   id alone decides, as on Windows; else the program does. A browser's profiles
   each name their own, so each gets a button, with the icon, name and command
@@ -935,7 +1057,7 @@ New in 1.4.1 (2026-12-27):
   and a program it started plays (Spotifast's soloist.exe, #236).
 - **A notification's app without a window** gets a click on its tray icon before
   it is started again (`go_to` in `search/running.rs`, #284). Which chat it was
-  about can't be passed on: Windows gives other apps no way to.
+  about can be passed on only to some (`notifications/activator.rs`).
 - **Tray icons of apps opened before the dock** (`held::ask_again`, #332): their
   message-only windows are asked too. One that never answers keeps our menu.
 - **The player's name in the Music tab** goes to its window (`Action::OpenPlayer`,
@@ -1111,7 +1233,8 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
   by `App::tell_home`, as for the island, and `App::with_panel` gives them the panel's
   window for the keyboard. Actions go to `home::owner`, scrolling to the list's.
 - **The menu** (`ui/menu.rs`) listens with hooks of our own thread while it is open: so
-  the window below keeps the keyboard, and a click beside the menu only closes it.
+  the window below keeps the keyboard, and a click beside the menu only closes it (one
+  with the right button is also for what lies there).
   An answer for a box goes to the window it was opened for (`menu::chosen_for`) as
   the character its key would type.
 
@@ -1139,6 +1262,46 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
 - **Drawing on it** (`tools/board.rs`, the shapes in `sketch.rs`) is a window of its
   own; the blur is worked into the pixels, so nothing under it can be had back.
 
+## Notifications, from Windows to the island and the dock
+
+- **The way of one**: Windows' banner (`notifications/banner.rs`) or its change event wakes the thread (`listener.rs`), which asks what is
+  listed and reads the words from Windows' own list (`database.rs`). `AppEvent::Notifications` has all there are: the dock counts them for its
+  badges, the tab (`panel.rs`) says which are new, and the app queues their popups.
+- **A banner can come before its message is in the list**, and nothing need say so afterwards where Windows tells of changes, as nobody
+  looks by himself there. So after a banner, or a change event, that brought nothing new the list is looked at twice more, 300 ms apart
+  (`Late`), and then all is quiet again. These looks never take anything away: `settle` does, which has a time of its own. How long the list
+  lags behind on a real PC wasn't measured.
+- **What a message says can change under the same number**, and a number can be used again for another sender's. So words are read again when
+  something was written to the list (`database::stamp`), and whatever is done with one message names it by its `Key` (`store.rs`): number,
+  sender, and what it says. The same sender with other words is the same message: its row and its popup are written anew where they are, with
+  no second popup and no higher count (`PopupQueue::revise`, `Panel::fate`). Another sender's is a new message: the old popup goes, and a
+  click on it, or a swipe that had begun, opens and dismisses nothing. Whether Windows really uses numbers again wasn't seen.
+- **A click counts only where it ends on what it began on**: a new popup takes the place of the one before it, and a new message moves the
+  list down, also while the button is held (`began_here` in `app/alerts.rs`, `Held` in `panel.rs`).
+- The dock is told no more than whose each message is, and is drawn again only when that changes (`Badges::update`).
+- **Whose banner it is** Windows doesn't tell. One that came within 1.8 seconds of any popup used to stay away for good, so another
+  app's could be lost. Now each banner has a turn of its own (`BannerCame`), is moved away and always gets a clock of 1.3 seconds (`banner.rs`).
+  When that is up it stays away only if the list was read to its end for this very turn (`BannerRead`) and `whose.rs` finds exactly one
+  message it can be about, which the island has shown: one that came before the banner, but after the banner before it, or not
+  long ago. A popup that still waits for another one to end isn't shown yet; its banner goes back, and the popup is then left out
+  (`windows_says`). An app whose banners are off in Windows is not counted, as it has none.
+- **A click on a message of a program made with Electron** goes to the chat it is about, if the program can do that (`activator.rs`, from
+  Smooth 0.7.1). Such a message has no address and says nothing about clicks, but has a name (`Tag` in Windows' list; an older list without
+  that column is read as before). The program names a class for clicks, in its shortcut in Start or in the registry; only one that Electron
+  registered ("Electron Notification Activator") is called, with `type=click&tag=<name>` and nothing else, on a thread of its own. A name
+  with `&`, `=` or a control character, or over 64 long, is not passed on. The message leaves the list only once the program has the click
+  (`AppEvent::NotificationTold`), as it might forget what it was about if the message went first; and only if it is still the same one.
+  If for certain nobody was told, the app is opened as before; if that isn't certain, nothing more is done. An app that isn't there is
+  started by Windows for this, as from its own banner.
+- Which apps go to the right chat has to be tried with each: old versions of Electron register no such class, and an app that was started
+  anew since has forgotten the message and does nothing with the click. So if nothing of its own has come to the front a second later, a
+  window it has is brought there, or without one its icon by the clock is clicked, but it is never started (`see_it_come` in
+  `search/running.rs`). Its file is the one the class names: the shortcut of Discord or Slack names only what updates them.
+- What `whose.rs` can't see: a message Windows puts into a banner that is already there, without a new one; and, when an app's banner never
+  comes at all, another one's right after it that isn't in the list either. That a banner comes within 1.8 seconds of its message is taken
+  over from before, and that Windows shows one after the other is an assumption: neither was measured.
+- `Service` is tried with a made-up notification centre and a made-up clock (`Centre`, `pass` in its tests), never with the real list.
+
 ## Keys on the open island (from Smooth)
 
 - `App::on_island_key` asks in this order: what the key means for the ring
@@ -1147,6 +1310,11 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
   and the menu key first.
 - For screen readers `access::publish` is told where the ring is, or the box with
   the cursor; `HasKeyboardFocus` and the focus event come from that.
+- A thing goes by its name for them, unless that says how it stands and so changes: then
+  `Node::known` is what it goes by. All parts of the dock have one (`said.rs`): an app's
+  button says its number, whether it wants attention, is open or in front, and stays
+  the same button. Nothing of that is said unasked. A dock that goes away tells them at
+  once that it has no buttons.
 
 ## Not proven yet
 
@@ -1159,6 +1327,8 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
   and pasting back, waiting screenshots, drawing, uninstalling, Wi-Fi passwords,
   power modes, focus with Do Not Disturb, screen readers with the ring): written and
   tested as logic, drawn into pictures, not tried by hand.
+- Everything about notifications since DOCK-23 to 26 (looking again for an early banner, words that change under the same number, giving
+  banners back, clicks passed on to Electron programs): tested with made-up lists, clocks and callbacks, not with real messages.
 - An update of the Store's copy through the Store.
 - Two screens with different scales have only been tested as logic, and so have
   the choices for several screens (#184, #185, #213).

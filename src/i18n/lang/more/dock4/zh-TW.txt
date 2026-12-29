@@ -1,0 +1,4 @@
+Along the apps on the dock, with the arrow keys and Enter	用方向鍵和 Enter 逐一瀏覽 Dock 上的應用程式
+in front	在最前面
+wants attention	需要注意
+{} unread	{} 未讀
