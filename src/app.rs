@@ -1610,7 +1610,7 @@ impl App {
             AppEvent::Picked { of, id } => self.on_picked(of, id),
             AppEvent::Landed => self.shot_landed(),
             AppEvent::TryConfig(cfg) => self.on_try_config(*cfg),
-            AppEvent::WindowGone => self.rest_later(),
+            AppEvent::WindowGone | AppEvent::MemoryGrown => self.rest_later(),
             AppEvent::WorkArea => {
                 self.follow_work_area();
                 unsafe {
@@ -1729,7 +1729,7 @@ impl App {
             | AppEvent::GitHub { .. }
             | AppEvent::Controls(_) => self.route_to_panels(&e),
             // Only the dock's (`taskbar::on_event`).
-            AppEvent::Players | AppEvent::DockDisk { .. } | AppEvent::DockPicture(_) | AppEvent::DockIcon { .. } | AppEvent::DockSide(_) | AppEvent::Opening { .. } => {}
+            AppEvent::Players | AppEvent::DockDisk { .. } | AppEvent::DockPicture(_) | AppEvent::DockIcons(_) | AppEvent::DockIcon { .. } | AppEvent::DockSide(_) | AppEvent::Opening { .. } => {}
             AppEvent::Volume { .. }
             | AppEvent::MicMuted(_)
             | AppEvent::CapsLock(_)

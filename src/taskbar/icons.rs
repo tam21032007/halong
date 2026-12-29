@@ -35,6 +35,9 @@ const FILE_PREFIX: &str = "iconfile:";
 const PICTURE_PREFIX: &str = "picture:";
 /// The picture of what is in a file, not of its kind: `look:<path>`.
 const LOOK_PREFIX: &str = "look:";
+/// The drawing an icon has when it is small, for a larger one (`zoom_pixels`):
+/// `zoom:<small px>|<source>`.
+const ZOOM_PREFIX: &str = "zoom:";
 /// How long a window gets to hand over its icon.
 const WINDOW_ASK_MS: u32 = 50;
 /// A window with no icon yet (an app sets it a moment after it opens) is
@@ -59,12 +62,12 @@ pub fn picture_source(path: &str) -> String {
     format!("{PICTURE_PREFIX}{path}")
 }
 
-fn picture_of(source: &str) -> Option<&str> {
+pub(super) fn picture_of(source: &str) -> Option<&str> {
     source.strip_prefix(PICTURE_PREFIX)
 }
 
 /// A picture as an icon `px` square: all of it, in the middle.
-fn picture_icon(dev: &RenderDevice, path: &str, px: i32) -> Result<ID2D1Bitmap1> {
+pub(super) fn picture_icon(dev: &RenderDevice, path: &str, px: i32) -> Result<ID2D1Bitmap1> {
     // It is read here and now: one that would hold up the dock is none. (Of one
     // that was picked there is a small copy then, `choose_icon`.)
     const MOST: u64 = 4 << 20;
@@ -100,14 +103,25 @@ pub fn look_source(path: &str) -> String {
     format!("{LOOK_PREFIX}{path}")
 }
 
+/// The source for the icon `source` at a larger size than the `small` one it is
+/// known by.
+pub(super) fn zoom_source(source: &str, small: i32) -> String {
+    format!("{ZOOM_PREFIX}{small}|{source}")
+}
+
+fn zoom_of(source: &str) -> Option<(i32, &str)> {
+    let (small, of) = source.strip_prefix(ZOOM_PREFIX)?.split_once('|')?;
+    Some((small.parse().ok()?, of))
+}
+
 /// The file and index an icon source names, if it names one.
-fn file_of(source: &str) -> Option<(i32, &str)> {
+pub(super) fn file_of(source: &str) -> Option<(i32, &str)> {
     let (index, path) = source.strip_prefix(FILE_PREFIX)?.split_once('|')?;
     Some((index.parse().ok()?, path))
 }
 
 /// Icon `index` of `path`, `px` square.
-fn file_icon(dev: &RenderDevice, path: &str, index: i32, px: i32) -> Result<ID2D1Bitmap1> {
+pub(super) fn file_icon(dev: &RenderDevice, path: &str, index: i32, px: i32) -> Result<ID2D1Bitmap1> {
     let mut icon = HICON::default();
     let side = px.max(1) as u32;
     unsafe { SHDefExtractIconW(&HSTRING::from(path), index, 0, Some(&mut icon), None, side) }.ok()?;
@@ -128,14 +142,14 @@ pub fn custom_source(hwnd: isize, icon: usize) -> String {
 }
 
 /// The window an icon source names, if it names one.
-fn window_of(source: &str) -> Option<isize> {
+pub(super) fn window_of(source: &str) -> Option<isize> {
     source.strip_prefix(WINDOW_PREFIX)?.split(':').next()?.parse().ok()
 }
 
 /// How often a window's own icon is looked at again: an app may change it.
 const CUSTOM_CHECK: Duration = Duration::from_secs(2);
 /// Icons are told apart at this size.
-const COMPARE_PX: i32 = 32;
+pub(super) const COMPARE_PX: i32 = 32;
 /// Closer than this on average, per colour channel (0-255), is the same
 /// picture drawn again at another size.
 const SAME_ICON_DIFF: u64 = 24;
@@ -146,6 +160,20 @@ thread_local! {
     /// Per window: when its icon was last looked at, which icon it was, and
     /// whether that differs from its program's.
     static CUSTOM: RefCell<HashMap<isize, (Instant, usize, bool)>> = RefCell::new(HashMap::new());
+    /// The icon inside each program a window's was to be compared with, as it was
+    /// read (`note_program`); `None`: somebody has to.
+    static PROGRAMS: RefCell<HashMap<String, Option<Vec<u8>>>> = RefCell::new(HashMap::new());
+}
+
+/// The program `exe` has this icon inside it (`COMPARE_PX`; nothing for none).
+pub(super) fn note_program(exe: &str, icon: Vec<u8>) {
+    PROGRAMS.with_borrow_mut(|m| m.insert(exe.into(), Some(icon)));
+}
+
+/// The programs whose icon is to be read, each named once: until then nobody can
+/// say whether their windows have others (`custom_window_icon`).
+pub(super) fn is_program_unread(exe: &str) -> bool {
+    PROGRAMS.with_borrow(|m| m.get(exe).is_some_and(Option::is_none))
 }
 
 /// Whether two icons' pixels (same size, PBGRA) show the same picture.
@@ -187,12 +215,12 @@ fn hicon_pixels(icon: HICON, px: i32) -> Result<Vec<u8>> {
 }
 
 /// Whether `icon` is another picture than the one inside program `exe`
-/// and than Windows' plain program icon.
-fn differs_from_program(icon: usize, exe: &str) -> bool {
-    let Ok(mine) = hicon_pixels(HICON(icon as *mut _), COMPARE_PX) else { return false };
-    let program = icon_pixels(exe, COMPARE_PX).map(|(_, _, b)| b).unwrap_or_default();
+/// and than Windows' plain program icon. `None`: the program's isn't read yet.
+fn differs_from_program(icon: usize, exe: &str) -> Option<bool> {
+    let program = PROGRAMS.with_borrow_mut(|m| m.entry(exe.into()).or_default().clone())?;
+    let Ok(mine) = hicon_pixels(HICON(icon as *mut _), COMPARE_PX) else { return Some(false) };
     let plain = unsafe { LoadIconW(None, IDI_APPLICATION) }.ok().and_then(|i| hicon_pixels(i, COMPARE_PX).ok()).unwrap_or_default();
-    !looks_alike(&mine, &program) && !looks_alike(&mine, &plain)
+    Some(!looks_alike(&mine, &program) && !looks_alike(&mine, &plain))
 }
 
 /// The icon window `hwnd` set for itself when it is not the one inside its
@@ -209,7 +237,8 @@ pub fn custom_window_icon(hwnd: isize, exe: &str) -> Option<usize> {
     let custom = match (icon, known) {
         (None, _) => false,
         (Some(i), Some((_, was, custom))) if was == i => custom,
-        (Some(i), _) => differs_from_program(i, exe),
+        // Not known yet is not noted either: it is asked again.
+        (Some(i), _) => differs_from_program(i, exe)?,
     };
     CUSTOM.with_borrow_mut(|m| {
         if m.len() > CUSTOM_KEEP {
@@ -237,7 +266,7 @@ pub fn has_icon(exe: &str) -> bool {
 }
 
 /// The icon window `hwnd` shows in its title bar and Alt+Tab, at most `px`.
-fn window_icon(dev: &RenderDevice, hwnd: isize, px: i32) -> Result<ID2D1Bitmap1> {
+pub(super) fn window_icon(dev: &RenderDevice, hwnd: isize, px: i32) -> Result<ID2D1Bitmap1> {
     let h = HWND(hwnd as *mut _);
     let ask = |size: usize| {
         let mut icon = 0usize;
@@ -252,7 +281,7 @@ fn window_icon(dev: &RenderDevice, hwnd: isize, px: i32) -> Result<ID2D1Bitmap1>
 
 /// Whether an app whose window had no icon is due to be asked again, after
 /// `tries` and `since` the last.
-fn retry_due(tries: u32, since: Duration) -> bool {
+pub(super) fn retry_due(tries: u32, since: Duration) -> bool {
     tries < WINDOW_TRIES && since >= Duration::from_millis(WINDOW_RETRY_MS)
 }
 
@@ -293,10 +322,16 @@ fn premultiplied(px: Vec<u8>) -> Vec<u8> {
     px.chunks_exact(4).flat_map(|p| [times(p[0], p[3]), times(p[1], p[3]), times(p[2], p[3]), p[3]]).collect()
 }
 
+/// Width, height and pixels (premultiplied BGRA).
+pub type Pixels = (u32, u32, Vec<u8>);
+
 /// The icon as premultiplied BGRA pixels, `px` square: (width, height,
 /// pixels). Our own program's comes straight from its resources (the
 /// shell's icon cache can hold an old one).
 pub fn icon_pixels(source: &str, px: i32) -> Result<(u32, u32, Vec<u8>)> {
+    if let Some((small, of)) = zoom_of(source) {
+        return zoom_pixels(of, small, px);
+    }
     let own = std::env::current_exe().map(|p| p.to_string_lossy().eq_ignore_ascii_case(source)).unwrap_or(false);
     let side = px.max(1) as u32;
     let wic: IWICImagingFactory = unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)? };
@@ -456,7 +491,7 @@ fn shell_pixels(wic: &IWICImagingFactory, source: &str, px: i32, what: SIIGBF) -
 /// A shortcut whose icon is a file that is no longer there: the shell then
 /// shows a blank page for it, as if that were its icon. A cleaner can take a
 /// Chrome web app's icon away like this (#313).
-fn shortcut_icon_gone(source: &str) -> bool {
+pub(super) fn shortcut_icon_gone(source: &str) -> bool {
     if !source.to_ascii_lowercase().ends_with(".lnk") {
         return false;
     }
@@ -464,7 +499,7 @@ fn shortcut_icon_gone(source: &str) -> bool {
 }
 
 /// The program a shortcut opens.
-fn shortcut_target(lnk: &str) -> Option<String> {
+pub(super) fn shortcut_target(lnk: &str) -> Option<String> {
     unsafe {
         let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).ok()?;
         link.cast::<IPersistFile>().ok()?.Load(&HSTRING::from(lnk), STGM_READ).ok()?;
@@ -597,6 +632,29 @@ mod tests {
     }
 
     #[test]
+    fn a_larger_drawing_is_asked_for_with_the_size_it_is_known_by() {
+        assert_eq!(zoom_of(&zoom_source(r"shell:AppsFolder\a|b!App", 24)), Some((24, r"shell:AppsFolder\a|b!App")));
+        assert_eq!((zoom_of(r"C:\x.exe"), zoom_of("zoom:x|a")), (None, None));
+    }
+
+    #[test]
+    fn a_windows_icon_is_told_from_its_programs_once_that_is_read() {
+        let plain = unsafe { LoadIconW(None, IDI_APPLICATION) }.unwrap();
+        unsafe {
+            let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED);
+        }
+        let of = |icon: HICON| differs_from_program(icon.0 as usize, r"C:\told.exe");
+        let own = unsafe { LoadIconW(None, windows::Win32::UI::WindowsAndMessaging::IDI_WARNING) }.unwrap();
+        assert!(!is_program_unread(r"C:\told.exe"));
+        assert_eq!(of(own), None, "who knows");
+        assert!(is_program_unread(r"C:\told.exe"), "somebody has to read it");
+        note_program(r"C:\told.exe", hicon_pixels(plain, COMPARE_PX).unwrap());
+        assert_eq!((of(own), of(plain), is_program_unread(r"C:\told.exe")), (Some(true), Some(false), false));
+        note_program(r"C:\told.exe", hicon_pixels(own, COMPARE_PX).unwrap());
+        assert_eq!(of(own), Some(false), "the program has the same");
+    }
+
+    #[test]
     fn a_picture_of_any_shape_stands_whole_in_the_middle_of_its_icon() {
         // Two dots beside each other, in an icon four large.
         let out = in_the_middle((2, 1), &[1, 1, 1, 1, 2, 2, 2, 2], 4);
@@ -673,6 +731,12 @@ mod tests {
         let all = super::super::winwatch::enum_tasks();
         let named = |w: &&super::super::tasks::TaskWindow| w.aumid.as_deref().is_some_and(|a| !super::super::tasks::is_web_app(a));
         let looked: Vec<_> = all.iter().filter(|w| has_icon(&w.exe) && !named(w)).collect();
+        for w in &looked {
+            custom_window_icon(w.hwnd, &w.exe);
+            if is_program_unread(&w.exe) {
+                note_program(&w.exe, icon_pixels(&w.exe, COMPARE_PX).map(|i| i.2).unwrap_or_default());
+            }
+        }
         let custom = looked.iter().filter(|w| custom_window_icon(w.hwnd, &w.exe).is_some()).count();
         let web = looked.iter().filter(|w| w.aumid.as_deref().is_some_and(|a| a.contains("_crx_"))).count();
         println!("windows {} looked at {} custom {} web apps {}", all.len(), looked.len(), custom, web);
@@ -783,87 +847,5 @@ pub fn shell_name(source: &str) -> Option<String> {
         let s = p.to_string().ok();
         windows::Win32::System::Com::CoTaskMemFree(Some(p.0 as *const _));
         s.filter(|s| !s.is_empty())
-    }
-}
-
-/// Icons by app (group key) and size; a failed lookup is remembered too.
-#[derive(Default)]
-pub struct IconCache {
-    /// With the sources it came from: other sources (a new custom icon)
-    /// look it up again.
-    map: HashMap<(String, i32), (Vec<String>, Option<ID2D1Bitmap1>)>,
-    /// Apps whose window had no icon yet: when it was last asked, and how
-    /// often before.
-    waiting: HashMap<(String, i32), (Instant, u32)>,
-}
-
-impl IconCache {
-    /// The icon for `key`, from the first of `sources` that has one.
-    pub fn get(&mut self, dev: &RenderDevice, key: &str, sources: &[String], px: i32) -> Option<ID2D1Bitmap1> {
-        let k = (key.to_string(), px);
-        if let Some((was, v)) = self.map.get(&k)
-            && was.as_slice() == sources
-        {
-            let again = self.waiting.get(&k).is_some_and(|&(at, tries)| retry_due(tries, at.elapsed()));
-            if !again {
-                return v.clone();
-            }
-        }
-        let mut no_window_icon = false;
-        let bmp = sources.iter().filter(|s| !s.is_empty()).find_map(|s| match window_of(s) {
-            Some(h) => {
-                let icon = window_icon(dev, h, px).ok();
-                no_window_icon = icon.is_none();
-                icon
-            }
-            None => match (picture_of(s), file_of(s)) {
-                (Some(path), _) => picture_icon(dev, path, px).ok(),
-                (_, Some((index, path))) => file_icon(dev, path, index, px).ok(),
-                _ => shell_icon(dev, s, px).ok(),
-            },
-        });
-        // A pinned shortcut whose icon file is gone, with no window to lend
-        // its icon: the program it opens, rather than an empty button (#313).
-        let bmp = bmp.or_else(|| sources.iter().filter(|s| shortcut_icon_gone(s)).find_map(|s| shortcut_target(s)).and_then(|t| shell_icon(dev, &t, px).ok()));
-        // No icon from anywhere (its file can come back, #313) is asked
-        // again too, as a window's missing one is.
-        if no_window_icon || bmp.is_none() {
-            let tries = self.waiting.get(&k).map_or(0, |&(_, t)| t + 1);
-            self.waiting.insert(k.clone(), (Instant::now(), tries));
-        } else {
-            self.waiting.remove(&k);
-        }
-        self.map.insert(k, (sources.to_vec(), bmp.clone()));
-        bmp
-    }
-
-    /// The icon for `key` at `large` px, for the dock's zoom: the drawing it
-    /// has at `small` px (see `zoom_pixels`).
-    pub fn get_zoom(&mut self, dev: &RenderDevice, key: &str, sources: &[String], small: i32, large: i32) -> Option<ID2D1Bitmap1> {
-        let k = (format!("zoom:{key}"), large);
-        if let Some((was, v)) = self.map.get(&k)
-            && was.as_slice() == sources
-        {
-            return v.clone();
-        }
-        // Only the shell's icons come in sizes of their own; a window's
-        // icon, the other kinds, are what `get` gives.
-        let first = sources.iter().find(|s| !s.is_empty())?;
-        if window_of(first).is_some() || file_of(first).is_some() || picture_of(first).is_some() {
-            return self.get(dev, key, sources, large);
-        }
-        match zoom_pixels(first, small, large).and_then(|(w, h, px)| upload_pbgra(dev, w, h, &px)) {
-            Ok(bmp) => {
-                self.map.insert(k, (sources.to_vec(), Some(bmp.clone())));
-                Some(bmp)
-            }
-            Err(_) => self.get(dev, key, sources, large),
-        }
-    }
-
-    /// Forgets every icon (the device or the pins changed).
-    pub fn clear(&mut self) {
-        self.map.clear();
-        self.waiting.clear();
     }
 }

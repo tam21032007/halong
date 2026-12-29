@@ -15,13 +15,15 @@
 use std::io::{Read, Write};
 use std::os::windows::process::CommandExt;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::os::windows::io::AsRawHandle;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
-use windows::Win32::System::Threading::{BELOW_NORMAL_PRIORITY_CLASS, CREATE_NO_WINDOW};
+use windows::Win32::Foundation::HANDLE;
+use windows::Win32::System::Threading::{BELOW_NORMAL_PRIORITY_CLASS, CREATE_NO_WINDOW, NORMAL_PRIORITY_CLASS, PROCESS_CREATION_FLAGS, SetPriorityClass};
 
 use super::icons::icon_pixels;
 use crate::log;
@@ -54,6 +56,40 @@ static HELPER: Mutex<Option<Helper>> = Mutex::new(None);
 /// it) the icons are read here.
 static WORKS: AtomicBool = AtomicBool::new(false);
 
+/// How many wait for icons that somebody is about to see.
+static HURRIED: AtomicUsize = AtomicUsize::new(0);
+
+/// The helper usually stands back for other programs. While this lives it doesn't:
+/// when a program starts, or the whole PC, the dock would wait for its icons longest.
+pub struct Hurry(());
+
+pub fn hurry() -> Hurry {
+    HURRIED.fetch_add(1, Ordering::Relaxed);
+    Hurry::tell();
+    Hurry(())
+}
+
+impl Hurry {
+    fn tell() {
+        if let Some(h) = HELPER.lock().unwrap_or_else(PoisonError::into_inner).as_ref()
+            && let Err(e) = unsafe { SetPriorityClass(HANDLE(h.child.as_raw_handle()), rank()) }
+        {
+            log::debug(&format!("the helper for icons keeps its rank: {e}"));
+        }
+    }
+}
+
+impl Drop for Hurry {
+    fn drop(&mut self) {
+        HURRIED.fetch_sub(1, Ordering::Relaxed);
+        Hurry::tell();
+    }
+}
+
+fn rank() -> PROCESS_CREATION_FLAGS {
+    if HURRIED.load(Ordering::Relaxed) > 0 { NORMAL_PRIORITY_CLASS } else { BELOW_NORMAL_PRIORITY_CLASS }
+}
+
 impl Drop for Helper {
     fn drop(&mut self) {
         // Nothing more is asked: it ends by itself, unless an icon holds it up.
@@ -77,7 +113,7 @@ impl Helper {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
-            .creation_flags(CREATE_NO_WINDOW.0 | BELOW_NORMAL_PRIORITY_CLASS.0)
+            .creation_flags(CREATE_NO_WINDOW.0 | rank().0)
             .spawn()?;
         let (ask, from) = (child.stdin.take(), child.stdout.take().ok_or(std::io::ErrorKind::BrokenPipe)?);
         Ok(Helper { child, ask, answers: listen(from), used: Instant::now() })
@@ -259,6 +295,17 @@ mod tests {
         assert_eq!(read_answer(&mut answer(None).as_slice()).unwrap(), None);
         // An icon that isn't whole is none.
         assert_eq!(read_answer(&mut answer(Some((9, 9, vec![0; 4]))).as_slice()).unwrap(), None);
+    }
+
+    #[test]
+    fn it_stands_back_unless_somebody_waits() {
+        let low = |r: PROCESS_CREATION_FLAGS| r == BELOW_NORMAL_PRIORITY_CLASS;
+        assert!(low(rank()));
+        let (a, b) = (hurry(), hurry());
+        drop(a);
+        assert!(!low(rank()), "the other one still waits");
+        drop(b);
+        assert!(low(rank()));
     }
 
     #[test]

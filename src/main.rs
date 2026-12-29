@@ -118,6 +118,11 @@ fn run() -> Result<()> {
         taskbar::icon_helper::run();
         return Ok(());
     }
+    // `halong.exe --fetch` reads web pages for it.
+    if net::helper::is_helper(&args) {
+        net::helper::run();
+        return Ok(());
+    }
     // `halong.exe --claude-statusline` is asked by Claude Code.
     if ai::claude_line::asked(&args) {
         ai::claude_line::run();
@@ -173,6 +178,9 @@ fn run() -> Result<()> {
             taskbar::explorer::recover_at_startup();
         }
         store::come_back_after_updates();
+        if taskbar::shows(&cfg.taskbar) {
+            taskbar::icon_cache::get_ready();
+        }
         let _queue = ui_thread()?;
 
         let hwnd = window::overlay::create()?;

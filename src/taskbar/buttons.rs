@@ -3,6 +3,8 @@
 //! window animates to.
 
 use std::cell::Cell;
+use std::collections::HashSet;
+use std::time::Instant;
 
 use windows::Win32::Foundation::{LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::System::SystemServices::MK_LBUTTON;
@@ -17,6 +19,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use super::bar::{BarHit, TaskCell};
 use super::flyout::{self, Flyout, FlyoutKind, JumpKind, RowHit};
 use super::geometry;
+use super::icon_cache::{Sizes, Two};
 use super::jumplist::{self, JumpAction};
 use super::pins::{self, PinTarget};
 use super::tasks::{self, Group, MiddleClick, PinKeys, TaskClick, TaskWindow, click_action, matches_pin};
@@ -559,25 +562,79 @@ impl Host {
         TaskCell { key, icon, large, ..TaskCell::default() }
     }
 
+    /// The sizes the buttons of bar `i` have their icons in.
+    fn icon_sizes(&self, i: usize) -> Sizes {
+        let ((px, large), islands) = (self.icon_px(i), self.bars[i].is_islands());
+        // On islands each has a picture with twice the pixels, whether it grows or not.
+        Sizes { px, large: (self.cfg.zoom || islands).then_some(large), only_large: islands }
+    }
+
+    /// The icons of an app's button as last read; `None` while it has none at all.
+    fn icons_of(&self, g: &Group, sizes: Sizes) -> Option<Two> {
+        let before = || g.windows.iter().filter_map(|w| self.drawn_as.get(w)).find_map(|key| self.icons.kept(key, sizes));
+        self.icons.kept(&g.key, sizes).or_else(before)
+    }
+
+    /// Sees to the icons of dock `i`'s apps. A dock that has none yet waits for them,
+    /// and comes with all of them. Later nobody waits: an app that is new comes with its
+    /// icon, and one that gets another keeps the old one until then.
+    fn read_icons(&mut self, i: usize) {
+        let (sizes, since) = (self.icon_sizes(i), Instant::now());
+        let waits = self.icons.is_new_size(sizes.px);
+        self.look_at_icons(i, sizes);
+        while waits && self.icons.read_now(since) {
+            self.look_at_icons(i, sizes);
+        }
+        self.icons.ask(&self.tx);
+    }
+
+    /// The same for a dock that is away, when there is an app it has no icon for.
+    pub(super) fn read_new_icons(&mut self, i: usize) {
+        let sizes = self.icon_sizes(i);
+        if self.groups_for(i).iter().any(|g| self.icons_of(g, sizes).is_none()) {
+            self.read_icons(i);
+        }
+    }
+
+    fn look_at_icons(&mut self, i: usize, sizes: Sizes) {
+        let there: HashSet<&String> = self.tasks.groups().iter().map(|g| &g.key).collect();
+        self.coming.retain(|(key, _)| there.contains(key));
+        self.drawn_as.retain(|w, _| self.tasks.window(*w).is_some());
+        for g in self.groups_for(i) {
+            let sources = self.icon_sources(&g);
+            // Whether its window has an icon of its own shows once its program's is read.
+            let unread = self.first_window(&g).map(|w| w.exe.clone()).filter(|exe| icons::is_program_unread(exe));
+            let is_known = unread.is_none();
+            if let Some(exe) = unread {
+                self.icons.want_program(exe);
+            }
+            let is_there = self.icons.gather(&self.dev, &g.key, &sources, sizes) && is_known;
+            if is_there {
+                self.drawn_as.extend(g.windows.iter().map(|w| (*w, g.key.clone())));
+            }
+            let is_new = !is_there && self.icons_of(&g, sizes).is_none();
+            let id = (g.key, sizes.px);
+            if is_new { self.coming.insert(id) } else { self.coming.remove(&id) };
+        }
+    }
+
     /// One button per app, for a bar at `scale`.
     pub(super) fn task_cells(&mut self, i: usize) -> Vec<TaskCell> {
-        let (px, large_px) = self.icon_px(i);
+        self.read_icons(i);
+        let sizes = self.icon_sizes(i);
         let active = self.tasks.active();
         let groups = self.bar_groups(i);
         let mut out = Vec::with_capacity(groups.len());
         for g in &groups {
             let waits = self.agents_wait && !g.windows.is_empty() && g.windows.iter().filter_map(|h| self.tasks.window(*h)).any(|w| crate::ai::agents::is_t3(&w.exe));
-            let sources = self.icon_sources(g);
-            let icon = self.icons.get(&self.dev, &g.key, &sources, px);
-            // On islands each has a picture with twice the pixels, whether it grows or not.
-            let fine = self.cfg.zoom || self.bars[i].is_islands();
-            let large = if fine { self.icons.get_zoom(&self.dev, &g.key, &sources, px, large_px) } else { None };
+            let (icon, large) = self.icons_of(g, sizes).unwrap_or_default();
             let unread = if self.cfg.badges { self.badges.count(&self.app_ids(g)) } else { 0 };
             out.push(TaskCell {
                 key: g.key.clone(),
                 several: g.windows.len() > 1,
                 icon,
                 large,
+                px: sizes.px,
                 badge: badges::label(unread),
                 running: !g.windows.is_empty(),
                 active: active.is_some_and(|a| g.windows.contains(&a)),
@@ -595,6 +652,16 @@ impl Host {
 
     /// The apps dock `i` shows, in order (a button's number is its index).
     pub(super) fn bar_groups(&self, i: usize) -> Vec<Group> {
+        let mut all = self.groups_for(i);
+        if !self.coming.is_empty() {
+            let px = self.icon_px(i).0;
+            all.retain(|g| !self.coming.contains(&(g.key.clone(), px)));
+        }
+        all
+    }
+
+    /// The same with those that are still to come (see `coming`).
+    fn groups_for(&self, i: usize) -> Vec<Group> {
         let shown = tasks::without_hidden(self.tasks.groups(), &self.cfg.hidden_apps);
         if !self.apart() || self.cfg.apps == BarApps::Main && self.main_bar() == Some(i) {
             return shown;

@@ -33,6 +33,7 @@ mod haul;
 pub mod hide;
 mod islands;
 pub mod icon_helper;
+pub mod icon_cache;
 pub mod icons;
 pub mod jumplist;
 mod landing;
@@ -281,6 +282,8 @@ enum News {
     /// The desktop has another picture, and here it is, small.
     Wallpaper,
     Picture(std::sync::Arc<crate::wallpaper::Pixels>),
+    /// The helper has read icons for the buttons.
+    Icons(std::sync::Arc<icon_cache::Read>),
     /// Whether an agent of T3 Code waits for an answer.
     Agents(bool),
     /// An icon was picked for the app with this button.
@@ -304,6 +307,7 @@ fn news_of(e: &AppEvent) -> Option<News> {
         AppEvent::DockDisk { free, total, busy } => News::Disk { free: *free, total: *total, busy: *busy },
         AppEvent::GitHub { user, answer: Ok(all) } => News::GitHub(user.clone(), all.clone()),
         AppEvent::DockPicture(p) => News::Picture(p.clone()),
+        AppEvent::DockIcons(read) => News::Icons(read.clone()),
         AppEvent::Agents(all) => News::Agents(all.iter().any(|a| a.phase.waits())),
         AppEvent::DockIcon { key, path } => News::Icon { key: key.clone(), path: path.clone() },
         AppEvent::AppGone { entry, error: None, .. } => News::Gone(entry.clone()),
@@ -433,7 +437,13 @@ struct Host {
     lang_target: isize,
     /// The bar (raw HWND) the shell hook reports to.
     watching: Option<isize>,
-    icons: icons::IconCache,
+    icons: icon_cache::IconCache,
+    /// New apps whose icons are being read, and at which size: each comes onto the
+    /// dock together with its icon.
+    coming: std::collections::HashSet<(String, i32)>,
+    /// The button each window's icon was last drawn for: under another name it keeps
+    /// that one until its own is read.
+    drawn_as: HashMap<isize, String>,
     flyout: Option<buttons::OpenFlyout>,
     /// The last flyout to close, which bar it was on, and when (ms since boot).
     last_close: Option<(flyout::FlyoutKind, usize, u64)>,
@@ -656,6 +666,7 @@ fn sync_in_place(h: &mut Host, cfg: &Config, pins_changed: bool) {
     }
     h.set_theme(cfg.active_theme());
     h.read_lang();
+    h.arm_lang();
     h.refresh_tray();
     h.refresh_overflow();
     if h.flyout.as_ref().is_some_and(|f| f.flyout.kind == flyout::FlyoutKind::TrayOverflow && !h.bar_has_tray(f.bar)) {
@@ -879,6 +890,7 @@ impl Host {
     /// Windows' bar given back) when no bar could be made.
     fn start(mode: Mode, cfg: &Config, dev: &RenderDevice, tx: &EventSender) -> Option<Host> {
         PACE.with(|p| p.set(cfg.taskbar.speed.pace()));
+        icon_cache::get_ready();
         let windows_side = windows_side(tx);
         let mut h = Host {
             mode,
@@ -920,7 +932,9 @@ impl Host {
             ontop: ontop::OnTop::default(),
             lang_target: 0,
             watching: None,
-            icons: icons::IconCache::default(),
+            icons: icon_cache::IconCache::default(),
+            coming: Default::default(),
+            drawn_as: HashMap::new(),
             flyout: None,
             last_close: None,
             tray_menu: None,
@@ -1073,6 +1087,11 @@ impl Host {
             News::GitHub(user, all) => self.on_github(&user, &all),
             News::Wallpaper => self.on_wallpaper(),
             News::Picture(p) => self.on_picture(&p),
+            News::Icons(read) => {
+                self.icons.take_in(&read);
+                self.redraw_all();
+                self.refresh_flyout();
+            }
             News::Agents(wait) => {
                 if std::mem::replace(&mut self.agents_wait, wait) != wait {
                     self.redraw_all();
@@ -1279,7 +1298,8 @@ impl Host {
     /// Draws dock `i`; one that is tucked away is drawn when it comes out.
     pub(super) fn redraw(&mut self, i: usize) {
         if self.bars[i].hiding.place() != Place::Out {
-            return;
+            // It is to come out with the icons of what has opened meanwhile.
+            return self.read_new_icons(i);
         }
         let scene = self.scene(i);
         self.bars[i].draw(&self.dev, &self.text, &self.theme, scene);
@@ -1300,7 +1320,20 @@ impl Host {
         if let Some(b) = self.bars.first() {
             unsafe {
                 SetTimer(Some(b.hwnd), TIMER_CLOCK, clock::delay_now(), None);
+            }
+        }
+        self.arm_lang();
+    }
+
+    /// The language is only watched while the dock shows one. Whether there is
+    /// another by now to switch to, the clock looks each minute.
+    fn arm_lang(&self) {
+        let Some(b) = self.bars.first() else { return };
+        unsafe {
+            if self.lang.is_some() || self.cfg.ime {
                 SetTimer(Some(b.hwnd), TIMER_LANG_WATCH, LANG_WATCH_MS, None);
+            } else {
+                let _ = KillTimer(Some(b.hwnd), TIMER_LANG_WATCH);
             }
         }
     }
@@ -1380,6 +1413,9 @@ impl Host {
         let now = lang::with_mode(shown_lang(self.cfg.language), self.ime);
         let changed = now != self.lang;
         self.lang = now;
+        if changed {
+            self.arm_lang();
+        }
         changed
     }
 
@@ -1393,6 +1429,9 @@ impl Host {
         self.gauges_tick();
         self.redraw_all();
         self.arm_clock();
+        if crate::render::device::has_grown() {
+            self.tx.send(AppEvent::MemoryGrown);
+        }
     }
 
     fn on_foreground(&mut self) {

@@ -305,6 +305,8 @@ pub struct TaskCell {
     pub icon: Option<ID2D1Bitmap1>,
     /// A larger one, for when it grows under the pointer.
     pub large: Option<ID2D1Bitmap1>,
+    /// How large `icon` is or would be (px): on islands only the larger one is read.
+    pub px: i32,
     /// Unread notifications, as its badge says it.
     pub badge: Option<String>,
     pub running: bool,

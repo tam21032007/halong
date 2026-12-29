@@ -533,6 +533,7 @@ mod tests {
                 TaskCell {
                     key: i.to_string(),
                     icon: Some(shot::app_icon(p, 52, glyph, c)),
+                    px: 52,
                     large: Some(shot::app_icon(p, 80, glyph, c)),
                     badge: (i == 2).then(|| "3".into()),
                     running: i != 4,

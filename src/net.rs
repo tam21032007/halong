@@ -1,6 +1,11 @@
 //! The few requests Halong makes to the internet, each for something the
 //! user asked for (lyrics, weather, wallpapers). No cookies and nothing in
 //! Windows' web cache; what is kept, the callers keep in the data folder.
+//! A process of its own does the asking (`helper`).
+
+pub mod helper;
+
+use std::cell::RefCell;
 
 use windows::Foundation::Uri;
 use windows::Storage::Streams::{DataReader, InputStreamOptions};
@@ -23,22 +28,27 @@ fn parse_json(body: &[u8]) -> Option<serde_json::Value> {
     serde_json::from_slice(body.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(body)).ok()
 }
 
-pub struct Net(HttpClient);
+/// The server's number, and the page when there is one of at most the length
+/// that was asked for.
+type Answer = (i32, Option<Vec<u8>>);
+
+/// Whoever wants several pages asks for them with the same one.
+pub struct Net(RefCell<By>);
+
+/// Who does the asking.
+enum By {
+    Helper(helper::Helper),
+    /// Where no helper can run (a scanner may stop it), or it broke off.
+    Us(Option<Here>),
+}
 
 impl Net {
     pub fn new() -> Result<Net> {
-        let filter = HttpBaseProtocolFilter::new()?;
-        filter.SetAllowUI(false)?;
-        // Windows' own unpacking fails on the weather service's compressed
-        // answers (0x80072F8F: decoding failed), so plain ones are asked for.
-        filter.SetAutomaticDecompression(false)?;
-        filter.SetCookieUsageBehavior(HttpCookieUsageBehavior::NoCookies)?;
-        let cache = filter.CacheControl()?;
-        cache.SetReadBehavior(HttpCacheReadBehavior::NoCache)?;
-        cache.SetWriteBehavior(HttpCacheWriteBehavior::NoCache)?;
-        let client = HttpClient::Create(&filter)?;
-        client.DefaultRequestHeaders()?.UserAgent()?.TryParseAdd(&HSTRING::from(USER_AGENT))?;
-        Ok(Net(client))
+        let by = helper::Helper::start().map(By::Helper).unwrap_or_else(|e| {
+            log::debug(&format!("no helper for the web: {e}"));
+            By::Us(None)
+        });
+        Ok(Net(RefCell::new(by)))
     }
 
     /// At most `MAX_JSON` bytes are read: every answer we ask for is far
@@ -59,7 +69,50 @@ impl Net {
 
     /// The same with the answer's number: 404 says that there is no such
     /// thing, others that the server has trouble.
-    pub fn answer(&self, url: &str, most: u32) -> Result<(i32, Option<Vec<u8>>)> {
+    pub fn answer(&self, url: &str, most: u32) -> Result<Answer> {
+        let mut by = self.0.borrow_mut();
+        if let By::Helper(h) = &mut *by {
+            match h.answer(url, most) {
+                Ok(answer) => return answer,
+                Err(e) => log::debug(&format!("the helper for the web: {e}")),
+            }
+            *by = By::Us(None);
+        }
+        match &mut *by {
+            By::Us(here) => Here::kept(here)?.answer(url, most),
+            By::Helper(_) => Err(windows::core::Error::empty()),
+        }
+    }
+}
+
+/// Asks from this very process.
+struct Here(HttpClient);
+
+impl Here {
+    fn new() -> Result<Here> {
+        let filter = HttpBaseProtocolFilter::new()?;
+        filter.SetAllowUI(false)?;
+        // Windows' own unpacking fails on the weather service's compressed
+        // answers (0x80072F8F: decoding failed), so plain ones are asked for.
+        filter.SetAutomaticDecompression(false)?;
+        filter.SetCookieUsageBehavior(HttpCookieUsageBehavior::NoCookies)?;
+        let cache = filter.CacheControl()?;
+        cache.SetReadBehavior(HttpCacheReadBehavior::NoCache)?;
+        cache.SetWriteBehavior(HttpCacheWriteBehavior::NoCache)?;
+        let client = HttpClient::Create(&filter)?;
+        client.DefaultRequestHeaders()?.UserAgent()?.TryParseAdd(&HSTRING::from(USER_AGENT))?;
+        Ok(Here(client))
+    }
+
+    /// The one in `kept`, made when there is none yet.
+    fn kept(kept: &mut Option<Here>) -> Result<&Here> {
+        if kept.is_none() {
+            *kept = Some(Here::new()?);
+        }
+        kept.as_ref().ok_or_else(windows::core::Error::empty)
+    }
+
+    fn answer(&self, url: &str, most: u32) -> Result<Answer> {
         // Only the headers first: the body is read below, a piece at a time.
         let resp = self.0.GetWithOptionAsync(&Uri::CreateUri(&HSTRING::from(url))?, HttpCompletionOption::ResponseHeadersRead)?.join()?;
         let number = resp.StatusCode()?.0;

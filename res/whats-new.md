@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. Up to 1.4.2 these are the notes of the original PixelPerch's releases on GitHub. The app shows them in Settings, Data & about, What's new.
 
+# 2.0.2 (2026-12-29)
+
+- **Lighter.** It needs less memory from the start, and gives back what the island, Start, a new song or a message took, instead of keeping it until it is started again. Reading an app's icon no longer holds up the dock
+
 # 2.0.1 (2026-12-29)
 
 - **The dock goes as soon as the pointer is off it.** Before, it stayed while the pointer was anywhere near the bottom of the screen, and lay on the box one types into in a chat. A click on something else sends it away at once

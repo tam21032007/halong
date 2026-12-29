@@ -336,7 +336,7 @@ mod tests {
         let _queue = crate::ui_thread().unwrap();
         let dev = crate::render::device::RenderDevice::new().unwrap();
         for full in [true, false] {
-            assert!(icons::IconCache::default().get(&dev, "bin", &icon_sources(full), 24).is_some(), "{full}");
+            assert!(super::super::icon_cache::IconCache::default().get(&dev, "bin", &icon_sources(full), 24).is_some(), "{full}");
         }
         let hwnd = unsafe { CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!(""), WINDOW_STYLE(0), 0, 0, 0, 0, None, None, None, None) }.unwrap();
         #[allow(clippy::fn_to_numeric_cast)]

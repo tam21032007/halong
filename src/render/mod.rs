@@ -12,6 +12,7 @@ pub mod list;
 pub mod lost;
 pub mod marks;
 pub mod outline;
+pub mod pace;
 pub mod page;
 pub mod fades;
 pub mod play;

@@ -93,12 +93,29 @@ Less memory and less CPU come first here. What was found to cost a lot
 - **Windows' shell keeps each icon it reads**, 256 px large, in the process that
   asked, for ever. `icon_helper.rs` reads them in a process that ends soon
   after (`pixelperch.exe --icons`). In a background thread use
-  `icon_pixels_aside`, never `icon_pixels`.
+  `icon_pixels_aside`, never `icon_pixels`. The first icon alone costs a process
+  nearly 4 MB. The dock's buttons take theirs from there too (`icon_cache.rs`):
+  all at once before the first drawing, later an app comes onto the dock together
+  with its icon (`Host::coming`). Menus with icons still read them here.
+- **Windows' web libraries stay too**: the first secure page cost 5 to 6 MB. So
+  every page is fetched by `halong.exe --fetch` (`net/helper.rs`), which ends then.
+- **Drawings that run ahead of the graphics card** make the driver take new memory
+  for each. `render/pace.rs` lets one be on its way, not dozens.
+- **The driver's own threads** compile each shader again, side by side, and keep
+  what that took: the device is made without them (`render/device.rs`).
 - **Surfaces share large pictures**, and a small one that stays keeps all of
   its picture. What comes and goes is made on `RenderDevice::apart`.
 - **Text that moves by parts of a pixel** is drawn anew for each part. What
   scrolls stops at whole pixels (`glide::on_pixel`).
 - The driver keeps what it once needed, so the peak counts, not only the rest.
+- **A popup, a new song or a few apps** leave 3 to 4 MB behind too. Once a minute, with
+  the clock, the dock looks whether 2 MB have come together since the last rest, and
+  asks for another one.
+
+What can't be had for less (Intel's driver, 2026-12-29): the graphics device with
+one drawing on it is 40 MB before anything of ours is there. 9 MB of that are its
+shader compiler, 10 MB Direct2D's part, 4 MB the first words. Windows' own drawing
+on the processor (WARP) needed 18 MB there, but it was only tried without a window.
 
 `live_memory_step` prints what each thing done in Start leaves behind. A number
 from a test is not the app's: measure the installed one after real use.

@@ -5,13 +5,15 @@ use windows::Graphics::DirectX::{DirectXAlphaMode, DirectXPixelFormat};
 use windows::UI::Composition::{CompositionDrawingSurface, CompositionGraphicsDevice, Compositor};
 use windows::Win32::Graphics::Direct2D::{D2D1_FACTORY_TYPE_SINGLE_THREADED, D2D1CreateFactory, ID2D1Device, ID2D1Factory1};
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_UNKNOWN, D3D_FEATURE_LEVEL_10_0, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1};
-use windows::Win32::Graphics::Direct3D11::{D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_SDK_VERSION, D3D11CreateDevice, ID3D11Device};
+use windows::Win32::Graphics::Direct3D11::{D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS, D3D11_SDK_VERSION, D3D11CreateDevice, ID3D11Device};
 use windows::Win32::Graphics::DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory, IDWriteFactory};
 use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory2, DXGI_CREATE_FACTORY_FLAGS, DXGI_GPU_PREFERENCE_MINIMUM_POWER, IDXGIAdapter1, IDXGIDevice, IDXGIDevice3, IDXGIFactory6};
 use windows::Win32::System::Memory::{HeapOptimizeResources, HeapSetInformation};
 use windows::Win32::System::SystemServices::{HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, HEAP_OPTIMIZE_RESOURCES_INFORMATION};
 use windows::Win32::System::WinRT::Composition::ICompositorInterop;
 use windows::core::{Interface, Result};
+
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 #[derive(Clone)]
 pub struct RenderDevice {
@@ -41,7 +43,9 @@ fn create_d3d() -> Result<ID3D11Device> {
             &adapter,
             D3D_DRIVER_TYPE_UNKNOWN,
             Default::default(),
-            D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+            // Without the driver's own threads: they save a program time that draws all
+            // the while, and hold up to 12 threads and 7 MB for one that hardly does.
+            D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS,
             Some(&levels),
             D3D11_SDK_VERSION,
             Some(&mut d3d),
@@ -57,6 +61,37 @@ const MOST_TEXTURES: u64 = 24 << 20;
 /// It lets go in steps: what the first `rest` frees is gone with the next.
 pub const RESTS: u32 = 3;
 pub const NEXT_REST_MS: u32 = 1200;
+/// So much more than after the last rest (bytes) is worth another one.
+const GROWN: usize = 2 << 20;
+/// How much this process held after its last rest (bytes); 0 before the first.
+static RESTED_AT: AtomicUsize = AtomicUsize::new(0);
+
+/// Whether what was shown since the last rest has left memory behind: a popup, a
+/// new song or a few apps are enough, and none of them asks for a rest.
+pub fn has_grown() -> bool {
+    is_worth_a_rest(RESTED_AT.load(Ordering::Relaxed), held())
+}
+
+fn is_worth_a_rest(rested_at: usize, now: usize) -> bool {
+    rested_at > 0 && now > rested_at + GROWN
+}
+
+/// What this process has committed (bytes); 0 if Windows doesn't say.
+fn held() -> usize {
+    /// PROCESS_MEMORY_COUNTERS_EX: its size, page faults, nine sizes of which the
+    /// last is the one meant here.
+    #[repr(C)]
+    #[derive(Default)]
+    struct Counters([u32; 2], [usize; 9]);
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn K32GetProcessMemoryInfo(process: isize, counters: *mut Counters, size: u32) -> i32;
+    }
+    let mut c = Counters([size_of::<Counters>() as u32, 0], [0; 9]);
+    // SAFETY: -1 is this process, and the size is that of what is filled in.
+    let said = unsafe { K32GetProcessMemoryInfo(-1, &mut c, size_of::<Counters>() as u32) };
+    if said == 0 { 0 } else { c.1[8] }
+}
 
 impl RenderDevice {
     /// Needs a DispatcherQueue on the current thread (created in `main`).
@@ -68,6 +103,7 @@ impl RenderDevice {
             let d2d = d2d_factory.CreateDevice(&dxgi_device)?;
             // It would keep up to 128 MB of pictures it may need again.
             d2d.SetMaximumTextureMemory(MOST_TEXTURES);
+            super::pace::follow(&d3d);
             let dwrite: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
 
             let compositor = Compositor::new()?;
@@ -115,6 +151,7 @@ impl RenderDevice {
                 crate::log::debug(&format!("heaps keep their spare memory: {e}"));
             }
         }
+        RESTED_AT.store(held(), Ordering::Relaxed);
     }
 
     /// A premultiplied BGRA surface for D2D drawing, in physical pixels.
@@ -129,6 +166,17 @@ impl RenderDevice {
 
 #[cfg(test)]
 pub mod tests {
+    #[test]
+    fn a_rest_is_only_worth_it_once_there_is_something_to_give_back() {
+        const MB: usize = 1 << 20;
+        assert!(!super::is_worth_a_rest(0, 90 * MB), "the first one comes by itself after the start");
+        assert!(!super::is_worth_a_rest(50 * MB, 51 * MB) && !super::is_worth_a_rest(50 * MB, 0));
+        assert!(super::is_worth_a_rest(50 * MB, 53 * MB));
+        // What stays after a rest is the new measure: it doesn't rest each minute.
+        assert!(!super::is_worth_a_rest(53 * MB, 53 * MB));
+        assert!(super::held() > MB, "Windows says it");
+    }
+
     /// What this process holds: private bytes (MB), and how much of that its
     /// heaps have in use and reserved from Windows (MB).
     pub fn memory() -> String {

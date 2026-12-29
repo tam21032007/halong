@@ -95,6 +95,8 @@ pub enum AppEvent {
     Wallpaper(crate::wallpaper::News),
     /// The desktop's picture, small, for the dock's gauge.
     DockPicture(std::sync::Arc<crate::wallpaper::Pixels>),
+    /// Icons for the dock's buttons, read in the background.
+    DockIcons(std::sync::Arc<crate::taskbar::icon_cache::Read>),
     /// The colours taken from the desktop's picture are others now.
     WallpaperColours,
     /// It was blurred, for glass that shows it (`wallpaper::behind`).
@@ -210,6 +212,8 @@ pub enum AppEvent {
     TryConfig(Box<crate::config::Config>),
     /// A large window of ours (Settings) has closed: what it took can go back.
     WindowGone,
+    /// What was shown lately has left memory behind (`render::device::has_grown`).
+    MemoryGrown,
     /// Whose PC this is (`home::hello`).
     Named(String),
     /// What `user` does on GitHub.

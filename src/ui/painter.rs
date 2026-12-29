@@ -331,7 +331,9 @@ fn draw_once<F: FnOnce(&mut Painter)>(
         let brush = ctx.CreateSolidColorBrush(&d2d_color(theme.text), None)?;
         let mut p = Painter::new(ctx, theme, dwrite, cache, brush);
         f(&mut p);
-        interop.EndDraw()
+        let done = interop.EndDraw();
+        crate::render::pace::drew();
+        done
     }
 }
 

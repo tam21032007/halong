@@ -232,11 +232,13 @@ impl Bar {
     /// window), with what stands out of it.
     fn picture_of(&self, t: &TaskCell, icon: RectF, zoom: f32) -> RectF {
         let s = self.monitor.scale;
-        let drawn = match &t.icon {
-            Some(b) if zoom < super::bar::ZOOM_MIN => {
-                let px = unsafe { b.GetPixelSize() };
-                icon.centred_pixels(px.width, px.height, s)
-            }
+        let size = match (&t.icon, &t.large) {
+            (Some(b), _) => Some(unsafe { b.GetPixelSize() }).map(|px| (px.width, px.height)),
+            (None, Some(_)) => Some((t.px as u32, t.px as u32)),
+            (None, None) => None,
+        };
+        let drawn = match size {
+            Some((w, h)) if zoom < super::bar::ZOOM_MIN => icon.centred_pixels(w, h, s),
             _ => icon,
         };
         let r = drawn.inset(-if t.badge.is_some() { BADGE_ROOM } else { EDGE_ROOM });
