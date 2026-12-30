@@ -53,14 +53,12 @@ pub const CLASS: PCWSTR = w!("PixelPerchPanel");
 pub const GROWN_RADIUS: f32 = 28.0;
 pub const FLOATS_RADIUS: f32 = 24.0;
 /// Between the dock and what floats above it (DIP): more where icons grow.
-const GAP: f32 = 10.0;
+const GAP: f32 = 14.0;
 const GAP_ZOOM: f32 = 16.0;
 /// A panel never comes nearer to the far edge of the screen than this (DIP), and
 /// is never higher than that: its window must not look like a full-screen one.
 const FAR: f32 = 24.0;
 const HIGHEST: f32 = 740.0;
-/// Glass that floats has faded out after this (ms): a little longer than it takes.
-const FADED_MS: u32 = 160;
 /// Should a movement never say that it has ended.
 const LOST_MS: u32 = 1500;
 /// The panel is to be gone now.
@@ -398,7 +396,7 @@ impl Grown {
         self.leaves = true;
         let mut wait = LOST_MS;
         let done = if matches!(self.rise, Rise::Above { .. }) {
-            wait = self.visual.takes(i64::from(FADED_MS));
+            wait = self.visual.close_wait();
             self.visual.come_out(self.springs_from(), false)
         } else {
             (self.at, self.from) = (home, home);

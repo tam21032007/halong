@@ -295,7 +295,8 @@ pub(super) fn dots<'a>(parts: &'a DockParts, scene: &'a BarScene, side: Side, c:
         let (len, colour) = match (t.flashing, t.active) {
             (true, _) => (DOT_ACTIVE, c.warn),
             (_, true) => (DOT_ACTIVE, c.accent),
-            _ => (if t.several { DOT_MORE } else { DOT_ONE }, c.faint),
+            // As on a dock of one piece (`bar::task`): so thin a line has to be seen.
+            _ => (if t.several { DOT_MORE } else { DOT_ONE }, c.dim),
         };
         (t.key.as_str(), dot_rect(*cell, side, len), colour)
     })

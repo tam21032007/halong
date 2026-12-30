@@ -41,9 +41,14 @@ const TILES_H: f32 = 2.0 * parts::SMALL_TILE_H + GAP + DOTS_H;
 const TRAY_HEAD: f32 = 28.0;
 const TRAY_ROW: f32 = 42.0;
 const TRAY_COLS: usize = 8;
-const TRAY_CELL: f32 = 38.0;
+const TRAY_CELL: f32 = 36.0;
 const TRAY_ICON: f32 = 16.0;
+const TRAY_PAD_X: f32 = 10.0;
+const TRAY_PAD_Y: f32 = 8.0;
+const TRAY_HEAD_GAP: f32 = 6.0;
 const FOOT_H: f32 = 36.0;
+const FOOT_BTN: f32 = 32.0;
+const FOOT_GAP: f32 = 6.0;
 /// More of them than anybody has would leave no room for the rest.
 const TRAY_ROWS_MOST: usize = 4;
 
@@ -139,7 +144,7 @@ fn tray_rows(n: usize) -> usize {
 /// How high all of it is, with so many sliders and icons.
 fn main_height(sliders: usize, icons: usize) -> f32 {
     let tiles = 2.0 * parts::WIDE_TILE_H + GAP + APART;
-    let tray = if icons > 0 { TRAY_HEAD + tray_rows(icons) as f32 * TRAY_ROW + GAP } else { 0.0 };
+    let tray = if icons > 0 { 2.0 * TRAY_PAD_Y + TRAY_HEAD + TRAY_HEAD_GAP + tray_rows(icons) as f32 * TRAY_ROW + GAP } else { 0.0 };
     2.0 * PAD + tiles + sliders as f32 * (SLIDER_H + SLIDER_GAP) + TILES_H + tray + FOOT_H
 }
 
@@ -239,17 +244,29 @@ impl ControlsPanel {
     }
 
     fn draw_tray(&self, p: &mut Painter, a: &mut Room, hits: &mut Vec<HitRegion>) {
-        let mut head = Room(a.top(TRAY_HEAD));
+        let rows = tray_rows(self.tray.icons.len());
+        let card_h = 2.0 * TRAY_PAD_Y + TRAY_HEAD + TRAY_HEAD_GAP + rows as f32 * TRAY_ROW;
+        let card = a.top(card_h);
+        a.top(GAP);
+        // Frame the background tray apps clearly so running tasks stand out from the footer.
+        p.round_rect(card, parts::CARD, p.theme.card());
+        p.round_rect_stroke(card, parts::CARD, 1.0, p.theme.line());
+        let mut inner = Room(room::inset(card, TRAY_PAD_X, TRAY_PAD_Y));
+        let mut head = Room(inner.top(TRAY_HEAD));
         let word = tr("Pin icons");
         let b = head.right(parts::button_width(p, Some(GLYPH_PIN), word).min(W * 0.5));
         parts::button(p, b, Kind::Normal, Some(GLYPH_PIN), word);
         hits.push(hit(b, CtlAction::Turn(QuickPage::Tray)));
         parts::label(p, head.0, tr("In the background"));
+        inner.top(TRAY_HEAD_GAP / 2.0);
+        p.round_rect(RectF { x: inner.0.x, y: inner.0.y, w: inner.0.w, h: 1.0 }, 0.0, p.theme.line());
+        inner.top(TRAY_HEAD_GAP / 2.0);
         for row in self.tray.icons.chunks(TRAY_COLS).take(TRAY_ROWS_MOST) {
-            for ((c, picture), cell) in row.iter().zip(columns(a.top(TRAY_ROW), TRAY_COLS, 0.0)) {
+            for ((c, picture), cell) in row.iter().zip(columns(inner.top(TRAY_ROW), TRAY_COLS, 0.0)) {
                 let cell = centred(cell, TRAY_CELL, TRAY_CELL);
                 let name = words_of(c);
-                p.light_as(cell, 11.0);
+                p.round_rect(cell, 10.0, p.theme.well());
+                p.light_as(cell, 10.0);
                 draw_icon(p, cell, picture.as_ref(), &name);
                 p.call(cell, &name, None);
                 hits.push(hit(cell, CtlAction::Tray(c.key.clone(), false)));
@@ -330,14 +347,25 @@ fn draw_small(p: &mut Painter, r: RectF, page: QuickPage, st: &ControlsState, hi
 /// The battery, or who listens; and what one leaves for.
 fn draw_foot(p: &mut Painter, r: RectF, st: &ControlsState, hits: &mut Vec<HitRegion>) {
     let mut a = Room(r);
-    let lock = tr("Lock");
-    for (glyph, name, action) in [(GLYPH_POWER, tr("Power"), CtlAction::PowerMenu), (GLYPH_GEAR, tr("Settings"), CtlAction::OurSettings), (rows::GLYPH_LOCK, lock, CtlAction::Lock)] {
-        let b = a.right(FOOT_H);
-        parts::icon_button(p, b, glyph);
+    let foot_btn = |p: &mut Painter, slot: RectF, glyph: char, name: &str, action: CtlAction, hits: &mut Vec<HitRegion>| {
+        let b = centred(slot, FOOT_BTN, FOOT_BTN);
+        p.round_rect(b, FOOT_BTN / 2.0, p.theme.card());
+        p.round_rect_stroke(b, FOOT_BTN / 2.0, 1.0, p.theme.line());
+        p.light_as(b, FOOT_BTN / 2.0);
+        p.icon(glyph, b, 14.5, p.theme.text);
         p.call(b, name, None);
         hits.push(hit(b, action));
-    }
-    a.right(6.0);
+    };
+    // Session actions (Power, Lock) grouped on the right, separated cleanly from app Settings.
+    foot_btn(p, a.right(FOOT_BTN), GLYPH_POWER, tr("Power"), CtlAction::PowerMenu, hits);
+    a.right(FOOT_GAP);
+    foot_btn(p, a.right(FOOT_BTN), rows::GLYPH_LOCK, tr("Lock"), CtlAction::Lock, hits);
+    a.right(8.0);
+    let div = a.right(1.0);
+    p.round_rect(RectF { x: div.x, y: div.y + (div.h - 18.0) / 2.0, w: 1.0, h: 18.0 }, 0.5, p.theme.line());
+    a.right(8.0);
+    foot_btn(p, a.right(FOOT_BTN), GLYPH_GEAR, tr("Settings"), CtlAction::OurSettings, hits);
+    a.right(8.0);
     let dim = TextStyle { size: 12.5, color: p.theme.dim(), ..TextStyle::default() };
     if let Some(e) = &st.error {
         a.left(4.0);

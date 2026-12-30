@@ -30,7 +30,7 @@ use crate::layout::{RectF, RectI};
 use crate::log;
 use crate::render::device::RenderDevice;
 use crate::render::hopper::{Hopper, LEAP, Poke, STEP, hop_time};
-use crate::render::play::{shines_for, started_on};
+use crate::render::play::{calling_on, shines_for, started_on};
 use crate::render::spring;
 use crate::ui::painter::{Painter, TextCache, draw_on};
 
@@ -237,12 +237,86 @@ fn ways(before: &[Stood], now: &[Stood]) -> Vec<(String, Way)> {
     gone.chain(here).collect()
 }
 
+/// How many soft warning pulses play behind an app that calls for attention:
+/// two when the icon does not hop (Calm or bounce off), one when it already
+/// hops (Springy with bounce on), and none when animations are off.
+fn attention_pulses(m: Motion, bounce: bool) -> u8 {
+    if m.reduced {
+        return 0;
+    }
+    if bounce && !m.hop().is_zero() { 1 } else { 2 }
+}
+
+/// An app on this dock that is currently calling for attention.
+struct Calling {
+    key: String,
+    /// Where its button stood when the pulse began; `None` once finished or quiet.
+    cell: Option<RectF>,
+    until: Instant,
+}
+
+/// Flashing apps remembered per dock so plain redraws never replay the pulse.
+#[derive(Default)]
+struct Calls(Vec<Calling>);
+
+impl Calls {
+    /// Reconciles with the currently flashing `(key, cell)` buttons at `now`.
+    /// Returns buttons that just began calling (`pulse`) and running pulses that
+    /// should fade out early (`dim`: user viewed the app or its button moved).
+    fn sync(&mut self, flashing: &[(String, RectF)], now: Instant, duration: Duration) -> (Vec<(String, RectF)>, Vec<String>) {
+        let mut dim = Vec::new();
+        let mut i = 0;
+        while i < self.0.len() {
+            let found = flashing.iter().find(|(k, _)| *k == self.0[i].key);
+            match found {
+                None => {
+                    let old = self.0.swap_remove(i);
+                    if old.cell.is_some() && now < old.until {
+                        dim.push(old.key);
+                    }
+                }
+                Some((_, cell)) => {
+                    let c = &mut self.0[i];
+                    if let Some(was) = c.cell {
+                        if now >= c.until {
+                            c.cell = None;
+                        } else if was != *cell {
+                            c.cell = None;
+                            dim.push(c.key.clone());
+                        }
+                    }
+                    i += 1;
+                }
+            }
+        }
+        let mut pulse = Vec::new();
+        for (key, cell) in flashing {
+            if self.0.iter().any(|c| c.key == *key) {
+                continue;
+            }
+            if !duration.is_zero() {
+                self.0.push(Calling { key: key.clone(), cell: Some(*cell), until: now + duration });
+                pulse.push((key.clone(), *cell));
+            } else {
+                self.0.push(Calling { key: key.clone(), cell: None, until: now });
+            }
+        }
+        (pulse, dim)
+    }
+}
+
+/// Key namespace in `Shines` for attention pulses so they never collide with launch lights.
+fn call_key(key: &str) -> String {
+    format!("\u{1}call {key}")
+}
+
 /// The icons of one dock that move.
 #[derive(Default)]
 pub struct Springs {
     moving: Vec<Moving>,
     starting: Vec<Starting>,
     lights: Lights,
+    calls: Calls,
     /// The icon that is dragged, and where the pointer is (px in the window).
     held: Option<(String, f32)>,
     /// Start is open.
@@ -560,6 +634,27 @@ impl Bar {
         }
     }
 
+    /// Pulses the warning glow behind a flashing app `beats` times.
+    fn pulse_call(&mut self, theme: &Theme, key: &str, cell: RectF, zoom: f32, beats: u8) {
+        let (times, pace) = (shines_for(), super::pace());
+        let ((r, radius), s, corner) = (self.behind(cell, zoom), self.monitor.scale, self.apps_corner());
+        let done = self.visual.shines(corner).and_then(|(v, from)| {
+            let r = on_pixels(r, s);
+            v.pulse(&call_key(key), (RectF { x: r.x - from.0, y: r.y - from.1, ..r }, radius * s), calling_on(theme), times, beats, pace)
+        });
+        if let Err(e) = done {
+            log::debug(&format!("taskbar: no warning pulse behind an icon: {e}"));
+        }
+    }
+
+    /// Fades an active warning pulse behind `key` early.
+    fn dim_call(&mut self, key: &str) {
+        let corner = self.apps_corner();
+        if let Err(e) = self.visual.shines(corner).and_then(|(v, _)| v.dim(&call_key(key), spring::motion().content_out(), super::pace())) {
+            log::debug(&format!("taskbar: a warning pulse stays behind an icon: {e}"));
+        }
+    }
+
     /// The button came up, or the pointer left with it down.
     pub(super) fn let_go(&mut self) {
         let pressed: Vec<String> = self.springs.moving.iter().filter(|m| m.hold == Hold::Pressed).map(|m| m.key.clone()).collect();
@@ -815,6 +910,12 @@ impl Bar {
             for l in std::mem::take(&mut self.springs.lights.0) {
                 self.light_out(&l.key);
             }
+            // Dim in-flight attention pulses while remembering which apps already
+            // pulsed so re-emerging the dock does not replay them.
+            let active_calls: Vec<String> = self.springs.calls.0.iter_mut().filter_map(|c| c.cell.take().map(|_| c.key.clone())).collect();
+            for key in active_calls {
+                self.dim_call(&key);
+            }
             self.springs.moving.iter_mut().for_each(|m| m.air = None);
             self.put_down();
         }
@@ -919,6 +1020,28 @@ impl Host {
         done.iter().for_each(|key| self.bars[i].light_out(key));
     }
 
+    /// Dock `i` was drawn: newly flashing apps pulse softly behind their icon once
+    /// (when hopping) or twice (when calm), then rest on the static orange fill.
+    pub(super) fn sync_calls(&mut self, i: usize) {
+        let b = &self.bars[i];
+        let Some(scene) = &b.scene else { return };
+        let flashing: Vec<(String, RectF)> = b.parts.tasks.iter().zip(&scene.tasks).filter(|(_, t)| t.flashing).map(|(cell, t)| (t.key.clone(), *cell)).collect();
+        if flashing.is_empty() && b.springs.calls.0.is_empty() {
+            return;
+        }
+        let beats = attention_pulses(spring::motion(), self.cfg.bounce);
+        let (comes, goes) = shines_for();
+        let duration = (comes + goes).mul_f32(f32::from(beats) * super::pace());
+        let (to_pulse, to_dim) = self.bars[i].springs.calls.sync(&flashing, Instant::now(), duration);
+        for key in to_dim {
+            self.bars[i].dim_call(&key);
+        }
+        for (key, cell) in to_pulse {
+            let zoom = self.bars[i].icon_in(cell).1;
+            self.bars[i].pulse_call(&self.theme, &key, cell, zoom, beats);
+        }
+    }
+
     /// Start opened or closed, Windows' own or ours: its mark shows it.
     pub(super) fn show_start_open(&mut self, open: bool) {
         for b in &mut self.bars {
@@ -968,6 +1091,47 @@ mod tests {
 
     fn moves(style: Style, reduced: bool) -> Motion {
         Motion { style, reduced, ..Motion::default() }
+    }
+
+    #[test]
+    fn attention_pulse_count_matches_movement_and_bounce() {
+        assert_eq!(attention_pulses(moves(Style::Calm, false), true), 2);
+        assert_eq!(attention_pulses(moves(Style::Calm, false), false), 2);
+        assert_eq!(attention_pulses(moves(Style::Springy, false), true), 1, "one pulse beside the hop");
+        assert_eq!(attention_pulses(moves(Style::Springy, false), false), 2, "two pulses when bounce is off");
+        assert_eq!(attention_pulses(moves(Style::Calm, true), true), 0);
+        assert_eq!(attention_pulses(moves(Style::Springy, true), true), 0);
+    }
+
+    #[test]
+    fn attention_pulse_plays_once_per_call_and_never_replays_on_redraw() {
+        let now = Instant::now();
+        let dur = Duration::from_millis(1140);
+        let cell = RectF { x: 4.0, y: 0.0, w: 42.0, h: 40.0 };
+        let moved = RectF { x: 46.0, ..cell };
+        let mut calls = Calls::default();
+        let one = |c: RectF| vec![("chat".into(), c)];
+
+        // First appearance starts pulsing.
+        let (pulse, dim) = calls.sync(&one(cell), now, dur);
+        assert_eq!((pulse, dim), (one(cell), Vec::new()));
+        // Plain redraw mid-pulse and after pulse finishes never replays.
+        assert_eq!(calls.sync(&one(cell), now + dur / 2, dur), (Vec::new(), Vec::new()));
+        assert_eq!(calls.sync(&one(cell), now + dur * 2, dur), (Vec::new(), Vec::new()));
+        // Viewing the app clears it; flashing again later pulses fresh.
+        assert_eq!(calls.sync(&[], now + dur * 3, dur), (Vec::new(), Vec::new()));
+        let (pulse, dim) = calls.sync(&one(cell), now + dur * 4, dur);
+        assert_eq!((pulse, dim), (one(cell), Vec::new()));
+        // Viewing mid-pulse dims immediately.
+        assert_eq!(calls.sync(&[], now + dur * 4 + dur / 3, dur), (Vec::new(), vec!["chat".into()]));
+        // Moving to another slot mid-pulse dims the old slot without replaying.
+        calls.sync(&one(cell), now + dur * 5, dur);
+        assert_eq!(calls.sync(&one(moved), now + dur * 5 + dur / 3, dur), (Vec::new(), vec!["chat".into()]));
+        assert_eq!(calls.sync(&one(moved), now + dur * 5 + dur / 2, dur), (Vec::new(), Vec::new()));
+        // Reduced motion (duration = 0) never pulses and leaves no timer.
+        let mut still = Calls::default();
+        assert_eq!(still.sync(&one(cell), now, Duration::ZERO), (Vec::new(), Vec::new()));
+        assert_eq!(Springs { calls, ..Springs::default() }.next(), None);
     }
 
     #[test]

@@ -314,7 +314,7 @@ impl<K: Copy + PartialEq> Segments<K> {
             return Ok(());
         }
         // Each piece is at least as long as it is high.
-        let brush = shade::brush(dev, shade::corner((h, h), h / 2.0, self.scale), self.scale)?;
+        let brush = shade::brush(dev, shade::corner((h, h), h / 2.0, self.scale), self.scale)?.cast()?;
         for s in &self.list {
             s.shadow.SetBrush(&brush)?;
         }
@@ -373,6 +373,9 @@ impl<K: Copy + PartialEq> Segments<K> {
             if self.gone.is_some() {
                 s.carrier.StartAnimation(&HSTRING::from("Opacity"), &at_once1(&self.c, 0.0)?)?;
             }
+            if p.away {
+                s.body.StartAnimation(&HSTRING::from("Opacity"), &at_once1(&self.c, 0.0)?)?;
+            }
             self.root.Children()?.InsertAtTop(&s.carrier)?;
             self.list.push(s);
         }
@@ -383,27 +386,24 @@ impl<K: Copy + PartialEq> Segments<K> {
             if was.away != p.away {
                 turned.push((i, p.away));
             }
-            if was.from != p.from && was.at == p.at {
-                s.show_part(self.size)?;
-            }
-            if was.at != p.at {
+            // A piece returning from `away` may have had its target `at` updated while
+            // hidden, leaving its visual at its pre-away place even when `was.at == p.at`.
+            let returns = was.away && !p.away;
+            if returns || was.at != p.at {
                 s.hold()?;
                 s.show_part(self.size)?;
                 if let Some(skin) = &self.skin {
                     s.wear_lens(&self.dev, skin, self.scale)?;
                 }
-                if p.held {
+                if p.held || returns {
                     s.put()?;
                     continue;
                 }
-                // What can't be seen is in its place when it comes back.
-                if was.away || p.away {
-                    if !p.away {
-                        s.put()?;
-                    }
-                } else {
+                if !p.away {
                     set_out.push((i, was.at));
                 }
+            } else if was.from != p.from {
+                s.show_part(self.size)?;
             }
         }
         let leaves = self.list.iter().any(|s| !pieces.iter().any(|p| p.key == s.piece.key));
@@ -419,7 +419,7 @@ impl<K: Copy + PartialEq> Segments<K> {
         } else if leaves || known < self.list.len() || !set_out.is_empty() || !turned.is_empty() {
             let batch = self.batch()?;
             let pop = spring::motion().popover();
-            let comes = turned.iter().filter(|(_, away)| !away).map(|(i, _)| *i).chain(known..self.list.len());
+            let comes = turned.iter().filter(|(_, away)| !away).map(|(i, _)| *i).chain((known..self.list.len()).filter(|&i| !self.list[i].piece.away));
             for s in comes.map(|i| &self.list[i]) {
                 s.body.StartAnimation(&HSTRING::from("Opacity"), &fade(&self.c, Some(0.0), 1.0, ms(pop, self.pace), 0.0)?)?;
                 spring::zoom(&s.body, Some(POP_FROM), 1.0, spring::span(pop, self.pace))?;
@@ -690,7 +690,7 @@ impl<K: Copy + PartialEq> Segments<K> {
     /// The frame around where the keyboard is on piece `key`: there (px from its corner),
     /// with these corners. It lies on the glass and glides from place to place.
     pub fn ring(&mut self, key: K, at: Option<(RectF, f32)>, colour: Rgba) -> Result<()> {
-        let line = (RING * self.scale).round().max(1.0);
+        let line = (RING * self.scale).max(1.0);
         let Some(s) = self.list.iter_mut().find(|s| s.piece.key == key) else { return Ok(()) };
         frame(&self.c, &s.lights, &mut s.ring, None, at, colour, line, self.pace)
     }
@@ -852,7 +852,7 @@ impl<K> Seg<K> {
 
     /// Its shadow goes with the glass, `dark` as it is under this kind.
     fn shade(&self, dark: f32, scale: f32) -> Result<()> {
-        shade::follow(&self.glass.Compositor()?, &self.shadow, &self.glass, None, dark, scale)
+        shade::follow(&self.glass.Compositor()?, &self.shadow, &self.glass, None, None, dark, scale)
     }
 
     /// Shows its part of a drawing this large: from the top of the window to its
@@ -983,6 +983,25 @@ mod tests {
         assert!(!s.shows(1));
         s.lend(1, false).unwrap();
         assert!(s.shows(1));
+    }
+
+    /// With Windows' own compositor, but in no window.
+    #[test]
+    fn a_piece_that_changed_place_while_away_snaps_there_on_return() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let mut s: Segments<u8> = Segments::nowhere(&dev);
+        let piece = |key: u8, x: f32, away| Piece { key, at: at(x, 80.0), from: (x, 10.0), away, held: false, rises: true, holds: 0.5 };
+        s.arrange(&[piece(1, 0.0, false), piece(2, 200.0, false)], false, None).unwrap();
+        s.appear().unwrap();
+        // Piece 2 goes away while its layout target shifts to 120.0; piece 3 appears already away.
+        s.arrange(&[piece(1, 0.0, false), piece(2, 120.0, true), piece(3, 220.0, true)], true, Some(Move::Grow)).unwrap();
+        assert!(!s.shows(2) && !s.shows(3));
+        // When both return at those exact same `at` targets, piece 2 must snap to 120.0 instead of staying at 200.0.
+        s.arrange(&[piece(1, 0.0, false), piece(2, 120.0, false), piece(3, 220.0, false)], true, Some(Move::Shrink)).unwrap();
+        assert!(s.shows(2) && s.shows(3));
+        assert_eq!(s.list[1].offset.value(Instant::now()).x, 120.0, "snapped to its new place");
+        assert_eq!(s.list[2].offset.value(Instant::now()).x, 220.0);
     }
 
     /// With Windows' own compositor, but in no window.

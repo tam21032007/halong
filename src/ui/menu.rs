@@ -72,8 +72,6 @@ const MARGIN: f32 = 8.0;
 const TICK: char = '\u{E73E}';
 /// Room for the tick behind a line that has a picture in front.
 const TICK_W: f32 = 22.0;
-/// It has faded out (ms), and what was chosen has been done by then.
-const FADED_MS: i64 = 160;
 const TIMER_GONE: usize = 1;
 /// So soon after it has opened, another window in front is none that was clicked.
 const FRESH: Duration = Duration::from_millis(400);
@@ -329,7 +327,7 @@ fn go(m: Menu) {
         log::debug(&format!("a menu just goes: {e}"));
     }
     unsafe {
-        SetTimer(Some(m.hwnd), TIMER_GONE, m.visual.takes(FADED_MS), None);
+        SetTimer(Some(m.hwnd), TIMER_GONE, m.visual.close_wait(), None);
     }
     crate::access::publish(m.hwnd, "", Vec::new(), None);
     GOING.with_borrow_mut(|g| g.push(m));

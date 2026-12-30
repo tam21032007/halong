@@ -157,6 +157,11 @@ pub fn ease(c: &Compositor) -> Result<CubicBezierEasingFunction> {
     c.CreateCubicBezierEasingFunction(Vector2 { x: 0.16, y: 1.0 }, Vector2 { x: 0.3, y: 1.0 })
 }
 
+/// Holds visibility while a closing panel shrinks, then dissolves cleanly.
+pub fn ease_in(c: &Compositor) -> Result<CubicBezierEasingFunction> {
+    c.CreateCubicBezierEasingFunction(Vector2 { x: 0.55, y: 0.0 }, Vector2 { x: 0.85, y: 1.0 })
+}
+
 /// Where a movement starts and how fast it is going there.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Start {

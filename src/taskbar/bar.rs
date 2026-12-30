@@ -1999,11 +1999,13 @@ fn desktop_mark(cell: RectF, side: Side) -> RectF {
 }
 
 /// One app's button: its background when in front or flashing, its icon
-/// (or a plain app glyph), and the running pill.
+/// (or a plain app glyph), and the running pill. One that calls is in the colour
+/// of a warning, as on islands: the accent means the app in front.
 fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look) {
     let (theme, side) = (look.theme, look.side);
+    let calls = theme.warn();
     let back = if t.flashing {
-        Some(Rgba(accent.0, accent.1, accent.2, FLASH_ALPHA))
+        Some(Rgba(calls.0, calls.1, calls.2, FLASH_ALPHA))
     } else if t.active {
         Some(Rgba(theme.text.0, theme.text.1, theme.text.2, ACTIVE_ALPHA))
     } else {
@@ -2018,7 +2020,11 @@ fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look) {
         picture(p, t, icon, zoom, theme.subtext);
     }
     if t.running {
-        let c = if t.active { accent } else { theme.subtext };
+        let c = match (t.flashing, t.active) {
+            (true, _) => calls,
+            (_, true) => accent,
+            _ => theme.subtext,
+        };
         let pill = pill_rect(cell, side, t.active, zoom);
         p.round_rect(pill, PILL_THICK / 2.0, c);
     }

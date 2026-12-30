@@ -42,11 +42,6 @@ pub const PAD: f32 = 7.0;
 pub const ROW_H: f32 = 36.0;
 pub const CLOSE_W: f32 = 32.0;
 pub const LIST_W: f32 = 280.0;
-/// How long a closed flyout takes to fade before it is dropped (ms); a
-/// little longer than the fade itself.
-pub const FADE_MS: u32 = 160;
-/// And for one that turns back into a drop: a little longer than that fades.
-const DROP_MS: u32 = 270;
 /// The lines of a menu (`ui::menu`), for what fits on the screen (DIP).
 pub const MENU_ROW_H: f32 = 34.0;
 pub const MENU_HEADER_H: f32 = 28.0;
@@ -417,14 +412,14 @@ impl Flyout {
                 // The islands come back to where it was, and can be clicked at once.
                 unsafe { SetWindowRgn(self.hwnd, Some(CreateRectRgn(0, 0, 0, 0)), false) };
                 let (size, at) = (Vector2 { x: r.w, y: r.h }, Vector2 { x: r.x, y: r.y });
-                self.visual.set_shape(size, at, r.h / 2.0, None, 0.0, true).and_then(|()| self.visual.set_seen(false, true))
+                self.visual.retreat_to_drop(size, at, r.h / 2.0)
             }
             None => self.visual.come_out(self.origin, false),
         };
         if let Err(e) = done {
             crate::log::debug(&format!("taskbar flyout animation failed: {e}"));
         }
-        if self.drop.is_some() { self.visual.takes(i64::from(DROP_MS)) } else { FADE_MS }
+        if self.drop.is_some() { self.visual.drop_wait() } else { self.visual.close_wait() }
     }
 
     /// Lights up `r` (DIP), or fades the light out.

@@ -527,7 +527,7 @@ impl List {
     }
 
     fn frame_at(&mut self, at: Framed, focus: bool) -> Result<()> {
-        let line = (marks::RING * self.scale).round().max(1.0);
+        let line = (marks::RING * self.scale).max(1.0);
         let colour = self.colour(if focus { |t| t.text } else { |t| t.accent });
         let slot = if focus { &mut self.focus } else { &mut self.ring };
         page::frame(&self.c, &self.scroller, slot, None, at, colour, line, self.pace)

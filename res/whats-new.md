@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. Up to 1.4.2 these are the notes of the original PixelPerch's releases on GitHub. The app shows them in Settings, Data & about, What's new.
 
+# 2.0.4 (2026-12-30)
+
+- **What closes goes back to where it came from.** Start, the panels and menus of the dock, previews and names shrink into their button before they are gone, instead of just fading
+- **Tabs of the island slide the way you go**, to the left or to the right, also when you turn them quickly. The hand of a switch stretches on its way, and the bars of the music glide to the colour of the next song
+- **An app that calls for you** has a soft light behind its icon that comes and goes once or twice, and is in the colour of a warning on every shape of the dock
+- **Easier to read, above all on light glass**: hints, ages and other quiet words, red words, green signs, the light under the pointer, and the empty part of sliders and switches. The dots under running apps are easier to see
+- **Quick settings**: what runs in the background has a frame of its own, and what turns the PC off stands apart from the settings. Long words keep away from the sides of their tile
+- **Islands of the dock no longer lie over each other** when the sign of a muted microphone comes or a panel closes: that sign and the camera's stand with the others. The shadow of the glass is softer and follows its round corners all the while it grows and shrinks: no more white corners for a second as a panel opens
+
 # 2.0.3 (2026-12-30)
 
 - **Lighter after Start and Settings.** What they took for their pictures goes back once they are closed: 10 MB and more that stayed until the program was started again

@@ -25,7 +25,7 @@ use crate::layout::RectF;
 use crate::ui::parts::{KNOB, KNOB_SHADE};
 
 /// How thick the frame around what is chosen is (DIP).
-pub const RING: f32 = 2.0;
+pub const RING: f32 = 1.25;
 /// How wide a caret is (DIP), and how long it takes to go and come back.
 const CARET: f32 = 1.6;
 const BLINK: TimeSpan = TimeSpan { duration: 1060 * 10_000 };
@@ -53,8 +53,13 @@ pub(super) fn leave(c: &Compositor, host: &ContainerVisual, v: &ContainerVisual,
     v.StartAnimation(&HSTRING::from("Opacity"), &fade(c, None, 0.0, millis(time) * pace, 0.0)?)?;
     batch.End()?;
     let (host, v) = (host.clone(), v.clone());
-    // Its pictures go with it.
-    batch.Completed(&TypedEventHandler::new(move |_, _| host.Children()?.Remove(&v)))?;
+    // Its pictures go with it; a rapid tab turn may have already removed it.
+    batch.Completed(&TypedEventHandler::new(move |_, _| {
+        if v.Parent().ok().and_then(|p| p.cast::<ContainerVisual>().ok()).is_some_and(|p| p == host) {
+            let _ = host.Children().and_then(|kids| kids.Remove(&v));
+        }
+        Ok(())
+    }))?;
     Ok(())
 }
 
@@ -285,9 +290,10 @@ impl Switches {
             Ok(v)
         };
         let (from, to) = (knob_at(at, false, turned), knob_at(at, true, turned));
+        let span = to - from;
         // One pill goes as the other comes.
-        let over = format!("Clamp((s.x - {from}) / ({to} - {from}), 0, 1)");
-        for (of, shows) in [(off_colour, format!("1 - {over}")), (on_colour, over)] {
+        let over = if span.abs() < 1e-3 { "0".to_string() } else { format!("Clamp((s.x - {from}) / ({span}), 0, 1)") };
+        for (of, shows) in [(off_colour, format!("1 - {over}")), (on_colour, over.clone())] {
             let pill = c.CreateRoundedRectangleGeometry()?;
             pill.SetSize(v2(at.w, at.h))?;
             pill.SetCornerRadius(v2(at.h / 2.0, at.h / 2.0))?;
@@ -297,18 +303,28 @@ impl Switches {
             v.Shapes()?.Append(&shape)?;
             v.StartAnimation(&HSTRING::from("Opacity"), &formula(&shows)?)?;
         }
-        // The knob and its shadow move as one.
-        let knob = part(at.h)?;
+        // The knob and its shadow stretch horizontally in mid-travel from `s.x` alone.
+        let knob = part(at.w)?;
+        let lo = at.h / 2.0;
+        let hi = (at.w - at.h / 2.0).max(lo);
+        let max_extra = if span.abs() < 1e-3 { 0.0 } else { (KNOB_STRETCH * 2.0 * KNOB * scale).min((hi - lo).max(0.0)) };
+        let half = format!("(2 * {max_extra} * ({over}) * (1 - ({over})))");
         let shade = KNOB_SHADE.map(|(down, more, dark)| (down, KNOB + more, Rgba(0, 0, 0, 0xFF).alpha(dark)));
         for (down, radius, of) in shade.into_iter().chain([(0.0, KNOB, Rgba(0xFF, 0xFF, 0xFF, 0xFF))]) {
-            let g = c.CreateEllipseGeometry()?;
-            g.SetCenter(v2(at.h / 2.0, at.h / 2.0 + down * scale))?;
-            g.SetRadius(v2(radius * scale, radius * scale))?;
+            let r = radius * scale;
+            let d = 2.0 * r;
+            let y = at.h / 2.0 - r + down * scale;
+            let (left0, w0) = knob_span(x.x, at, scale, r, turned);
+            let g = c.CreateRoundedRectangleGeometry()?;
+            g.SetCornerRadius(v2(r, r))?;
+            g.SetSize(v2(w0, d))?;
+            g.SetOffset(v2(left0, y))?;
+            g.StartAnimation(&HSTRING::from("Size"), &formula(&format!("Vector2({d} + 2 * {half}, {d})"))?)?;
+            g.StartAnimation(&HSTRING::from("Offset"), &formula(&format!("Vector2(Clamp(s.x - {half}, {lo}, {hi} - 2 * {half}) - {r}, {y})"))?)?;
             let round = c.CreateSpriteShapeWithGeometry(&g)?;
             round.SetFillBrush(&c.CreateColorBrushWithColor(color(of))?)?;
             knob.Shapes()?.Append(&round)?;
         }
-        knob.StartAnimation(&HSTRING::from("Offset"), &formula(&format!("Vector3(s.x - {}, 0, 0)", at.h / 2.0))?)?;
         if let Some(e) = ends {
             let fade = c.CreateExpressionAnimationWithExpression(&HSTRING::from(ends_formula(at.y + at.h / 2.0, e)))?;
             fade.SetReferenceParameter(&HSTRING::from("v"), e.scroller)?;
@@ -330,10 +346,31 @@ impl Switch {
     }
 }
 
+/// How much wider the knob stretches horizontally at the midpoint of its travel,
+/// as a fraction of its resting diameter.
+const KNOB_STRETCH: f32 = 0.20;
+
 /// Where the middle of the knob is in the switch at `at` (px). `turned`: mirrored,
 /// so on is at the left.
 fn knob_at(at: RectF, on: bool, turned: bool) -> f32 {
     if on != turned { at.w - at.h / 2.0 } else { at.h / 2.0 }
+}
+
+/// Left edge and width `(left, width)` of a knob layer of radius `r` (px) at
+/// spring position `x`, inside a switch at `at` (px). Stretches up to
+/// `KNOB_STRETCH` in the middle, is round at both ends, and clamps so overshoot
+/// never distorts the knob or pushes it past the pill ends.
+fn knob_span(x: f32, at: RectF, scale: f32, r: f32, turned: bool) -> (f32, f32) {
+    let lo = at.h / 2.0;
+    let hi = (at.w - at.h / 2.0).max(lo);
+    let (from, to) = (knob_at(at, false, turned), knob_at(at, true, turned));
+    let span = to - from;
+    let max_extra = if span.abs() < 1e-3 { 0.0 } else { (KNOB_STRETCH * 2.0 * KNOB * scale).min((hi - lo).max(0.0)) };
+    let p = if span.abs() < 1e-3 { 0.0 } else { ((x - from) / span).clamp(0.0, 1.0) };
+    let extra = 4.0 * max_extra * p * (1.0 - p);
+    let half = extra / 2.0;
+    let left = (x - half).clamp(lo, hi - extra) - r;
+    (left, 2.0 * r + extra)
 }
 
 /// How much of something shows whose middle is `y` down the list that `v`
@@ -504,6 +541,37 @@ mod tests {
     fn mirrored_a_switch_is_on_at_the_left() {
         let r = RectF { x: 7.0, y: 0.0, w: 42.0, h: 24.0 };
         assert_eq!([(false, false), (true, false), (false, true), (true, true)].map(|(on, turned)| knob_at(r, on, turned)), [12.0, 30.0, 30.0, 12.0]);
+    }
+
+    #[test]
+    fn switch_knob_stretches_in_mid_travel_and_clamps_under_overshoot() {
+        for scale in [1.0f32, 1.5] {
+            let at = RectF { x: 0.0, y: 0.0, w: 42.0 * scale, h: 24.0 * scale };
+            let r = KNOB * scale;
+            let d = 2.0 * r;
+            let lo = at.h / 2.0;
+            let hi = at.w - at.h / 2.0;
+            let mid = (lo + hi) / 2.0;
+            for turned in [false, true] {
+                // Circular at both ends.
+                let (l0, w0) = knob_span(lo, at, scale, r, turned);
+                let (l1, w1) = knob_span(hi, at, scale, r, turned);
+                assert!((w0 - d).abs() < 1e-4 && (w1 - d).abs() < 1e-4, "round at both ends");
+                assert!((l0 - (lo - r)).abs() < 1e-4 && (l1 + w1 - (hi + r)).abs() < 1e-4);
+
+                // Maximum +20% stretch at midpoint, centered.
+                let (lm, wm) = knob_span(mid, at, scale, r, turned);
+                assert!((wm - d * (1.0 + KNOB_STRETCH)).abs() < 1e-4, "20% wider at midpoint: {wm} vs {d}");
+                assert!(((lm + wm / 2.0) - mid).abs() < 1e-4, "centered at midpoint");
+
+                // Overshoot on either side stays circular and never pokes past resting bounds.
+                for x in [lo - 50.0, lo - 0.5, hi + 0.5, hi + 50.0] {
+                    let (lx, wx) = knob_span(x, at, scale, r, turned);
+                    assert!((wx - d).abs() < 1e-4, "overshoot {x}: still round");
+                    assert!(lx >= lo - r - 1e-4 && lx + wx <= hi + r + 1e-4, "overshoot {x}: stays inside pill");
+                }
+            }
+        }
     }
 
     #[test]

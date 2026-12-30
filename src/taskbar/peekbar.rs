@@ -317,14 +317,11 @@ impl Host {
         let Some(mut p) = self.peek.take() else { return };
         stop(p.dock, TIMER_PEEK);
         // What it is fades out by itself, and takes the pointer no more.
-        p.leave();
+        let now = Instant::now();
+        let ms = p.leave();
         let bar = self.bar_index(p.dock);
-        self.peeks_going.push(p);
-        if let Some(b) = self.bars.first() {
-            unsafe {
-                SetTimer(Some(b.hwnd), super::TIMER_FADE, super::flyout::FADE_MS, None);
-            }
-        }
+        self.peeks_going.push((p, now + Duration::from_millis(u64::from(ms))));
+        self.arm_fade(now);
         // The dock stayed as it was for them (see `on_bar_left`).
         if let Some(bar) = bar.filter(|i| !pointer_in(self.bars[*i].body()))
             && self.hover.is_none()

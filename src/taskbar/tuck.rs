@@ -187,7 +187,7 @@ impl Host {
     /// Whether dock `i` is out with Start or Search, ours or Windows' own.
     fn is_with_start(&self, i: usize) -> bool {
         let open = self.flyout.as_ref().is_some_and(|f| f.is_launcher() && f.bar == i) || panel_here(&self.bars[i].monitor.id);
-        out_with_start(open, self.bars[i].hiding.with_panel(), self.fading.iter().any(|f| f.kind == FlyoutKind::Start))
+        out_with_start(open, self.bars[i].hiding.with_panel(), self.fading.iter().any(|(f, _)| f.kind == FlyoutKind::Start))
     }
 
     /// Our Start is about to open on dock `i`, which comes first when it is away:

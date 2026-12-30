@@ -4,7 +4,7 @@
 
 use std::cell::Cell;
 use std::collections::HashSet;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
@@ -1479,29 +1479,45 @@ impl Host {
 
     /// Lets a closed flyout shrink and fade before its window goes.
     fn fade(&mut self, mut f: Flyout) {
+        let now = Instant::now();
         let ms = f.fade_out();
-        self.fading.push(f);
-        if let Some(b) = self.bars.first() {
+        self.fading.push((f, now + Duration::from_millis(u64::from(ms))));
+        self.arm_fade(now);
+    }
+
+    /// Arms `TIMER_FADE` for the earliest closing window across flyouts, peeks and tips.
+    pub(super) fn arm_fade(&self, now: Instant) {
+        for b in &self.bars {
+            unsafe {
+                let _ = KillTimer(Some(b.hwnd), TIMER_FADE);
+            }
+        }
+        let deadlines = self.fading.iter().map(|(_, due)| *due).chain(self.peeks_going.iter().map(|(_, due)| *due)).chain(self.tip.next_due());
+        if let (Some(ms), Some(b)) = (next_fade_ms(deadlines, now), self.bars.first()) {
             unsafe {
                 SetTimer(Some(b.hwnd), TIMER_FADE, ms, None);
             }
         }
     }
 
-    /// The fade is over: the closed flyouts' windows go.
+    /// Drops only the windows whose close animation has finished, keeping longer ones alive.
     pub(super) fn drop_faded(&mut self) {
-        let start = self.fading.iter().any(|f| f.kind == FlyoutKind::Start);
-        self.fading.clear();
-        self.peeks_going.clear();
-        self.tip.sweep();
-        if let Some(b) = self.bars.first() {
-            unsafe {
-                let _ = KillTimer(Some(b.hwnd), TIMER_FADE);
+        let now = Instant::now();
+        let mut dropped_start = false;
+        self.fading.retain(|(f, due)| {
+            if *due <= now {
+                dropped_start |= f.kind == FlyoutKind::Start;
+                false
+            } else {
+                true
             }
-        }
+        });
+        self.peeks_going.retain(|(_, due)| *due > now);
+        self.tip.sweep_due(now);
+        self.arm_fade(now);
         // Back in its mark: a dock that only came for it goes too. No window may have
         // changed since.
-        if start {
+        if dropped_start {
             self.refresh_hiding();
         }
     }
@@ -1726,9 +1742,17 @@ impl Host {
         self.bars.iter().any(|b| b.hwnd.0 as isize == h)
             || self.peek.as_ref().is_some_and(|p| p.hwnd.0 as isize == h)
             || self.flyout.as_ref().is_some_and(|f| f.flyout.hwnd.0 as isize == h)
-            || self.fading.iter().any(|f| f.hwnd.0 as isize == h)
+            || self.fading.iter().any(|(f, _)| f.hwnd.0 as isize == h)
             || self.handoff.is_hwnd(h)
     }
+}
+
+/// Milliseconds until the earliest closing window is ready to be dropped,
+/// or `None` when nothing is fading out.
+fn next_fade_ms(deadlines: impl IntoIterator<Item = Instant>, now: Instant) -> Option<u32> {
+    let earliest = deadlines.into_iter().min()?;
+    let ms = earliest.saturating_duration_since(now).as_millis();
+    Some((ms as u32).max(1))
 }
 
 /// One app in the list of those without room.
@@ -2218,5 +2242,21 @@ mod tests {
         assert_eq!(min_rect_hit(&screen_mon1, 30, Some("pin_b"), 5), Some(BarHit::Task(1)));
         // An unpinned window absent from the dock returns None.
         assert_eq!(min_rect_hit(&screen_mon1, 20, Some("mon2_app"), 5), None);
+    }
+
+    #[test]
+    fn fade_timer_picks_earliest_deadline_without_dropping_longer_closes_early() {
+        let t0 = Instant::now();
+        assert_eq!(next_fade_ms([], t0), None);
+        let tip = t0 + Duration::from_millis(170);
+        let start = t0 + Duration::from_millis(280);
+        assert_eq!(next_fade_ms([start, tip], t0), Some(170));
+        // Once the tip is due at t0 + 170ms, Start still has 110ms left.
+        let t1 = t0 + Duration::from_millis(170);
+        let remaining: Vec<Instant> = [start, tip].into_iter().filter(|due| *due > t1).collect();
+        assert_eq!(remaining, vec![start]);
+        assert_eq!(next_fade_ms(remaining, t1), Some(110));
+        // Already-expired deadline clamps to 1ms so SetTimer stays valid.
+        assert_eq!(next_fade_ms([t0], t1), Some(1));
     }
 }

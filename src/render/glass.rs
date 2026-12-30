@@ -125,7 +125,7 @@ pub fn shades(tint: Rgba, dark: bool) -> (Rgba, Rgba) {
 
 /// The light along the rim.
 pub fn rim(dark: bool) -> Rgba {
-    Rgba(0xFF, 0xFF, 0xFF, if dark { 41 } else { 179 })
+    Rgba(0xFF, 0xFF, 0xFF, if dark { 26 } else { 179 })
 }
 
 fn color(c: Rgba) -> windows::UI::Color {

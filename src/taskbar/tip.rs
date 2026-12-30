@@ -7,6 +7,7 @@
 //! From PixelPerch, with the look and the movement of Smooth.
 
 use std::sync::Once;
+use std::time::{Duration, Instant};
 
 use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
@@ -76,7 +77,7 @@ pub struct Named<'a> {
 #[derive(Default)]
 pub struct Tip {
     shown: Option<TipWindow>,
-    going: Vec<TipWindow>,
+    going: Vec<(TipWindow, Instant)>,
 }
 
 impl Tip {
@@ -127,19 +128,23 @@ impl Tip {
         if let Err(e) = t.visual.pop(t.origin, false) {
             log::debug(&format!("taskbar tip just goes: {e}"));
         }
+        let ms = t.visual.pop_wait();
+        let dock = t.dock;
         // Without a dock to tell when it has gone, it goes with the next one.
-        self.going.push(t);
-        let dock = self.going.last().map(|t| t.dock);
-        if let Some(d) = dock {
-            unsafe {
-                SetTimer(Some(HWND(d as *mut _)), super::TIMER_FADE, super::flyout::FADE_MS, None);
-            }
+        self.going.push((t, Instant::now() + Duration::from_millis(u64::from(ms))));
+        unsafe {
+            SetTimer(Some(HWND(dock as *mut _)), super::TIMER_FADE, ms, None);
         }
     }
 
-    /// Those that were hidden have faded out.
-    pub fn sweep(&mut self) {
-        self.going.clear();
+    /// Drops tips whose close animation has ended by `now`.
+    pub fn sweep_due(&mut self, now: Instant) {
+        self.going.retain(|(_, due)| *due > now);
+    }
+
+    /// Earliest deadline among tips still fading out.
+    pub fn next_due(&self) -> Option<Instant> {
+        self.going.iter().map(|(_, due)| *due).min()
     }
 
     pub fn is_shown(&self) -> bool {

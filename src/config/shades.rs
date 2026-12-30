@@ -57,7 +57,7 @@ impl Theme {
 
     /// Buttons, and the empty part of sliders, rings and switches.
     pub fn track(&self) -> Rgba {
-        self.either(white(31), black(20))
+        self.either(white(31), black(30))
     }
 
     /// What lies on top in a well: the chosen cell, a field that is typed in.
@@ -67,7 +67,7 @@ impl Theme {
 
     /// The light under the pointer.
     pub fn glow(&self) -> Rgba {
-        self.either(white(17), black(11))
+        self.either(white(17), black(18))
     }
 
     /// A thin line between two things.
@@ -80,13 +80,14 @@ impl Theme {
         self.subtext
     }
 
-    /// The quietest there are: hints, ages, what is over.
+    /// The quietest there are: hints, ages, what is over. Still words, so they can be
+    /// read, and still quieter than `dim`.
     pub fn faint(&self) -> Rgba {
-        self.either(white(107), black(112))
+        self.either(white(136), black(140))
     }
 
     pub fn good(&self) -> Rgba {
-        self.either(solid(0x4A_DE80), solid(0x16_A34A))
+        self.either(solid(0x4A_DE80), solid(0x15_803D))
     }
 
     pub fn warn(&self) -> Rgba {
@@ -94,7 +95,7 @@ impl Theme {
     }
 
     pub fn bad(&self) -> Rgba {
-        self.either(solid(0xF8_7171), solid(0xDC_2626))
+        self.either(solid(0xF8_7171), solid(0xB9_1C1C))
     }
 
     /// Words and signs on the accent. On light glass the accent is always dark
@@ -156,15 +157,17 @@ mod tests {
     }
 
     #[test]
-    fn the_shades_are_smooths() {
+    fn the_shades_are_smooths_but_for_those_nobody_could_see() {
         let [d, l] = both();
+        // Smooth has 107 and 112 for `faint`; and on light glass 20 for `track`, 11 for
+        // `glow`, a lighter green and a lighter red.
         let of = |t: &Theme| [t.card(), t.well(), t.track(), t.raised(), t.glow(), t.line(), t.faint()];
-        assert_eq!(of(&d), [17, 17, 31, 43, 17, 23, 107].map(white));
-        assert_eq!(of(&l), [white(117), black(14), black(20), white(224), black(11), black(20), black(112)]);
+        assert_eq!(of(&d), [17, 17, 31, 43, 17, 23, 136].map(white));
+        assert_eq!(of(&l), [white(117), black(14), black(30), white(224), black(18), black(20), black(140)]);
         assert_eq!((d.dim(), l.dim()), (d.subtext, l.subtext));
         assert_eq!((d.dim(), l.dim()), (white(168), black(158)), "two thirds of white and of black");
         assert_eq!([d.good(), d.warn(), d.bad()], [Rgba(0x4A, 0xDE, 0x80, 0xFF), Rgba(0xFB, 0xBF, 0x24, 0xFF), Rgba(0xF8, 0x71, 0x71, 0xFF)]);
-        assert_eq!([l.good(), l.warn(), l.bad()], [Rgba(0x16, 0xA3, 0x4A, 0xFF), Rgba(0xB4, 0x53, 0x09, 0xFF), Rgba(0xDC, 0x26, 0x26, 0xFF)]);
+        assert_eq!([l.good(), l.warn(), l.bad()], [Rgba(0x15, 0x80, 0x3D, 0xFF), Rgba(0xB4, 0x53, 0x09, 0xFF), Rgba(0xB9, 0x1C, 0x1C, 0xFF)]);
         assert_eq!(l.text, Rgba(0x16, 0x16, 0x1A, 0xFF));
         assert_eq!(Rgba(1, 2, 3, 0xFF).alpha(0.35), Rgba(1, 2, 3, 89));
     }
@@ -183,6 +186,31 @@ mod tests {
         // Dark glass gets lighter with everything that lies on it.
         for c in [d.card(), d.raised(), d.track(), d.well(), d.glow(), d.line()] {
             assert!(bright(over(c, glass(&d))) > bright(glass(&d)), "{c:?}");
+        }
+    }
+
+    /// Over a window in a middle grey, at the strength the glass has at first.
+    #[test]
+    fn quiet_words_and_signs_can_be_told_from_the_glass() {
+        for t in both() {
+            let on = |c: Rgba| accent::contrast(over(c, glass(&t)), glass(&t));
+            assert!(on(t.faint()) > 4.3, "hints are words: {}", on(t.faint()));
+            assert!(on(t.dim()) > on(t.faint()) + 1.0, "and quieter than a second line: {} {}", on(t.dim()), on(t.faint()));
+            // The red on dark glass is Smooth's: a deeper one is seen less, a paler one is pink.
+            assert!(on(t.bad()) > if t.is_dark() { 3.9 } else { 4.5 }, "red words: {}", on(t.bad()));
+            assert!(on(t.good()) > 3.0 && on(t.warn()) > 3.0, "signs: {} {}", on(t.good()), on(t.warn()));
+        }
+    }
+
+    /// The light under the pointer, and the empty part of a slider, are seen about as
+    /// well on light glass as on dark.
+    #[test]
+    fn light_glass_shows_the_pointer_and_an_empty_slider_as_dark_glass_does() {
+        // How light something looks (0 to 100), not how much light it is.
+        let light = |c: Rgba| 116.0 * accent::luminance(c).cbrt() - 16.0;
+        let [d, l] = both().map(|t| [t.glow(), t.track()].map(|c| (light(over(c, glass(&t))) - light(glass(&t))).abs()));
+        for (d, l) in d.into_iter().zip(l) {
+            assert!((0.8..1.2).contains(&(l / d)), "{d} on dark, {l} on light");
         }
     }
 

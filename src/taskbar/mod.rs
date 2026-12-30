@@ -468,8 +468,8 @@ struct Host {
     /// When a right click went to an icon in the "^" flyout (ms since boot):
     /// its menu is coming.
     tray_menu: Option<u64>,
-    /// Closed flyouts still fading out.
-    fading: Vec<flyout::Flyout>,
+    /// Closed flyouts still fading out, with the instant each can be dropped.
+    fading: Vec<(flyout::Flyout, std::time::Instant)>,
     /// Receives apps' tray icons while ours replaces Windows' bar.
     tray: Option<tray::host::TrayHost>,
     tray_view: traybar::TrayView,
@@ -479,8 +479,8 @@ struct Host {
     ring: Option<ring::Ring>,
     /// Previews of an app's windows.
     peek: Option<peek::Peek>,
-    /// Previews that are fading out.
-    peeks_going: Vec<peek::Peek>,
+    /// Previews that are fading out, with the instant each can be dropped.
+    peeks_going: Vec<(peek::Peek, std::time::Instant)>,
     /// The window that was asked to close last, and when.
     asked_to_close: Option<(isize, std::time::Instant)>,
     /// When windows are looked at again, and what the timer was set to for it.
@@ -1379,6 +1379,7 @@ impl Host {
         let moved = self.bars[i].draw(&self.dev, &self.text, &self.theme, scene);
         self.after_layout(i, moved);
         self.dim_started(i);
+        self.sync_calls(i);
         if self.ring_on(i) {
             ring::on(self, ring::Event::Drawn);
         }

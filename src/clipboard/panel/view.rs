@@ -345,7 +345,7 @@ impl ClipPanel {
                     row_actions(p, q, it, hits);
                 }
                 // On top of the drawing nothing would cut one that is half out of view.
-                if open == q { p.ring(q, radius) } else { p.round_rect_stroke(q, radius, 2.0, theme.accent) }
+                if open == q { p.ring(q, radius) } else { p.round_rect_stroke(q, radius, crate::render::marks::RING, theme.accent) }
             }
         }
         p.pop_clip();

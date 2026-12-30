@@ -826,7 +826,11 @@ impl App {
     /// springs there, while what it showed goes out where it stands. `tabs`: the
     /// row of tabs stays as it is.
     fn turn_to(&mut self, size: SizeClass, animate: bool, tabs: bool) {
-        if let Err(e) = self.place_below(size, animate, tabs) {
+        self.turn_to_slide(size, animate, tabs, 0.0);
+    }
+
+    fn turn_to_slide(&mut self, size: SizeClass, animate: bool, tabs: bool, slide_px: f32) {
+        if let Err(e) = self.place_below(size, animate, tabs, slide_px) {
             return log::debug(&format!("place failed: {e}"));
         }
         self.draw_now();
@@ -840,10 +844,10 @@ impl App {
     /// the island springs to its new size and place inside it. The window
     /// moves only for another monitor or island settings.
     pub fn place(&mut self, size: SizeClass, animate: bool) -> Result<()> {
-        self.place_below(size, animate, false)
+        self.place_below(size, animate, false, 0.0)
     }
 
-    fn place_below(&mut self, size: SizeClass, animate: bool, tabs: bool) -> Result<()> {
+    fn place_below(&mut self, size: SizeClass, animate: bool, tabs: bool, slide_px: f32) -> Result<()> {
         let wanted = self.island_size(size);
         let most = self.most_open();
         let island = &self.cfg.current.island;
@@ -867,7 +871,7 @@ impl App {
             // The tabs stand elsewhere on a wider island.
             let stay = tabs && self.size == SizeClass::Expanded && target.width() == self.target_rect.width();
             if stay {
-                self.visual.turn_page_below(dev, (TAB_ROW_HEIGHT * scale).round(), tsize.x, tsize.y)?;
+                self.visual.turn_page_below(dev, (TAB_ROW_HEIGHT * scale).round(), tsize.x, tsize.y, slide_px)?;
             } else {
                 self.visual.turn_page(dev, tsize.x, tsize.y)?;
             }
@@ -1417,6 +1421,7 @@ impl App {
         if idx == self.active {
             return;
         }
+        let from = self.active;
         let open = self.size == SizeClass::Expanded;
         if open {
             self.tell_open(false);
@@ -1431,7 +1436,8 @@ impl App {
         }
         // A tab that is being dragged only comes along.
         if self.size == SizeClass::Expanded && !matches!(self.tab_drag, Some((_, _, true))) {
-            self.turn_to(SizeClass::Expanded, true, true);
+            let slide = crate::render::page::tab_slide_px(from, idx, crate::i18n::rtl(), self.monitor.scale);
+            self.turn_to_slide(SizeClass::Expanded, true, true, slide);
         } else {
             self.redraw();
         }

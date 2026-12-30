@@ -27,8 +27,8 @@ use windows::Foundation::{TimeSpan, TypedEventHandler};
 use windows::UI::Color;
 use windows::UI::Composition::Desktop::DesktopWindowTarget;
 use windows::UI::Composition::{
-    AnimationDelayBehavior, CompositionBatchTypes, CompositionBrush, CompositionDrawingSurface, CompositionPropertySet, CompositionRoundedRectangleGeometry,
-    ContainerVisual, ExpressionAnimation, SpriteVisual,
+    AnimationDelayBehavior, CompositionBatchTypes, CompositionBrush, CompositionDrawingSurface, CompositionNineGridBrush, CompositionPropertySet,
+    CompositionRoundedRectangleGeometry, ContainerVisual, ExpressionAnimation, SpriteVisual,
 };
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
@@ -55,7 +55,7 @@ use crate::render::shoulder::{Edge, Shoulders, body_clip};
 use crate::render::stage::Stage;
 use crate::render::wall;
 use crate::layout::RectF;
-use crate::render::spring::{self, Move, Track, at_once2, at_once3, ease, grows_or_shrinks};
+use crate::render::spring::{self, Move, Track, at_once2, at_once3, ease, ease_in, grows_or_shrinks};
 
 /// Everything a shape springs on: the island's own numbers and its clip's.
 struct Shape {
@@ -80,7 +80,7 @@ pub struct IslandVisual {
     _target: Option<DesktopWindowTarget>,
     dev: RenderDevice,
     /// The shadow, how dark it is, the corner its picture is for, and the one it
-    /// gets once the glass has grown.
+    /// gets once the glass is there, if that is another one.
     shadow: SpriteVisual,
     shadow_dark: f32,
     shadow_corner: f32,
@@ -173,11 +173,10 @@ const SQUEEZE: f32 = 2.0;
 /// The closed island gets this small under the button.
 const GIVES_WAY: f32 = 0.955;
 /// A popup's entrance: it grows from this scale while fading in, and leaves
-/// shrinking back to it while fading out (ms).
+/// shrinking back toward its anchor while fading out.
 const POP_SCALE: f32 = 0.93;
-const POP_OUT_SCALE: f32 = 0.96;
+const POP_OUT_SCALE: f32 = 0.84;
 const POP_IN_MS: i64 = 140;
-const POP_OUT_MS: i64 = 120;
 /// A panel or menu springs out of its button: it starts this small, swings this
 /// much, and what is on it follows a moment later.
 const OUT_SCALE: f32 = 0.5;
@@ -187,13 +186,33 @@ const OUT_CONTENT_SCALE: f32 = 0.86;
 const OUT_CONTENT_AFTER_MS: i64 = 40;
 const FADE_CONTENT_MS: i64 = 150;
 /// And goes back into it this small.
-const BACK_SCALE: f32 = 0.7;
+const BACK_SCALE: f32 = 0.55;
+/// Small margin after a close animation ends before the window is destroyed (ms).
+const CLOSE_PAD_MS: i64 = 30;
 /// A sliding dock's fade.
 const SLIDE_FADE_MS: i64 = 200;
+
+/// How long a floating dock panel, flyout or menu takes to shrink and fade out (ms).
+pub fn close_out_ms(m: smooth_motion::Motion) -> i64 {
+    ((m.popover() + m.content_out()).as_secs_f32() * 1000.0).round() as i64
+}
+
+/// How long a hover preview or tooltip takes to tuck back in (ms).
+pub fn pop_out_ms(m: smooth_motion::Motion) -> i64 {
+    (m.popover().as_secs_f32() * 1000.0).round() as i64
+}
 
 fn fade(c: &windows::UI::Composition::Compositor, pace: f32, to: f32, ms: i64) -> Result<windows::UI::Composition::ScalarKeyFrameAnimation> {
     let a = c.CreateScalarKeyFrameAnimation()?;
     a.InsertKeyFrameWithEasingFunction(1.0, to, &ease(c)?)?;
+    a.SetDuration(spring::span_ms(ms as f32, pace))?;
+    Ok(a)
+}
+
+/// Late-fading opacity animation so a closing panel visibly shrinks before dissolving.
+fn fade_out(c: &windows::UI::Composition::Compositor, pace: f32, ms: i64) -> Result<windows::UI::Composition::ScalarKeyFrameAnimation> {
+    let a = c.CreateScalarKeyFrameAnimation()?;
+    a.InsertKeyFrameWithEasingFunction(1.0, 0.0, &ease_in(c)?)?;
     a.SetDuration(spring::span_ms(ms as f32, pace))?;
     Ok(a)
 }
@@ -393,6 +412,21 @@ impl IslandVisual {
         (spring::span_ms(ms as f32, self.pace).duration / 10_000) as u32
     }
 
+    /// How long to wait before destroying a window closed with `come_out(_, false)` (ms).
+    pub fn close_wait(&self) -> u32 {
+        self.takes(close_out_ms(spring::motion()) + CLOSE_PAD_MS)
+    }
+
+    /// How long to wait before destroying a window closed with `retreat_to_drop` (ms).
+    pub fn drop_wait(&self) -> u32 {
+        self.takes(SEEN_OUT_MS + CLOSE_PAD_MS)
+    }
+
+    /// How long to wait before destroying a window closed with `pop(_, false)` (ms).
+    pub fn pop_wait(&self) -> u32 {
+        self.takes(pop_out_ms(spring::motion()) + CLOSE_PAD_MS)
+    }
+
     /// The icons that hop. They lie over the glass and aren't cut off by it
     /// (only by the window), in the window's pixels, and go where the whole
     /// visual slides.
@@ -465,14 +499,16 @@ impl IslandVisual {
         if self.stage.is_none() {
             return self.shadow.SetIsVisible(false);
         }
-        shade::follow(&self.dev_compositor, &self.shadow, &self.geometry, Some(&self.island.cast()?), self.shadow_dark, self.scale())
+        let picture = self.shadow.Brush().ok().and_then(|b| b.cast::<CompositionNineGridBrush>().ok());
+        let of = picture.as_ref().map(|b| (b, self.shadow_corner));
+        shade::follow(&self.dev_compositor, &self.shadow, &self.geometry, Some(&self.island.cast()?), of, self.shadow_dark, self.scale())
     }
 
-    /// Its shadow for glass of this size: at once, or once it has `grows` to it.
-    fn cast_shadow(&mut self, size: Vector2, radius: f32, grows: bool) -> Result<()> {
+    /// Its shadow for glass of this size, which is there at once or `moves` there.
+    fn cast_shadow(&mut self, size: Vector2, radius: f32, moves: bool) -> Result<()> {
         // A lens for rounder corners has to wait for the room as well.
         self.lens_corner = liquid::corner((size.x, size.y), radius);
-        if !grows || self.lens.corner().is_none_or(|worn| self.lens_corner < worn) {
+        if !moves || self.lens.corner().is_none_or(|worn| self.lens_corner < worn) {
             self.wear_lens()?;
         }
         if self.stage.is_none() {
@@ -484,14 +520,18 @@ impl IslandVisual {
         let want = shade::corner((size.x, size.y), radius, scale);
         self.shadow_next = None;
         // The closed island as a line shows none either.
-        if want == self.shadow_corner || shade::is_thin((size.x, size.y), scale) {
+        if shade::is_thin((size.x, size.y), scale) {
             return Ok(());
         }
-        if grows && self.shadow_corner > 0.0 && want > self.shadow_corner {
+        let worn = if moves { shade::on_the_way(self.shadow_corner, want) } else { want };
+        if worn != self.shadow_corner {
+            self.wear_shadow(worn, scale)?;
+        }
+        // A rounder one that has got just as small there can stay.
+        if (worn * shade::fits(worn, (size.x, size.y)) - want).abs() > 1.0 {
             self.shadow_next = Some(want);
-            return Ok(());
         }
-        self.wear_shadow(want, scale)
+        Ok(())
     }
 
     fn wear_lens(&mut self) -> Result<()> {
@@ -501,14 +541,13 @@ impl IslandVisual {
     }
 
     fn wear_shadow(&mut self, corner: f32, scale: f32) -> Result<()> {
-        let first = self.shadow_corner == 0.0;
         self.shadow_corner = corner;
         self.shadow.SetBrush(&shade::brush(&self.dev, corner, scale)?)?;
-        // Now it is known on which screen.
-        if first { self.tie_shadow() } else { Ok(()) }
+        self.tie_shadow()
     }
 
-    /// The glass has arrived: rounder corners now have room in its shadow.
+    /// The glass has arrived: a lens for rounder corners has room now, and the shadow
+    /// gets the corner that belongs here.
     pub fn arrived(&mut self) -> Result<()> {
         let scale = self.scale();
         self.wear_lens()?;
@@ -852,28 +891,34 @@ impl IslandVisual {
         Ok(())
     }
 
+    /// Shrinks the glass back into its button drop while fading content first
+    /// and holding the glass visible until near the end of the shrink.
+    pub fn retreat_to_drop(&mut self, size: Vector2, at: Vector2, radius: f32) -> Result<()> {
+        self.set_shape(size, at, radius, None, 0.0, true)?;
+        self.seen = false;
+        let content_ms = spring::motion().content_out().as_millis() as i64;
+        self.fade_content(0.0, content_ms, 0)?;
+        self.root.StartAnimation(&HSTRING::from("Opacity"), &fade_out(&self.dev_compositor, self.pace, SEEN_OUT_MS)?)
+    }
+
     /// Springs the whole visual in from `origin` (px, from the window's
     /// corner), growing and fading in; with `open` false, shrinks it back
     /// toward `origin` and fades it out.
     pub fn pop(&self, origin: Vector2, open: bool) -> Result<()> {
         let c = &self.dev_compositor;
         self.root.SetCenterPoint(Vector3 { x: origin.x, y: origin.y, z: 0.0 })?;
-        let zoom = |from: Option<f32>, to: f32, ms: i64| -> Result<()> {
-            let a = c.CreateVector3KeyFrameAnimation()?;
-            if let Some(f) = from {
-                a.InsertKeyFrame(0.0, Vector3 { x: f, y: f, z: 1.0 })?;
-            }
-            a.InsertKeyFrameWithEasingFunction(1.0, Vector3 { x: to, y: to, z: 1.0 }, &ease(c)?)?;
-            a.SetDuration(spring::span_ms(ms as f32, self.pace))?;
-            self.root.StartAnimation(&HSTRING::from("Scale"), &a)
-        };
         if open {
+            let a = c.CreateVector3KeyFrameAnimation()?;
+            a.InsertKeyFrame(0.0, Vector3 { x: POP_SCALE, y: POP_SCALE, z: 1.0 })?;
+            a.InsertKeyFrameWithEasingFunction(1.0, Vector3 { x: 1.0, y: 1.0, z: 1.0 }, &ease(c)?)?;
+            a.SetDuration(spring::span_ms(POP_IN_MS as f32, self.pace))?;
             self.root.SetOpacity(0.0)?;
-            zoom(Some(POP_SCALE), 1.0, POP_IN_MS)?;
+            self.root.StartAnimation(&HSTRING::from("Scale"), &a)?;
             self.root.StartAnimation(&HSTRING::from("Opacity"), &fade(c, self.pace, 1.0, POP_IN_MS)?)
         } else {
-            zoom(None, POP_OUT_SCALE, POP_OUT_MS)?;
-            self.root.StartAnimation(&HSTRING::from("Opacity"), &fade(c, self.pace, 0.0, POP_OUT_MS)?)
+            let to = Vector3 { x: POP_OUT_SCALE, y: POP_OUT_SCALE, z: 1.0 };
+            spring::send3(&self.root, "Scale", None, to, spring::spring(Move::Shrink, self.pace), std::time::Duration::ZERO)?;
+            self.root.StartAnimation(&HSTRING::from("Opacity"), &fade_out(c, self.pace, pop_out_ms(spring::motion()))?)
         }
     }
 
@@ -885,14 +930,14 @@ impl IslandVisual {
     }
 
     /// Springs out of the button at `origin` (px, from the window's corner), what
-    /// is on it a moment later; with `out` false it goes back into it.
+    /// is on it a moment later; with `out` false it shrinks smoothly back into it.
     pub fn come_out(&self, origin: Vector2, out: bool) -> Result<()> {
         let c = &self.dev_compositor;
         let even = |k: f32| Vector3 { x: k, y: k, z: 1.0 };
         self.root.SetCenterPoint(Vector3 { x: origin.x, y: origin.y, z: 0.0 })?;
         if !out {
-            spring::send3(&self.root, "Scale", None, even(BACK_SCALE), spring::spring(Move::Sink, self.pace), std::time::Duration::ZERO)?;
-            return self.root.StartAnimation(&HSTRING::from("Opacity"), &fade(c, self.pace, 0.0, POP_OUT_MS)?);
+            spring::send3(&self.root, "Scale", None, even(BACK_SCALE), spring::spring(Move::Shrink, self.pace), std::time::Duration::ZERO)?;
+            return self.root.StartAnimation(&HSTRING::from("Opacity"), &fade_out(c, self.pace, close_out_ms(spring::motion()))?);
         }
         let on = spring::spring(Move::Emerge(OUT_SWING), self.pace);
         spring::send3(&self.root, "Scale", Some(even(OUT_SCALE)), even(1.0), on, std::time::Duration::ZERO)?;
@@ -950,6 +995,7 @@ impl IslandVisual {
     pub fn set_bars(&mut self, place: Option<(RectF, Rgba)>, way: Bars) -> Result<()> {
         // Not while the old content fades out: they'd be at its place.
         let Some((r, col)) = place.filter(|_| !self.left_behind) else {
+            self.page.bars_was = None;
             return match self.page.bars.take() {
                 Some(mut w) => w.stop().and_then(|()| self.page.content.Children()?.Remove(&w.visual)),
                 None => Ok(()),
@@ -958,17 +1004,18 @@ impl IslandVisual {
         if self.page.bars.as_ref().is_some_and(|w| w.size() != (r.w, r.h))
             && let Some(w) = self.page.bars.take()
         {
+            self.page.bars_was = Some(w.handoff());
             self.page.content.Children()?.Remove(&w.visual)?;
         }
         let fresh = self.page.bars.is_none();
         if fresh {
-            let w = Wave::new(&self.dev_compositor, (r.w, r.h))?;
+            let w = Wave::with_brush(&self.dev_compositor, (r.w, r.h), self.page.bars_was.take())?;
             self.page.content.Children()?.InsertAtTop(&w.visual)?;
             self.page.bars = Some(w);
         }
         let Some(w) = &mut self.page.bars else { return Ok(()) };
         w.visual.SetOffset(Vector3 { x: r.x, y: r.y, z: 0.0 })?;
-        w.colour(col)?;
+        w.colour(col, self.pace)?;
         match way {
             Bars::Rest => w.rest(),
             // Until the first sound is heard they look alive too.
@@ -994,7 +1041,18 @@ impl IslandVisual {
 
     /// Resizes the content drawing surface (physical pixels) and the visual showing it.
     pub fn resize_content(&mut self, dev: &RenderDevice, w: f32, h: f32) -> Result<()> {
+        self.clear_leaving()?;
         self.page.resize(dev, w, h)
+    }
+
+    /// Takes away the pages that still go out, so that tabs turned quickly never pile
+    /// up. They are looked for where they are: a list of them would keep the last
+    /// one's pictures, and the device they were drawn with, until the next turn.
+    fn clear_leaving(&self) -> Result<()> {
+        let kids = self.pages.Children()?;
+        let here: windows::UI::Composition::Visual = self.page.content.cast()?;
+        let old: Vec<_> = (&kids).into_iter().filter(|v| *v != here).collect();
+        old.iter().try_for_each(|v| kids.Remove(v))
     }
 
     pub fn content_surface(&self) -> &CompositionDrawingSurface {
@@ -1012,13 +1070,14 @@ impl IslandVisual {
     /// the shape changes too: the new page is then at its new place at once, and
     /// the old one stays at its own.
     pub fn turn_page(&mut self, dev: &RenderDevice, w: f32, h: f32) -> Result<()> {
-        self.turn(dev, w, h, 0.0)
+        self.turn(dev, w, h, 0.0, 0.0)
     }
 
     /// The same below the upper `keep` px, which both pages have alike (the row
-    /// of tabs): that part is simply there.
-    pub fn turn_page_below(&mut self, dev: &RenderDevice, keep: f32, w: f32, h: f32) -> Result<()> {
-        self.turn(dev, w, h, keep)
+    /// of tabs): that part is simply there. With non-zero `slide_px`, the new
+    /// body slides in horizontally from `slide_px` to `0` while fading in.
+    pub fn turn_page_below(&mut self, dev: &RenderDevice, keep: f32, w: f32, h: f32, slide_px: f32) -> Result<()> {
+        self.turn(dev, w, h, keep, slide_px)
     }
 
     /// Which point of the glass new pages open from, 0 to 1 across and down: the
@@ -1027,11 +1086,15 @@ impl IslandVisual {
         self.opens_from = (x, y);
     }
 
-    fn turn(&mut self, dev: &RenderDevice, w: f32, h: f32, keep: f32) -> Result<()> {
+    fn turn(&mut self, dev: &RenderDevice, w: f32, h: f32, keep: f32, slide_px: f32) -> Result<()> {
+        self.clear_leaving()?;
         let c = self.dev_compositor.clone();
         let mut next = Page::new(&c, dev)?;
         next.resize(dev, w, h)?;
         self.page.retire(&mut next)?;
+        // Freeze any still-running entrance on the outgoing body so it only fades out in place.
+        let _ = self.page.body.StopAnimation(&HSTRING::from("Opacity"));
+        let _ = self.page.body.StopAnimation(&HSTRING::from("Offset"));
         // The old page stays where it is, wherever the island goes meanwhile.
         let stays = c.CreatePropertySet()?;
         stays.InsertVector3(&HSTRING::from("at"), self.content_at)?;
@@ -1053,14 +1116,27 @@ impl IslandVisual {
         }
         let comes = if keep > 0.0 { &self.page.body } else { &self.page.content };
         let ms = |t: std::time::Duration| t.as_secs_f32() * 1000.0 * self.pace;
+        let delay = m.content_out().mul_f32(self.pace / 2.0);
         comes.StartAnimation(&HSTRING::from("Opacity"), &fades::fade(&c, Some(0.0), 1.0, ms(m.content_in()), ms(m.content_out()) / 2.0)?)?;
-        let middle = (w * self.opens_from.0, keep + (h - keep) * self.opens_from.1);
-        page::opens(comes, OPEN_SCALE, middle, spring::span(m.content_in() * 3, self.pace))
+        if keep > 0.0 && slide_px.abs() > 0.01 {
+            // Slide body alone (content.Offset is owned by `pin`); skip scale zoom to keep text crisp.
+            spring::send3(
+                &self.page.body,
+                "Offset",
+                Some(Vector3 { x: slide_px, y: 0.0, z: 0.0 }),
+                Vector3::default(),
+                spring::spring(Move::Follow, self.pace),
+                delay,
+            )
+        } else {
+            let middle = (w * self.opens_from.0, keep + (h - keep) * self.opens_from.1);
+            page::opens(comes, OPEN_SCALE, middle, spring::span(m.content_in() * 3, self.pace))
+        }
     }
 
-    /// Two DIP in whole pixels.
+    /// Selection frame stroke width in physical pixels.
     fn ring_line(&self) -> f32 {
-        (marks::RING * self.scale()).round().max(1.0)
+        (marks::RING * self.scale()).max(1.0)
     }
 
     /// The frame around what is chosen: at this place (px, from the content's
@@ -1288,7 +1364,7 @@ mod tests {
         let dot = RectF { x: 40.0, y: 30.0, w: 4.0, h: 4.0 };
         v.set_tab_dot(Some(dot), 2.0, 14.0, RED, false).unwrap();
         let was = v.page.tab_dot.clone();
-        v.turn_page_below(&dev, 40.0, PAGE.0, PAGE.1).unwrap();
+        v.turn_page_below(&dev, 40.0, PAGE.0, PAGE.1, 12.0).unwrap();
         assert!(v.page.tab_dot == was && v.page.tab_dot_at.get() == Some((dot, RED)), "the dot slides on from where it is");
         // The marks and a view with soft ends are the new page's.
         v.set_caret(Some(RectF { x: 3.0, y: 50.0, w: 2.0, h: 18.0 }), RED).unwrap();
@@ -1308,6 +1384,83 @@ mod tests {
         assert_eq!(v.page.body.Children().unwrap().First().unwrap().Current().unwrap(), v.page.paper.cast().unwrap(), "at the bottom");
         v.soft_ends(None).unwrap();
         assert_eq!(v.page.paper.Children().unwrap().Count().unwrap(), 1);
+    }
+
+    #[test]
+    fn rapid_tab_turns_never_stack_or_leave_old_pages_behind() {
+        let (dev, mut v, _queue) = nowhere();
+        let dot = RectF { x: 40.0, y: 30.0, w: 4.0, h: 4.0 };
+        v.set_tab_dot(Some(dot), 2.0, 14.0, RED, false).unwrap();
+        let dot_visual = v.page.tab_dot.clone();
+        for step in 0..12 {
+            let slide = if step % 3 == 0 { -12.0 } else { 12.0 };
+            v.turn_page_below(&dev, 40.0, PAGE.0, PAGE.1, slide).unwrap();
+            assert!(v.pages.Children().unwrap().Count().unwrap() <= 2, "step {step}: never more than outgoing + incoming");
+            assert!(v.page.tab_dot == dot_visual, "tab dot stays across rapid turns");
+        }
+        wait(400);
+        assert_eq!(v.pages.Children().unwrap().Count().unwrap(), 1, "all outgoing pages cleaned up");
+        assert_eq!(v.pages.Children().unwrap().First().unwrap().Current().unwrap(), v.page.content.cast().unwrap());
+    }
+
+    /// How many hold on to it, besides the one that asks.
+    fn held_by(o: &impl Interface) -> u32 {
+        let all: windows::core::IUnknown = o.cast().unwrap();
+        // One more and one less again, which says how many there are.
+        let n = unsafe {
+            (all.vtable().AddRef)(all.as_raw());
+            (all.vtable().Release)(all.as_raw())
+        };
+        n - 2
+    }
+
+    /// The open island draws with a device of its own, which gives its memory back once
+    /// the island is closed: a page that is kept would keep that too.
+    #[test]
+    fn a_page_that_went_out_is_kept_by_nobody() {
+        let (dev, mut v, _queue) = nowhere();
+        v.turn_page(&dev, PAGE.0, PAGE.1).unwrap();
+        wait(400);
+        let large = v.page.content.clone();
+        assert!(held_by(&large) > 0, "it is there");
+        v.turn_page(&dev, 200.0, 46.0).unwrap();
+        assert!(held_by(&large) > 0, "it still goes out");
+        wait(400);
+        assert_eq!(held_by(&large), 0, "its pictures are gone too, not only out of sight");
+    }
+
+    #[test]
+    fn close_out_and_pop_out_durations_follow_motion_and_are_zero_when_reduced() {
+        use smooth_motion::{Motion, Speed, Style};
+        let normal = Motion::default();
+        assert_eq!((close_out_ms(normal), pop_out_ms(normal)), (220, 140));
+        let calm = Motion { style: Style::Calm, ..normal };
+        assert_eq!((close_out_ms(calm), pop_out_ms(calm)), (220, 140));
+        let fast = Motion { speed: Speed::Snappy, ..normal };
+        assert!(close_out_ms(fast) < close_out_ms(normal) && pop_out_ms(fast) < pop_out_ms(normal));
+        let still = Motion { reduced: true, ..normal };
+        assert_eq!((close_out_ms(still), pop_out_ms(still)), (0, 0));
+    }
+
+    #[test]
+    fn bars_carry_their_brush_across_song_turns_and_reset_when_hidden() {
+        let (dev, mut v, _queue) = nowhere();
+        let at = RectF { x: 70.0, y: 8.0, w: 20.0, h: 14.0 };
+        v.set_bars(Some((at, RED)), Bars::Alone).unwrap();
+        let brush = v.page.bars.as_ref().unwrap().brush().clone();
+        // Turning to the next song hands over the same live brush.
+        v.turn_page(&dev, PAGE.0, PAGE.1).unwrap();
+        v.set_bars(Some((at, Rgba(40, 140, 240, 255))), Bars::Alone).unwrap();
+        assert!(v.page.bars.as_ref().unwrap().brush() == &brush, "song turn reuses the live brush");
+        // Another immediate turn (back-to-back skip) keeps the same brush.
+        v.turn_page(&dev, PAGE.0, PAGE.1).unwrap();
+        v.set_bars(Some((at, Rgba(50, 200, 120, 255))), Bars::Alone).unwrap();
+        assert!(v.page.bars.as_ref().unwrap().brush() == &brush, "consecutive skips keep the live brush");
+        // Hiding the bars clears the handoff so a later wave starts fresh without stale colour.
+        v.set_bars(None, Bars::Alone).unwrap();
+        v.turn_page(&dev, PAGE.0, PAGE.1).unwrap();
+        v.set_bars(Some((at, RED)), Bars::Alone).unwrap();
+        assert!(v.page.bars.as_ref().unwrap().brush() != &brush, "hidden bars start with a fresh brush");
     }
 
     #[test]
@@ -1627,6 +1780,91 @@ mod tests {
                 let _ = DestroyWindow(hwnd);
             }
         }
+    }
+
+    /// How much darker it gets again on the way out of dark glass over a white window,
+    /// past each of its four corners (0 to 255). It only gets lighter where the shadow
+    /// begins right beside the glass; light between the two is seen as a white corner.
+    fn light_in_the_corners(px: &[u8], (w, h): (i32, i32)) -> i32 {
+        let at = |x: i32, y: i32| if (0..w).contains(&x) && (0..h).contains(&y) { i32::from(px[((y * w + x) * 4 + 1) as usize]) } else { 255 };
+        const GLASS: i32 = 125;
+        // The glass, by its darkest column and row.
+        let count = |line: &dyn Fn(i32) -> i32, n: i32| (0..n).filter(|i| line(*i) < GLASS).count();
+        let Some(x) = (0..w).max_by_key(|x| count(&|y| at(*x, y), h)) else { return 0 };
+        let Some(y) = (0..h).max_by_key(|y| count(&|x| at(x, *y), w)) else { return 0 };
+        let ends = |line: &dyn Fn(i32) -> i32, n: i32| ((0..n).find(|i| line(*i) < GLASS), (0..n).rev().find(|i| line(*i) < GLASS));
+        let ((Some(l), Some(r)), (Some(t), Some(b))) = (ends(&|i| at(i, y), w), ends(&|i| at(x, i), h)) else { return 0 };
+        let mut most = 0;
+        for (x, y, dx, dy) in [(l, t, -1, -1), (r, t, 1, -1), (l, b, -1, 1), (r, b, 1, 1)] {
+            let mut lightest = 0;
+            for k in -24..24 {
+                let here = at(x + k * dx, y + k * dy);
+                lightest = lightest.max(here);
+                most = most.max(lightest - here);
+            }
+        }
+        most
+    }
+
+    /// Glass that turns from an island of the dock into a panel and back, over a white
+    /// window of our own, looked at all the while.
+    #[test]
+    #[ignore = "shows a window and reads its pixels"]
+    fn live_no_light_shines_through_the_corners_of_glass_that_grows() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let (w, h) = (520, 480);
+        let at = RectI { left: 40, top: 200, right: 40 + w, bottom: 200 + h };
+        let window = || unsafe {
+            let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_NOREDIRECTIONBITMAP;
+            let hwnd = CreateWindowExW(ex, w!("Static"), w!("Halong test"), WS_POPUP, at.left, at.top, w, h, None, None, None, None).unwrap();
+            let on = windows::core::BOOL(1);
+            use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
+            let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_HOSTBACKDROPBRUSH, (&raw const on).cast(), size_of_val(&on) as u32);
+            hwnd
+        };
+        let show = |hwnd| unsafe { SetWindowPos(hwnd, Some(HWND_TOPMOST), at.left, at.top, w, h, SWP_SHOWWINDOW | SWP_NOACTIVATE).unwrap() };
+        let v2 = |x: f32, y: f32| Vector2 { x, y };
+        let (below, above) = (window(), window());
+        let mut white = IslandVisual::new(&dev, below).unwrap();
+        white.resize_content(&dev, w as f32, h as f32).unwrap();
+        white.set_theme(&solid(Rgba(255, 255, 255, 255))).unwrap();
+        white.set_shape(v2(w as f32, h as f32), ZERO, 0.0, None, 0.0, false).unwrap();
+        show(below);
+        let mut v = IslandVisual::new(&dev, above).unwrap();
+        v.resize_content(&dev, w as f32, h as f32).unwrap();
+        v.set_theme(&Theme::default()).unwrap();
+        let island = |v: &mut IslandVisual, moves: bool| v.set_shape(v2(160.0, 52.0), v2(180.0, 370.0), 26.0, None, 0.0, moves).unwrap();
+        island(&mut v, false);
+        show(above);
+        wait(600);
+        let look = |name: &str, since: Instant, seen: &mut Vec<(String, u128, i32)>| {
+            let ms = since.elapsed().as_millis();
+            let shot = crate::tools::capture::grab(at).unwrap();
+            let light = light_in_the_corners(&shot.px, (w, h));
+            if let Some(dir) = std::env::var_os("NP_SHOTS") {
+                std::fs::write(std::path::Path::new(&dir).join(format!("corner-{name}-{ms:04}-{light:03}-{w}x{h}.raw")), &shot.px).unwrap();
+            }
+            seen.push((name.into(), ms, light));
+        };
+        let mut seen = Vec::new();
+        look("island", Instant::now(), &mut seen);
+        for name in ["grows", "shrinks"] {
+            let since = Instant::now();
+            if name == "grows" { v.set_shape(v2(360.0, 380.0), v2(80.0, 42.0), 35.0, None, 0.0, true).unwrap() } else { island(&mut v, true) };
+            while since.elapsed() < Duration::from_millis(900) {
+                wait(12);
+                look(name, since, &mut seen);
+            }
+            v.arrived().unwrap();
+            wait(120);
+            look(&format!("{name}-there"), since, &mut seen);
+        }
+        unsafe {
+            let _ = (DestroyWindow(above), DestroyWindow(below));
+        }
+        let wrong: Vec<_> = seen.iter().filter(|(_, _, light)| *light > 24).collect();
+        assert!(wrong.is_empty(), "{} of {} looks, (when, ms, how much): {wrong:?}", wrong.len(), seen.len());
     }
 
     #[test]

@@ -9,7 +9,7 @@ use crate::config::Rgba;
 use crate::layout::RectF;
 use crate::ui::curves::arc;
 use crate::ui::painter::{Align, Painter, TextStyle};
-use crate::ui::room::centred;
+use crate::ui::room::{self, centred};
 
 /// Corners: of a card, a row of a list, what is typed in or pressed (never more
 /// than half its height), a picker and its cells, a tick box and a key cap.
@@ -47,6 +47,9 @@ pub const SMALL_TILE_H: f32 = 66.0;
 /// The word on a small one, and how small it may get to fit.
 const TILE_WORD: f32 = 10.8;
 const TILE_WORD_MIN: f32 = 9.6;
+/// What stays free beside it: as long as it gets no smaller than that, and at least.
+const TILE_SIDE: f32 = 5.0;
+const TILE_SIDE_MIN: f32 = 3.0;
 /// The height of a key cap.
 pub const KEY_H: f32 = 20.0;
 /// How strongly a wide tile that is on takes the accent, and a row that is chosen.
@@ -405,11 +408,21 @@ pub fn small_tile(p: &mut Painter, r: RectF, glyph: char, label: &str, on: bool)
     };
     p.round_rect(r, SMALL_TILE, back);
     p.icon(glyph, RectF { y: r.y + 9.0, h: 24.0, ..r }, 17.0, sign);
-    // A little smaller before it is cut short: words have no room to spare here.
-    let room = (r.w - 6.0).max(0.0);
     let st = words(TILE_WORD, 400, ink, Align::Center);
-    let size = (TILE_WORD * room / p.text_width(label, &st).max(1.0)).clamp(TILE_WORD_MIN, TILE_WORD);
-    p.text(label, RectF { x: r.x + 3.0, y: r.y + r.h - 25.0, w: room, h: 16.0 }, &TextStyle { size, ..st });
+    tile_word(p, RectF { y: r.y + r.h - 25.0, h: 16.0, ..r }, label, st, TILE_WORD_MIN);
+}
+
+/// The word on a tile, on the line `r` from one side of it to the other. A long one
+/// gets a little smaller first, down to `least`, then comes closer to the tile's
+/// sides, and only then is it cut short.
+pub fn tile_word(p: &mut Painter, r: RectF, label: &str, st: TextStyle, least: f32) {
+    let size = tile_word_size(r.w, p.text_width(label, &st), st.size, least);
+    p.text(label, room::inset(r, TILE_SIDE_MIN, 0.0), &TextStyle { size, ..st });
+}
+
+/// How large a word is on a tile `w` wide, that is `wide` in the size `most`.
+fn tile_word_size(w: f32, wide: f32, most: f32, least: f32) -> f32 {
+    (most * (w - 2.0 * TILE_SIDE).max(0.0) / wide.max(1.0)).clamp(least, most)
 }
 
 #[cfg(test)]
@@ -431,6 +444,15 @@ mod tests {
         assert_eq!((thin_slid(R, 16.0), thin_slid(R, 242.0)), (0.0, 1.0));
         // One with no room at all.
         assert_eq!(slid(RectF { w: 38.0, ..R }, 29.0), 0.0);
+    }
+
+    #[test]
+    fn a_long_word_on_a_tile_keeps_away_from_its_sides_before_it_gets_too_small() {
+        let size = |wide: f32| tile_word_size(82.0, wide, TILE_WORD, TILE_WORD_MIN);
+        assert_eq!((size(40.0), size(72.0)), (TILE_WORD, TILE_WORD), "all that fits stays as it is");
+        assert!((74.0 * size(74.0) / TILE_WORD - 72.0).abs() < 0.01, "5 free on both sides");
+        assert_eq!((size(90.0), size(900.0)), (TILE_WORD_MIN, TILE_WORD_MIN), "but no smaller than can be read");
+        assert_eq!(tile_word_size(4.0, 50.0, TILE_WORD, TILE_WORD_MIN), TILE_WORD_MIN);
     }
 
     #[test]

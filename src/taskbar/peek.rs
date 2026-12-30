@@ -562,8 +562,8 @@ impl Peek {
         self.arrives_after(spring::motion().popover().mul_f32(super::pace()));
     }
 
-    /// It goes: the owner drops it once it has faded out.
-    pub fn leave(&mut self) {
+    /// It goes: the owner drops it once it has faded out: how long that takes (ms).
+    pub fn leave(&mut self) -> u32 {
         self.thumbs.clear();
         self.clip(RectI { left: self.window.left, top: self.window.top, right: self.window.left, bottom: self.window.top });
         unsafe {
@@ -572,6 +572,7 @@ impl Peek {
         if let Err(e) = self.visual.pop(self.origin, false) {
             log::debug(&format!("taskbar previews just go: {e}"));
         }
+        self.visual.pop_wait()
     }
 
     /// A client point (px) as the cards count it (DIP).

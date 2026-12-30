@@ -23,7 +23,7 @@ use crate::render::spring::{self, Move};
 use crate::ui::brand::Brands;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
-use crate::ui::{parts, room};
+use crate::ui::parts;
 
 const COLUMNS: usize = 7;
 const GAP: f32 = 6.0;
@@ -326,11 +326,8 @@ impl AiPanel {
             },
             Face::Site => p.icon(GLYPH_SITE, logo, (22.0 * logo_size / LOGO).max(22.0) + lift, p.theme.text),
         }
-        let mut name = TextStyle { size: 11.0, weight: 600, color: p.theme.text, align: Align::Center, ..TextStyle::default() };
-        // A long name is written a little smaller before it is cut.
-        let line = room::inset(RectF { y: y + logo_size + space, h: LABEL_H, ..rect }, 3.0, 0.0);
-        name.size = (name.size * line.w / p.text_width(&item.name, &name).max(1.0)).clamp(LABEL_LEAST, name.size);
-        p.text(&item.name, line, &name);
+        let name = TextStyle { size: 11.0, weight: 600, color: p.theme.text, align: Align::Center, ..TextStyle::default() };
+        parts::tile_word(p, RectF { y: y + logo_size + space, h: LABEL_H, ..rect }, &item.name, name, LABEL_LEAST);
     }
 }
 

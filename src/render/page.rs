@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use windows::Foundation::Numerics::{Vector2, Vector3};
 use windows::UI::Composition::{
-    CompositionDrawingSurface, CompositionRoundedRectangleGeometry, CompositionStretch, CompositionSurfaceBrush, Compositor, ContainerVisual, InsetClip, SpriteVisual,
+    CompositionColorBrush, CompositionDrawingSurface, CompositionRoundedRectangleGeometry, CompositionStretch, CompositionSurfaceBrush, Compositor, ContainerVisual, InsetClip, SpriteVisual,
 };
 use windows::core::{HSTRING, Result};
 
@@ -68,6 +68,8 @@ pub(super) struct Page {
     pub tab_dot_way: Cell<Track>,
     /// The bars beside the music on the closed island.
     pub bars: Option<Wave>,
+    /// The retiring page's bars brush and colour, so song changes glide from the live colour.
+    pub bars_was: Option<(CompositionColorBrush, Option<Rgba>)>,
     /// A song's title too long for its place there.
     pub marquee: Option<Marquee>,
     ring: Option<Frame>,
@@ -121,6 +123,7 @@ impl Page {
             tab_dot_at: Cell::new(None),
             tab_dot_way: Cell::new(Track::new(Vector2 { x: 0.0, y: 0.0 })),
             bars: None,
+            bars_was: None,
             marquee: None,
             ring: None,
             ring_was: None,
@@ -176,6 +179,7 @@ impl Page {
     /// from here on the `next` one.
     pub fn retire(&mut self, next: &mut Page) -> Result<()> {
         next.ring_was = self.ring.as_ref().and_then(Frame::at);
+        next.bars_was = self.bars.as_ref().map(Wave::handoff).or_else(|| self.bars_was.clone());
         self.bars.as_mut().map_or(Ok(()), Wave::stop)
     }
 
@@ -288,8 +292,39 @@ pub(super) fn caret(c: &Compositor, on: &ContainerVisual, slot: &mut Option<Care
     slot.as_mut().map_or(Ok(()), |c| c.place(r, colour, scale))
 }
 
+/// Horizontal offset (DIP) the incoming tab body slides in from on a tab switch.
+pub const TAB_SLIDE_DIP: f32 = 12.0;
+
+/// Starting X offset (px) for the incoming tab body when moving from tab `from`
+/// to tab `to`. Moving to a tab on the right enters from the right (`+`); RTL
+/// mirrors the tab row, so it reverses. Same tab returns `0.0`.
+pub fn tab_slide_px(from: usize, to: usize, rtl: bool, scale: f32) -> f32 {
+    let dir = match to.cmp(&from) {
+        std::cmp::Ordering::Greater => 1.0,
+        std::cmp::Ordering::Less => -1.0,
+        std::cmp::Ordering::Equal => return 0.0,
+    };
+    (if rtl { -dir } else { dir }) * TAB_SLIDE_DIP * scale
+}
+
 /// Up to its own size from `from`, in `time`: how a page opens.
 pub(super) fn opens(content: &ContainerVisual, from: f32, middle: (f32, f32), time: windows::Foundation::TimeSpan) -> Result<()> {
     content.SetCenterPoint(Vector3 { x: middle.0, y: middle.1, z: 0.0 })?;
     super::spring::zoom(content, Some(from), 1.0, time)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tab_slide_direction_follows_tab_order_and_reverses_for_rtl() {
+        assert_eq!(tab_slide_px(0, 1, false, 1.0), TAB_SLIDE_DIP);
+        assert_eq!(tab_slide_px(3, 1, false, 1.0), -TAB_SLIDE_DIP);
+        assert_eq!(tab_slide_px(0, 1, true, 1.0), -TAB_SLIDE_DIP);
+        assert_eq!(tab_slide_px(3, 1, true, 1.0), TAB_SLIDE_DIP);
+        assert_eq!(tab_slide_px(2, 2, false, 1.5), 0.0);
+        assert_eq!(tab_slide_px(2, 2, true, 1.5), 0.0);
+        assert_eq!(tab_slide_px(0, 2, false, 1.5), TAB_SLIDE_DIP * 1.5);
+    }
 }

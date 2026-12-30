@@ -439,6 +439,7 @@ fn beside_the_apps(thick: f32, c: &Contents, k: f32) -> (Vec<Planned>, usize) {
     let pair = [Gauge::Cpu, Gauge::Memory];
     let share = c.load_together && pair.iter().all(|g| c.gauges[*g as usize] > 0.0);
     let mut weather = None;
+    let mut live_signs: Vec<(usize, Cell, f32)> = Vec::new();
     for item in c.status_order {
         if let Some(g) = Gauge::of(item) {
             let len = c.gauges[g as usize];
@@ -459,8 +460,26 @@ fn beside_the_apps(thick: f32, c: &Contents, k: f32) -> (Vec<Planned>, usize) {
                 let icons = std::iter::repeat_n((Cell::Tray, tray_w * k), c.tray);
                 (Kind::Tray, one(c.chevron, Cell::Chevron, chevron_w * k).into_iter().chain(icons).chain(one(c.tray_more, Cell::TrayMore, TRAY_MORE_W * k)).collect())
             }
-            StatusItem::Camera => (Kind::Signs, one(c.camera, Cell::Camera, sign)),
-            StatusItem::Mic => (Kind::Signs, one(c.mic, Cell::Mic, sign)),
+            StatusItem::Camera => {
+                if c.camera {
+                    if out.len() > apps && out.last().is_some_and(|g| g.kind == Kind::Signs) {
+                        add(&mut out, apps, Kind::Signs, vec![(Cell::Camera, sign)]);
+                    } else {
+                        live_signs.push((out.len(), Cell::Camera, sign));
+                    }
+                }
+                continue;
+            }
+            StatusItem::Mic => {
+                if c.mic {
+                    if out.len() > apps && out.last().is_some_and(|g| g.kind == Kind::Signs) {
+                        add(&mut out, apps, Kind::Signs, vec![(Cell::Mic, sign)]);
+                    } else {
+                        live_signs.push((out.len(), Cell::Mic, sign));
+                    }
+                }
+                continue;
+            }
             StatusItem::Language => (Kind::Signs, one(c.lang, Cell::Lang, if c.lang_len > 0.0 { c.lang_len } else { LANG_LEN * k })),
             StatusItem::Network => (Kind::Signs, one(c.net || c.net_speed, Cell::Net, net_len)),
             StatusItem::Sound => (Kind::Signs, one(c.sound, Cell::Sound, sign)),
@@ -470,6 +489,26 @@ fn beside_the_apps(thick: f32, c: &Contents, k: f32) -> (Vec<Planned>, usize) {
             _ => continue,
         };
         add(&mut out, apps, kind, cells);
+    }
+    if !live_signs.is_empty() {
+        let is_quick_island = |g: &Planned| {
+            g.kind == Kind::Signs
+                && g.cells.iter().any(|(cell, _)| matches!(cell, Cell::Net | Cell::Sound | Cell::Quick | Cell::Battery))
+        };
+        let target = out.iter().position(is_quick_island).or_else(|| out.iter().position(|g| g.kind == Kind::Signs));
+        match target {
+            Some(i) => {
+                for (_, cell, len) in live_signs.into_iter().rev() {
+                    out[i].cells.insert(0, (cell, len));
+                }
+            }
+            None => {
+                let at = live_signs[0].0;
+                let cells = live_signs.into_iter().map(|(_, cell, len)| (cell, len)).collect();
+                out.insert(at, Planned { kind: Kind::Signs, cells });
+                apps += usize::from(at < apps);
+            }
+        }
     }
     if let Some((at, len)) = weather {
         let cell = (Cell::Gauge(Gauge::Weather), len);
@@ -1346,6 +1385,22 @@ mod tests {
         // Without any sign it has the island to itself.
         let (_, g) = islands(1500.0, Contents { tasks: 1, gauges, ..Contents::default() });
         assert_eq!(g.iter().map(|g| g.kind).collect::<Vec<_>>(), [Kind::Apps, Kind::Gauge(Gauge::Cpu), Kind::Gauge(Gauge::Memory), Kind::Signs, Kind::Gauge(Gauge::Limits)]);
+    }
+
+    #[test]
+    fn muted_mic_joins_the_signs_island_even_when_stranded_in_status_order() {
+        use StatusItem::*;
+        // Mic stranded right after Apps (e.g. after dragging another island while mic was hidden).
+        let status_order = crate::config::resolved_status_order(&[Apps, Mic, Cpu, Memory, Tray, Network, Sound, Battery, Clock, Limits]);
+        let (p, g) = islands(1500.0, Contents { load_together: true, mic: true, tray: 2, status_order, ..as_in_smooth() });
+        assert_eq!(
+            g.iter().map(|g| (g.kind, g.nth)).collect::<Vec<_>>(),
+            [(Kind::Apps, 0), (Kind::Load, 0), (Kind::Tray, 0), (Kind::Signs, 0), (Kind::Gauge(Gauge::Limits), 0)],
+            "mic must not spawn a separate Signs(0) island ahead of Load"
+        );
+        let mic = p.mic.expect("mic shown");
+        let signs = g[3].rect;
+        assert!(mic.x >= signs.x && mic.x + mic.w <= signs.x + signs.w && mic.x < p.net.unwrap().x);
     }
 
     #[test]

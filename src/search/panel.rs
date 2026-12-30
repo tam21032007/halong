@@ -46,7 +46,7 @@ const COLUMN_GAP: f32 = 12.0;
 const FORGET_W: f32 = 24.0;
 const ICON: f32 = 18.0;
 /// The corners of a row of the island's list.
-const ROW_R: f32 = 10.0;
+const ROW_R: f32 = 8.5;
 /// Icons are kept at this size (px) and drawn smaller; the dock's Start
 /// draws them larger too.
 const ICON_PX: i32 = 32;
@@ -922,7 +922,7 @@ impl SearchPanel {
     /// How a row lights up, and the frame around the one Enter is for, which glides
     /// from one to the next.
     fn mark_row(&self, p: &mut Painter, r: RectF, here: bool) {
-        let place = RectF { y: r.y + 0.5, h: r.h - 1.0, ..r };
+        let place = RectF { y: r.y + 1.5, h: (r.h - 3.0).max(1.0), ..r };
         p.light_as(place, ROW_R);
         if here {
             p.ring(place, ROW_R);
@@ -1565,7 +1565,7 @@ mod tests {
                     p.round_rect(all, 0.0, crate::config::Rgba(looks.tint.0, looks.tint.1, looks.tint.2, 0xFF));
                     s.draw(p, all.inset(8.0), &mut Vec::new());
                     if let Some((r, q)) = p.take_ring() {
-                        p.round_rect_stroke(r, q, 2.0, looks.accent);
+                        p.round_rect_stroke(r, q, crate::render::marks::RING, looks.accent);
                     }
                 });
             }

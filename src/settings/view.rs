@@ -39,7 +39,7 @@ const NAV: f32 = 216.0;
 const NAV_IN: (f32, f32) = (12.0, 14.0);
 const NAV_TOP: f32 = NAV_IN.1 + 52.0;
 const NAV_H: f32 = 40.0;
-const R_NAV: f32 = 12.0;
+const R_NAV: f32 = 10.0;
 /// The page: from the line beside it, and from the upper and lower edge.
 const PAGE_IN: (f32, f32) = (26.0, 16.0);
 /// Its title's height, and where the rows begin.
@@ -235,7 +235,7 @@ impl View {
     /// Page `i` at the side: lower where there is less room.
     pub fn nav_rect(&self, i: usize) -> RectF {
         let step = ((self.size.1 - NAV_TOP - NAV_IN.1) / self.pages.len().max(1) as f32).min(NAV_H);
-        RectF { x: NAV_IN.0, y: NAV_TOP + i as f32 * step + 1.5, w: NAV - 2.0 * NAV_IN.0, h: step - 3.0 }
+        RectF { x: NAV_IN.0, y: NAV_TOP + i as f32 * step + 2.5, w: NAV - 2.0 * NAV_IN.0, h: (step - 5.0).max(20.0) }
     }
 
     /// Back from What's new to the page it was opened from.
@@ -947,8 +947,9 @@ mod tests {
             ring = p.take_ring();
         });
         let accent = p.theme.accent;
+        let ring_w = crate::render::marks::RING;
         if let Some((r, q)) = ring {
-            p.round_rect_stroke(r, q, 2.0, accent);
+            p.round_rect_stroke(r, q, ring_w, accent);
         }
         let at = v.list_at();
         let x = if rtl { v.size.0 - at.x - at.w } else { at.x };
@@ -966,14 +967,14 @@ mod tests {
             });
             let ink = p.theme.text;
             if let Some((r, q)) = ring {
-                p.round_rect_stroke(r, q, 2.0, accent);
+                p.round_rect_stroke(r, q, ring_w, accent);
             }
             if let Some(c) = caret {
                 p.round_rect(c, 0.5, accent);
             }
             if let Some((r, h)) = v.ringed() {
                 let r = if rtl { crate::ui::painter::mirror_x(r, at.w) } else { r };
-                p.round_rect_stroke(r.inset(-2.0), focus_radius(&h, r) + 2.0, 2.0, ink);
+                p.round_rect_stroke(r.inset(-2.0), focus_radius(&h, r) + 2.0, ring_w, ink);
             }
         });
         p.pop_clip();

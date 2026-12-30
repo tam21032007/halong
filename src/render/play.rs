@@ -12,8 +12,8 @@ use std::time::Duration;
 use windows::Foundation::Numerics::{Vector2, Vector3};
 use windows::Foundation::TimeSpan;
 use windows::UI::Composition::{
-    AnimationIterationBehavior, CompositionBrush, CompositionDrawingSurface, CompositionEasingFunction, CompositionPropertySet, CompositionRoundedRectangleGeometry, CompositionSpriteShape,
-    CompositionStretch, Compositor, ContainerVisual, ShapeVisual, SpriteVisual,
+    AnimationIterationBehavior, CompositionBrush, CompositionColorBrush, CompositionColorSpace, CompositionDrawingSurface, CompositionEasingFunction, CompositionPropertySet,
+    CompositionRoundedRectangleGeometry, CompositionStretch, Compositor, ContainerVisual, ShapeVisual, SpriteVisual,
 };
 use windows::core::{HSTRING, Interface, Result};
 
@@ -134,6 +134,11 @@ pub fn started_on(t: &Theme) -> Rgba {
     t.accent.alpha(STARTED)
 }
 
+/// The soft warning glow behind an app that calls for attention.
+pub fn calling_on(t: &Theme) -> Rgba {
+    t.warn().alpha(STARTED)
+}
+
 /// How long it takes to come up and to go out again. Out as slowly as the light of the
 /// click that may lie over it, or nobody would see one beside the other.
 pub fn shines_for() -> (Duration, Duration) {
@@ -158,25 +163,45 @@ impl Shines {
 
     /// One behind what is called `key`: in `r`, whose corners are `radius` round. It
     /// comes and goes within these times, `pace` times as long.
-    pub fn shine(&mut self, key: &str, (r, radius): (RectF, f32), light: Rgba, (comes, goes): (Duration, Duration), pace: f32) -> Result<()> {
-        if self.spots.len() < MOST {
-            let s = Spot::new(&self.compositor)?;
-            self.layer.Children()?.InsertAtTop(&s.place)?;
-            self.spots.push((String::new(), s));
-            self.next = self.spots.len() - 1;
+    pub fn shine(&mut self, key: &str, place: (RectF, f32), light: Rgba, times: (Duration, Duration), pace: f32) -> Result<()> {
+        self.pulse(key, place, light, times, 1, pace)
+    }
+
+    /// The same, pulsing softly `beats` times and ending back at zero opacity.
+    pub fn pulse(&mut self, key: &str, (r, radius): (RectF, f32), light: Rgba, (comes, goes): (Duration, Duration), beats: u8, pace: f32) -> Result<()> {
+        if beats == 0 || (comes + goes).is_zero() {
+            return Ok(());
         }
-        let (name, s) = &mut self.spots[self.next];
-        self.next = (self.next + 1) % MOST;
+        let slot = match self.spots.iter().position(|(name, _)| name == key) {
+            Some(i) => i,
+            None if self.spots.len() < MOST => {
+                let s = Spot::new(&self.compositor)?;
+                self.layer.Children()?.InsertAtTop(&s.place)?;
+                self.spots.push((String::new(), s));
+                self.spots.len() - 1
+            }
+            None => {
+                let i = self.next;
+                self.next = (self.next + 1) % MOST;
+                i
+            }
+        };
+        let (name, s) = &mut self.spots[slot];
         *name = key.into();
         s.put(r, radius)?;
         s.light.SetOffset(v3(0.0, 0.0))?;
         s.light.SetSize(v2(r.w, r.h))?;
         s.light.SetBrush(&self.compositor.CreateColorBrushWithColor(color(light))?)?;
-        let a = self.compositor.CreateScalarKeyFrameAnimation()?;
-        for (t, k) in [(0.0, 0.0), (comes.as_secs_f32() / (comes + goes).as_secs_f32().max(0.001), 1.0), (1.0, 0.0)] {
-            a.InsertKeyFrame(t, k)?;
-        }
+        let c = &self.compositor;
+        let a = c.CreateScalarKeyFrameAnimation()?;
+        let soft = c.CreateCubicBezierEasingFunction(v2(0.4, 0.0), v2(0.2, 1.0))?;
+        let peak = comes.as_secs_f32() / (comes + goes).as_secs_f32().max(0.001);
+        a.InsertKeyFrame(0.0, 0.0)?;
+        a.InsertKeyFrameWithEasingFunction(peak, 1.0, &soft)?;
+        a.InsertKeyFrameWithEasingFunction(1.0, 0.0, &soft)?;
         a.SetDuration(spring::span(comes + goes, pace))?;
+        a.SetIterationBehavior(AnimationIterationBehavior::Count)?;
+        a.SetIterationCount(i32::from(beats))?;
         s.light.StartAnimation(&HSTRING::from("Opacity"), &a)
     }
 
@@ -262,11 +287,17 @@ pub enum Bars {
 /// How long they take to sink.
 const TO_REST: Duration = Duration::from_millis(250);
 
+/// How long the music bars take to glide from one song's colour to the next:
+/// derived from `Motion` (~210 ms at normal speed, zero when reduced).
+pub fn colour_time(m: smooth_motion::Motion) -> Duration {
+    m.bloom() / 2
+}
+
 /// Bars that dance to the music.
 pub struct Wave {
     pub visual: ShapeVisual,
     heights: CompositionPropertySet,
-    shapes: Vec<CompositionSpriteShape>,
+    brush: CompositionColorBrush,
     size: (f32, f32),
     colour: Option<Rgba>,
     doing: Doing,
@@ -290,13 +321,23 @@ pub fn bar_height(level: f32, bar_w: f32, h: f32) -> f32 {
 
 impl Wave {
     /// Bars that fill `size` when all of them are at their loudest.
+    #[cfg(test)]
     pub fn new(c: &Compositor, size: (f32, f32)) -> Result<Wave> {
+        Self::with_brush(c, size, None)
+    }
+
+    /// The same, optionally adopting the brush and colour from a retiring `Wave`
+    /// so song changes continue smoothly from the colour currently on screen.
+    pub fn with_brush(c: &Compositor, size: (f32, f32), from: Option<(CompositionColorBrush, Option<Rgba>)>) -> Result<Wave> {
         let (w, h) = size;
         let visual = c.CreateShapeVisual()?;
         visual.SetSize(v2(w, h))?;
         let heights = c.CreatePropertySet()?;
+        let (brush, colour) = match from {
+            Some((b, col)) => (b, col),
+            None => (c.CreateColorBrush()?, None),
+        };
         let (bar, at) = bars_in(w);
-        let mut shapes = Vec::with_capacity(BARS);
         for (name, x) in NAMES.iter().zip(at) {
             heights.InsertScalar(&HSTRING::from(*name), 0.0)?;
             let geo = c.CreateRoundedRectangleGeometry()?;
@@ -309,24 +350,52 @@ impl Wave {
                 geo.StartAnimation(&HSTRING::from(what), &e)?;
             }
             let s = c.CreateSpriteShapeWithGeometry(&geo)?;
+            s.SetFillBrush(&brush)?;
             visual.Shapes()?.Append(&s)?;
-            shapes.push(s);
         }
-        Ok(Wave { visual, heights, shapes, size, colour: None, doing: Doing::Nothing })
+        Ok(Wave { visual, heights, brush, size, colour, doing: Doing::Nothing })
+    }
+
+    /// Its single brush and last requested colour, to hand over across a page turn.
+    pub fn handoff(&self) -> (CompositionColorBrush, Option<Rgba>) {
+        (self.brush.clone(), self.colour)
+    }
+
+    #[cfg(test)]
+    pub(super) fn brush(&self) -> &CompositionColorBrush {
+        &self.brush
     }
 
     pub fn size(&self) -> (f32, f32) {
         self.size
     }
 
-    pub fn colour(&mut self, c: Rgba) -> Result<()> {
-        if self.colour == Some(c) {
+    /// Glides the shared brush to `to` over ~200 ms, or sets it immediately on
+    /// first appearance / reduced motion. Consecutive calls continue from the
+    /// live animated colour on screen.
+    pub fn colour(&mut self, to: Rgba, pace: f32) -> Result<()> {
+        if self.colour == Some(to) {
             return Ok(());
         }
-        let b = self.visual.Compositor()?.CreateColorBrushWithColor(color(c))?;
-        self.shapes.iter().try_for_each(|s| s.SetFillBrush(&b))?;
-        self.colour = Some(c);
-        Ok(())
+        let had = self.colour.replace(to);
+        let c = self.visual.Compositor()?;
+        let prop = HSTRING::from("Color");
+        let time = colour_time(spring::motion());
+        if had.is_none() || time.is_zero() {
+            self.brush.SetColor(color(to))?;
+            let a = c.CreateColorKeyFrameAnimation()?;
+            a.InsertKeyFrame(0.0, color(to))?;
+            a.InsertKeyFrame(1.0, color(to))?;
+            a.SetDuration(spring::AT_ONCE)?;
+            return self.brush.StartAnimation(&prop, &a);
+        }
+        let a = c.CreateColorKeyFrameAnimation()?;
+        a.SetInterpolationColorSpace(CompositionColorSpace::Rgb)?;
+        let soft = c.CreateCubicBezierEasingFunction(v2(0.4, 0.0), v2(0.2, 1.0))?;
+        // No 0.0 keyframe so back-to-back song changes continue from the colour seen now.
+        a.InsertKeyFrameWithEasingFunction(1.0, color(to), &soft)?;
+        a.SetDuration(spring::span(time, pace))?;
+        self.brush.StartAnimation(&prop, &a)
     }
 
     /// They move by themselves, or stand still where nothing may move.
@@ -543,10 +612,26 @@ mod tests {
     fn the_light_behind_a_started_app_is_of_another_colour_than_that_under_the_pointer() {
         for name in ["glass", "light", "mono", "black"] {
             let t = crate::config::parse(&format!("theme = \"{name}\"")).unwrap().active_theme().clone();
-            let (light, under) = (started_on(&t), t.glow());
+            let (light, under, warn) = (started_on(&t), t.glow(), calling_on(&t));
             assert_eq!((light.0, light.1, light.2), (t.accent.0, t.accent.1, t.accent.2));
-            assert!(light.3 > 2 * under.3, "{name}: and stronger");
+            assert_eq!((warn.0, warn.1, warn.2), (t.warn().0, t.warn().1, t.warn().2));
+            assert!(light.3 > 2 * under.3 && warn.3 == light.3, "{name}: and stronger");
         }
+    }
+
+    #[test]
+    fn a_pulse_repeats_a_fixed_number_of_times_and_reuses_its_own_spot() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = crate::render::device::RenderDevice::new().unwrap();
+        let mut all = Shines::new(&dev.compositor).unwrap();
+        let r = RectF { x: 10.0, y: 4.0, w: 38.0, h: 34.0 };
+        let times = (Duration::from_millis(150), Duration::from_millis(420));
+        all.pulse("call", (r, 11.0), Rgba(250, 190, 36, 100), times, 0, 1.0).unwrap();
+        assert_eq!(all.layer.Children().unwrap().Count().unwrap(), 0, "zero beats creates nothing");
+        all.pulse("call", (r, 11.0), Rgba(250, 190, 36, 100), times, 2, 1.0).unwrap();
+        all.pulse("call", (r, 11.0), Rgba(250, 190, 36, 100), times, 1, 1.0).unwrap();
+        assert_eq!(all.layer.Children().unwrap().Count().unwrap(), 1, "same key reuses its spot");
+        all.dim("call", Duration::from_millis(80), 1.0).unwrap();
     }
 
     #[test]
@@ -568,6 +653,36 @@ mod tests {
         assert_eq!(bar_height(0.0, 3.0, 20.0), 3.0);
         assert_eq!(bar_height(1.0, 3.0, 20.0), 20.0);
         assert_eq!((bar_height(-1.0, 3.0, 20.0), bar_height(7.0, 3.0, 20.0)), (3.0, 20.0));
+    }
+
+    #[test]
+    fn wave_colour_time_follows_motion_and_is_zero_when_reduced() {
+        use smooth_motion::{Motion, Speed, Style};
+        let normal = colour_time(Motion::default());
+        assert!(normal.abs_diff(Duration::from_millis(210)) <= Duration::from_millis(1), "{normal:?}");
+        assert_eq!(colour_time(Motion { style: Style::Calm, ..Default::default() }), normal);
+        assert!(colour_time(Motion { speed: Speed::Relaxed, ..Default::default() }) > normal);
+        assert!(colour_time(Motion { speed: Speed::Snappy, ..Default::default() }) < normal);
+        assert!(colour_time(Motion { reduced: true, ..Default::default() }).is_zero());
+    }
+
+    #[test]
+    fn wave_keeps_one_brush_across_song_changes_and_rapid_skips() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = crate::render::device::RenderDevice::new().unwrap();
+        let mut w = Wave::new(&dev.compositor, (20.0, 14.0)).unwrap();
+        let first_brush = w.brush().clone();
+        w.colour(Rgba(220, 40, 60, 255), 1.0).unwrap();
+        assert_eq!(w.brush().Color().unwrap(), color(Rgba(220, 40, 60, 255)));
+        // Back-to-back song changes keep the same brush and animate smoothly without replacing it.
+        w.colour(Rgba(40, 140, 240, 255), 1.0).unwrap();
+        w.colour(Rgba(50, 200, 120, 255), 1.0).unwrap();
+        assert!(w.brush() == &first_brush, "same CompositionColorBrush is kept");
+        // Handing off to the next page's wave keeps the very same brush too.
+        let mut next = Wave::with_brush(&dev.compositor, (20.0, 14.0), Some(w.handoff())).unwrap();
+        assert!(next.brush() == &first_brush);
+        next.colour(Rgba(240, 180, 30, 255), 1.0).unwrap();
+        assert!(next.brush() == &first_brush);
     }
 
     #[test]
