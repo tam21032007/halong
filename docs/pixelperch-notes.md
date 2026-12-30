@@ -352,6 +352,12 @@ copies ask the newest release for `update-arm64.json`.
   out over a window. Three places keep it (`Host::in_use`): the dock itself with 8 DIP
   around it, which is for a hand that slips off, the gap to the edge that called it,
   however wide, and whatever hangs on it. Two looks 250 ms apart must find none of them.
+- **As large as the screen is not fullscreen** (`monitors::is_only_large`): Claude's app and
+  other Electron ones can go back from maximised to a window of the very same size. That one
+  covers the screen and isn't maximised, as a game does, and the dock was gone with no edge to
+  call it, and the island with it. Such a window still has its frame, which hangs over the
+  sides at least as far as over the top. `hide.rs` and `window/foreground.rs` take it as a
+  maximised one.
 - **Space for maximised windows** (`workarea.rs`): set without announcing it.
   Explorer puts its own value back whenever it hears of a change, and the two
   would argue for ever. A floating dock keeps its gap on both sides, and room
@@ -1279,12 +1285,18 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
 - **A click counts only where it ends on what it began on**: a new popup takes the place of the one before it, and a new message moves the
   list down, also while the button is held (`began_here` in `app/alerts.rs`, `Held` in `panel.rs`).
 - The dock is told no more than whose each message is, and is drawn again only when that changes (`Badges::update`).
-- **Whose banner it is** Windows doesn't tell. One that came within 1.8 seconds of any popup used to stay away for good, so another
-  app's could be lost. Now each banner has a turn of its own (`BannerCame`), is moved away and always gets a clock of 1.3 seconds (`banner.rs`).
-  When that is up it stays away only if the list was read to its end for this very turn (`BannerRead`) and `whose.rs` finds exactly one
-  message it can be about, which the island has shown: one that came before the banner, but after the banner before it, or not
-  long ago. A popup that still waits for another one to end isn't shown yet; its banner goes back, and the popup is then left out
-  (`windows_says`). An app whose banners are off in Windows is not counted, as it has none.
+- **Whose banner it is** Windows doesn't tell, but what it does was measured (build 26300, `thu-bao-don.ps1` of the owner's): the banner is one
+  window, and messages that come while it is there wait and are said in it one after the other, 6.5 to 7.3 seconds each. The window isn't
+  cloaked in between, and only laid down anew where the next one has another height. So `whose.rs` keeps the messages Windows hasn't shown to
+  the end, in the order they came. The banner is moved away as it comes, gets a clock of 1.3 seconds (`banner.rs`), and stays away while the
+  island has said all of them and the list was read to its end for this very turn (`BannerRead`). One the island hasn't said brings it back
+  1.8 seconds before it can have its turn at the earliest, one it came for but nobody knows at once. Should the island say it after all, the
+  banner goes again, but never from under the pointer. Until 2.0.4 it had to be certain which one message the banner was about: two at
+  once were said twice, and so was all that came after them in the same window.
+- **Messages on the island follow each other** (`PopupQueue`): each shows for 2 seconds before the next one takes its place, or 1 where many
+  wait, and the last one for all its time. The next one used to take it at once, and with Windows' banner away nobody would have seen the first.
+- A popup that waits for one of another kind to end isn't said yet; when its banner is back first, the popup is left out (`windows_says`).
+  An app whose banners are off in Windows is not counted, as it has none.
 - **A click on a message of a program made with Electron** goes to the chat it is about, if the program can do that (`activator.rs`, from
   Smooth 0.7.1). Such a message has no address and says nothing about clicks, but has a name (`Tag` in Windows' list; an older list without
   that column is read as before). The program names a class for clicks, in its shortcut in Start or in the registry; only one that Electron
@@ -1297,9 +1309,8 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
   anew since has forgotten the message and does nothing with the click. So if nothing of its own has come to the front a second later, a
   window it has is brought there, or without one its icon by the clock is clicked, but it is never started (`see_it_come` in
   `search/running.rs`). Its file is the one the class names: the shortcut of Discord or Slack names only what updates them.
-- What `whose.rs` can't see: a message Windows puts into a banner that is already there, without a new one; and, when an app's banner never
-  comes at all, another one's right after it that isn't in the list either. That a banner comes within 1.8 seconds of its message is taken
-  over from before, and that Windows shows one after the other is an assumption: neither was measured.
+- What `whose.rs` can't see: when an app's banner never comes at all, another one's within 5 seconds of its message that isn't in the list
+  either. And with the island open as the first of several comes, Windows says all of that turn, also what the island says after it was closed.
 - `Service` is tried with a made-up notification centre and a made-up clock (`Centre`, `pass` in its tests), never with the real list.
 
 ## Keys on the open island (from Smooth)

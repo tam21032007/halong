@@ -63,6 +63,11 @@ pub const COPIED_MS: u64 = 1800;
 const AI_MS: u64 = 8000;
 /// A message can be read in no less, and one forgotten there goes some day.
 const MESSAGE_MS: std::ops::RangeInclusive<u64> = 2_000..=60_000;
+/// So long a message shows before the next one takes its place, and so long where
+/// many wait.
+const LEAST_MS: u64 = 2_000;
+const LEAST_OF_MANY_MS: u64 = 1_000;
+const MANY: usize = 3;
 /// One interrupted by the volume comes back for at least this long.
 const BACK_MS: u64 = 1000;
 
@@ -219,9 +224,16 @@ impl PopupKind {
         self.rank() < 2 && self.rank() < showing.rank()
     }
 
-    /// `other` takes its place; two reminders both show.
+    /// `other` takes its place; two reminders both show, and so do two messages.
     fn same_variant(&self, other: &PopupKind) -> bool {
+        if let (PopupKind::Notification { key: a, .. }, PopupKind::Notification { key: b, .. }) = (self, other) {
+            return a.same_message(*b);
+        }
         discriminant(self) == discriminant(other) && (!self.can_wait() || self == other)
+    }
+
+    fn is_words(&self) -> bool {
+        matches!(self, PopupKind::Notification { .. })
     }
 }
 
@@ -232,9 +244,14 @@ impl PopupKind {
 ///
 /// The volume and the like, and a login code, come before a message that shows,
 /// which then comes back for the time it had left.
+///
+/// A message doesn't wait for the end of the one before it, but until that could be
+/// read: Windows' own banner is out of sight, and nobody else says it.
 #[derive(Default)]
 pub struct PopupQueue {
     showing: Option<(PopupKind, u64)>,
+    /// Since when that one shows.
+    since: u64,
     waiting: VecDeque<Waiting>,
 }
 
@@ -250,27 +267,54 @@ impl PopupQueue {
         let dur = k.duration(duration_ms);
         let Some((cur, deadline)) = &mut self.showing else {
             self.showing = Some((k, now_ms + dur));
+            self.since = now_ms;
             return;
         };
         if cur.same_variant(&k) {
             *cur = k;
             *deadline = now_ms + dur;
+            self.since = now_ms;
             return;
         }
         if k.interrupts(cur) {
+            self.since = now_ms;
             if let Some((kind, deadline)) = self.showing.replace((k, now_ms + dur)) {
                 self.waiting.push_front(Waiting { kind, ms: deadline.saturating_sub(now_ms).max(BACK_MS), seen: true });
             }
             return;
         }
         let new = Waiting { kind: k, ms: dur, seen: false };
-        match self.waiting.iter_mut().find(|w| w.kind.same_variant(&new.kind)) {
+        // One that was seen already needn't come back before a new one.
+        match self.waiting.iter_mut().find(|w| w.kind.same_variant(&new.kind) || w.seen && w.kind.is_words() && new.kind.is_words()) {
             Some(slot) => *slot = new,
             None => {
                 let at = self.waiting.iter().position(|w| w.kind.rank() > new.kind.rank()).unwrap_or(self.waiting.len());
                 self.waiting.insert(at, new);
             }
         }
+        let least = self.least();
+        if let Some((_, deadline)) = self.showing.as_mut().filter(|(k, _)| k.is_words())
+            && self.waiting.front().is_some_and(|w| w.kind.is_words())
+        {
+            *deadline = (*deadline).min((self.since + least).max(now_ms));
+        }
+    }
+
+    /// How long a message shows at the least while others wait.
+    fn least(&self) -> u64 {
+        if self.waiting.iter().filter(|w| w.kind.is_words()).count() > MANY { LEAST_OF_MANY_MS } else { LEAST_MS }
+    }
+
+    /// The next one, from `at` on.
+    fn take_next(&mut self, at: u64) {
+        let Some(w) = self.waiting.pop_front() else {
+            self.showing = None;
+            return;
+        };
+        let others = w.kind.is_words() && self.waiting.front().is_some_and(|n| n.kind.is_words());
+        let ms = if others { w.ms.min(self.least()) } else { w.ms };
+        self.showing = Some((w.kind, at + ms));
+        self.since = at;
     }
 
     /// The popup to show at `now_ms`, advancing past expired ones.
@@ -290,7 +334,7 @@ impl PopupQueue {
             while self.waiting.front().is_some_and(|w| !allow(&w.kind)) {
                 self.waiting.pop_front();
             }
-            self.showing = self.waiting.pop_front().map(|w| (w.kind, deadline + w.ms));
+            self.take_next(deadline);
         }
         self.showing()
     }
@@ -326,7 +370,7 @@ impl PopupQueue {
     pub fn drop_those(&mut self, like: impl Fn(&PopupKind) -> bool, now_ms: u64) {
         self.waiting.retain(|w| !like(&w.kind));
         if self.showing().is_some_and(like) {
-            self.showing = self.waiting.pop_front().map(|w| (w.kind, now_ms + w.ms));
+            self.take_next(now_ms);
         }
     }
 
@@ -920,6 +964,33 @@ mod tests {
         q.push(notice, 100, 1000);
         assert_eq!(q.current_allowed(1000, |k| !matches!(k, PopupKind::Notification { .. })), None);
         assert_eq!(q.deadline(), None);
+    }
+
+    #[test]
+    fn of_messages_that_come_together_each_can_be_read() {
+        let say = |id| PopupKind::Notification { key: Key::nth(id), app: "Chat".into(), title: "Hi".into(), body: String::new(), aumid: String::new(), face: None };
+        let mut q = PopupQueue::default();
+        for id in 1..4 {
+            q.push(say(id), 1000, 5000);
+        }
+        let mut at = |ms| q.current(ms).cloned();
+        assert_eq!((at(1000), at(2999)), (Some(say(1)), Some(say(1))));
+        assert_eq!((at(3000), at(4999)), (Some(say(2)), Some(say(2))));
+        assert_eq!((at(5000), at(9999), at(10_000)), (Some(say(3)), Some(say(3)), None), "the last one has all its time");
+        // One that was there long enough makes way at once, and one alone keeps its time.
+        q.push(say(4), 20_000, 5000);
+        q.push(say(5), 23_000, 5000);
+        assert_eq!((q.current(23_000).cloned(), q.deadline()), (Some(say(5)), Some(28_000)));
+        // Many go faster.
+        for id in 6..12 {
+            q.push(say(id), 23_100, 5000);
+        }
+        assert_eq!(q.deadline(), Some(24_000));
+        // The same one once more is no other message.
+        let mut q = PopupQueue::default();
+        q.push(say(1), 0, 5000);
+        q.push(say(1), 1000, 5000);
+        assert_eq!((q.deadline(), q.current(6000)), (Some(6000), None));
     }
 
     #[test]

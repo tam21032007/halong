@@ -4,11 +4,11 @@
 //! That banner is a window of Windows' shell, which lays it down anew for every
 //! message. As it comes it is moved off the screens, and a clock starts; no
 //! setting of Windows is touched, so without this program all is as it was. Once
-//! the time is up it stays away only if the island has shown the very message it
-//! is about (`whose`). If not (the app is muted here, its message isn't in
-//! Windows' list, or it could be about another one), the banner goes back to its
-//! place for the rest of its time: nothing is lost. Calls, alarms and reminders
-//! have buttons that are needed, so they are left to Windows.
+//! the time is up it stays away only while the island has shown every message it
+//! may say (`whose`). If not (an app is muted here, or its message isn't in
+//! Windows' list), the banner goes back to its place for the rest of its time:
+//! nothing is lost. Should the island say it after all, it goes again. Calls,
+//! alarms and reminders have buttons that are needed, so they are left to Windows.
 //!
 //! Only on Windows 11: on Windows 10 the same process has the panels for network
 //! and sound in windows of the same kind.
@@ -16,20 +16,20 @@
 use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use windows::Win32::Foundation::{HWND, RECT};
+use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
 
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::WindowsAndMessaging::{
-    EVENT_OBJECT_CLOAKED, EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_UNCLOAKED, GetWindowRect, GetWindowThreadProcessId, KillTimer,
+    EVENT_OBJECT_CLOAKED, EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_UNCLOAKED, GetCursorPos, GetWindowRect, GetWindowThreadProcessId, KillTimer,
     OBJID_WINDOW, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SetTimer, SetWindowPos, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS,
 };
 
 use super::listener;
 use super::panel::now_unix_ms;
 use super::store::{Key, NotifItem};
-use super::whose::{Told, Whose};
+use super::whose::{Told, Verdict, Whose};
 use crate::events::{AppEvent, EventSender};
 use crate::taskbar::winwatch;
 
@@ -115,27 +115,73 @@ pub fn note(i: &NotifItem) {
     }
 }
 
-/// All that is new was noted, and what of it the island shows. A banner whose
-/// time is up may have been about another message after all.
+/// All that is new was noted, and what of it the island shows. The rest may come in
+/// the banner that is away already.
 pub fn check() {
-    if TIMER.get() == 0 && !WHOSE.with_borrow(Whose::told) {
-        give_back();
-    }
+    settle();
 }
 
 /// The island shows this message now, or something else that says it.
 pub fn shown(key: Key) {
     WHOSE.with_borrow_mut(|w| w.tell(key, Told::Yes));
+    settle();
 }
 
 /// The island has just shown the same words, from another app.
 pub fn repeats(key: Key) {
     WHOSE.with_borrow_mut(|w| w.tell(key, Told::Again));
+    settle();
 }
 
 /// The list was read to its end for the banner of this turn (`BannerCame`).
 pub fn read(turn: u64) {
     WHOSE.with_borrow_mut(|w| w.read(turn));
+    settle();
+}
+
+/// What is to be done with a banner.
+#[derive(Debug, PartialEq)]
+enum Do {
+    Nothing,
+    PutAway,
+    GiveBack,
+    LookAgain,
+}
+
+/// `may_go`: the island shows popups, and nobody points at the banner, as if to
+/// click it.
+fn what_to_do(b: &Banner, says: Verdict, may_go: bool) -> Do {
+    match (b.away, says) {
+        (true, Verdict::Back) => Do::GiveBack,
+        (true, Verdict::Later) => Do::LookAgain,
+        (false, Verdict::Away) if may_go && b.moves < MOST_MOVES => Do::PutAway,
+        _ => Do::Nothing,
+    }
+}
+
+/// Puts the banner where it belongs, unless the island still has time.
+fn settle() {
+    let Some(mut b) = BANNER.get().filter(|_| TIMER.get() == 0) else { return };
+    // One that nobody moved may lie elsewhere by now.
+    if !b.away && unsafe { GetWindowRect(b.window, &mut b.place) }.is_err() {
+        return;
+    }
+    let may_go = TAKING.load(Ordering::Relaxed) && !is_away(&b.place) && !pointed_at(&b.place);
+    match what_to_do(&b, WHOSE.with_borrow(|w| w.verdict(now_unix_ms())), may_go) {
+        Do::PutAway => {
+            watch_moves(b.window);
+            put_away(b);
+        }
+        Do::GiveBack => give_back(),
+        Do::LookAgain => start_timer(),
+        Do::Nothing => {}
+    }
+}
+
+fn pointed_at(r: &RECT) -> bool {
+    let mut p = POINT::default();
+    // SAFETY: a plain query.
+    unsafe { GetCursorPos(&mut p) }.is_ok() && (r.left..r.right).contains(&p.x) && (r.top..r.bottom).contains(&p.y)
 }
 
 /// Whether Windows' banner is there to be seen and is about this message, for
@@ -153,6 +199,27 @@ fn unhook(hook: &'static std::thread::LocalKey<Cell<Option<HWINEVENTHOOK>>>) {
         unsafe {
             let _ = UnhookWinEvent(h);
         }
+    }
+}
+
+/// Hears of the banner being laid down again.
+fn watch_moves(h: HWND) {
+    if MOVES.get().is_some() {
+        return;
+    }
+    unsafe {
+        let mut pid = 0;
+        let thread = GetWindowThreadProcessId(h, Some(&mut pid));
+        let hook = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, None, Some(on_move), pid, thread, WINEVENT_OUTOFCONTEXT);
+        MOVES.set((!hook.is_invalid()).then_some(hook));
+    }
+}
+
+fn start_timer() {
+    TIMER.set(unsafe { SetTimer(None, 0, WAIT_MS, Some(on_wait)) });
+    // Without a clock nobody would bring it back.
+    if TIMER.get() == 0 {
+        give_back();
     }
 }
 
@@ -246,18 +313,9 @@ unsafe extern "system" fn on_cloak(_hook: HWINEVENTHOOK, event: u32, h: HWND, ob
     if answer || !TAKING.load(Ordering::Relaxed) || !listener::reads() || listener::unreadable() {
         return;
     }
-    unsafe {
-        let mut pid = 0;
-        let thread = GetWindowThreadProcessId(h, Some(&mut pid));
-        let hook = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, None, Some(on_move), pid, thread, WINEVENT_OUTOFCONTEXT);
-        MOVES.set((!hook.is_invalid()).then_some(hook));
-    }
+    watch_moves(h);
     put_away(b);
-    TIMER.set(unsafe { SetTimer(None, 0, WAIT_MS, Some(on_wait)) });
-    // Without a clock nobody would bring it back.
-    if TIMER.get() == 0 {
-        give_back();
-    }
+    start_timer();
 }
 
 /// Windows lays it down again once it knows how high it is.
@@ -283,9 +341,7 @@ unsafe extern "system" fn on_wait(_: HWND, _: u32, id: usize, _: u32) {
         return;
     }
     stop_timer();
-    if !WHOSE.with_borrow(Whose::told) {
-        give_back();
-    }
+    settle();
 }
 
 #[cfg(test)]
@@ -303,6 +359,18 @@ mod tests {
         assert!(!is_banner(&r(0, 0, 1, 1), &screen, 120) && !is_banner(&r(0, 0, 1920, 1007), &screen, 120));
         // One with a large picture, at 200%.
         assert!(is_banner(&r(3048, 1300, 3840, 2160), &r(0, 0, 3840, 2160), 192));
+    }
+
+    #[test]
+    fn a_banner_goes_again_once_the_island_has_said_it_after_all() {
+        let b = |away, moves| Banner { window: HWND::default(), place: RECT::default(), away, moves };
+        assert_eq!(what_to_do(&b(true, 1), Verdict::Away, true), Do::Nothing);
+        assert_eq!(what_to_do(&b(true, 1), Verdict::Back, true), Do::GiveBack, "nobody else says it");
+        assert_eq!(what_to_do(&b(true, 1), Verdict::Later, true), Do::LookAgain, "or it would never come back");
+        assert_eq!(what_to_do(&b(false, 1), Verdict::Away, true), Do::PutAway);
+        assert_eq!(what_to_do(&b(false, 1), Verdict::Away, false), Do::Nothing, "not from under the pointer");
+        assert_eq!(what_to_do(&b(false, MOST_MOVES), Verdict::Away, true), Do::Nothing, "nor over and over");
+        assert_eq!(what_to_do(&b(false, 1), Verdict::Back, true), Do::Nothing);
     }
 
     #[test]

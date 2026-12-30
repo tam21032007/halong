@@ -459,9 +459,10 @@ impl Theme {
         c.0 as u32 * 3 + c.1 as u32 * 6 + c.2 as u32 > 1280
     }
 
-    /// How solid it is, in percent.
+    /// How solid it is, in percent, as the slider has it. Liquid glass has a measure
+    /// of its own.
     pub fn opacity(&self) -> f32 {
-        (palette::strength_of(self.tint.3, self.is_dark()) * 100.0).round()
+        (self.liquid.map_or_else(|| palette::strength_of(self.tint.3, self.is_dark()), |l| l.strength) * 100.0).round()
     }
 
     /// The same colours, `percent` solid: all of it is one plain colour, less
@@ -1821,6 +1822,7 @@ mod tests {
         assert_eq!(c.active_theme().liquid, Some(Liquid { strength: 0.3, edge: false }));
         let c = parse("[general]\nglass = \"liquid\"").unwrap();
         assert_eq!(c.active_theme().liquid, Some(Liquid { strength: LIQUID_STRENGTH, edge: true }));
+        assert_eq!(c.active_theme().opacity(), 50.0, "the slider stands where the glass is");
         assert_eq!(parse("[general]\nglass = \"liquid\"\n[island]\nopacity = 100").unwrap().active_theme().liquid, None);
     }
 
@@ -2392,7 +2394,7 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
         assert_eq!(["live", "wallpaper", "solid", "liquid"].map(|n| glass(n).general.glass), [Behind::Live, Behind::Wallpaper, Behind::Solid, Behind::Liquid]);
         // Only one of them has a lens at its edge, and light that follows the pointer.
         assert_eq!(["live", "wallpaper", "solid", "liquid"].map(|n| (glass(n).active_theme().liquid.is_some(), glass(n).general.light_follows())), [(false, false), (false, false), (false, false), (true, true)]);
-        assert_eq!(["live", "wallpaper", "solid", "liquid"].map(|n| (glass(n).active_theme().wall, glass(n).active_theme().opacity())), [(false, 62.0), (true, 62.0), (false, 100.0), (false, 62.0)]);
+        assert_eq!(["live", "wallpaper", "solid", "liquid"].map(|n| (glass(n).active_theme().wall, glass(n).active_theme().opacity())), [(false, 62.0), (true, 62.0), (false, 100.0), (false, 50.0)]);
         // Solid is the colour of the glass, not another one.
         assert_eq!(glass("solid").active_theme().tint.alpha(0.0), glass("live").active_theme().tint.alpha(0.0));
     }

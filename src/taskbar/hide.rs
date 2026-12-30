@@ -9,7 +9,7 @@
 
 use crate::config::BarHide;
 use crate::layout::RectI;
-use crate::monitors::{is_desktop, is_fullscreen};
+use crate::monitors::{is_desktop, is_fullscreen, is_only_large};
 
 use super::geometry::Side;
 
@@ -58,14 +58,17 @@ pub fn cover_of(windows: &[Seen], screen: RectI, dock: RectI, mode: BarHide, gam
     // screen (apps drawing their own title bar are, over a tucked dock);
     // one with no frame at all that is exactly the screen is a borderless
     // game, and so is any that covers it while Windows says a game has it.
-    let fills = |w: &Seen| is_fullscreen(w.rect, screen, &w.class) && (!w.maximised || (!w.framed && w.rect == screen) || game);
+    // One with a frame that is only as large as the screen wants no more either.
+    let covers = |w: &Seen| is_fullscreen(w.rect, screen, &w.class);
+    let whole = |w: &Seen| if w.maximised { !w.framed && w.rect == screen } else { !w.framed || !is_only_large(w.rect, screen) };
+    let fills = |w: &Seen| covers(w) && (game || whole(w));
     // What is behind the desktop can't be seen.
     let windows = windows.split(|w| is_desktop(&w.class)).next().unwrap_or_default();
     if windows.first().is_some_and(fills) {
         return Cover::Fullscreen;
     }
     let touches = |r: RectI| r.left < dock.right && r.right > dock.left && r.top < dock.bottom && r.bottom > dock.top;
-    let wants_room = |w: &Seen| w.maximised || fills(w) || (w.snapped && touches(w.rect));
+    let wants_room = |w: &Seen| w.maximised || covers(w) || (w.snapped && touches(w.rect));
     match mode {
         BarHide::Always => Cover::Window,
         BarHide::Maximized | BarHide::Touched if windows.iter().any(wants_room) => Cover::Window,
@@ -330,6 +333,23 @@ mod tests {
         let code = win(SCREEN, true, false);
         assert_eq!(cover(&[code.clone()], BarHide::Maximized), Cover::Window);
         assert_eq!(cover(&[code], BarHide::Off), Cover::Clear);
+    }
+
+    #[test]
+    fn a_window_as_large_as_the_screen_that_is_not_maximised_only_wants_room() {
+        // Some apps keep the size of a maximised window as they go back from it. The
+        // dock was gone altogether then, and the edge didn't bring it.
+        let large = win(RectI { left: -9, top: -9, right: 1929, bottom: 1089 }, false, false);
+        for mode in [BarHide::Touched, BarHide::Maximized, BarHide::Always] {
+            assert_eq!(cover(&[large.clone()], mode), Cover::Window, "{mode:?}");
+        }
+        assert_eq!(cover(&[large.clone()], BarHide::Off), Cover::Clear, "as with a maximised one");
+        let dock = Hiding::default().set_cover(cover(&[large.clone()], BarHide::Touched), false);
+        assert_eq!((dock.place(), dock.call().place()), (Place::Tucked, Place::Out), "the edge brings it");
+        // Without a frame it is a game or a film, and so it is when Windows says so.
+        let film = Seen { framed: false, ..large.clone() };
+        assert_eq!(cover(&[film], BarHide::Touched), Cover::Fullscreen);
+        assert_eq!(cover_of(&[large], SCREEN, DOCK, BarHide::Touched, true), Cover::Fullscreen);
     }
 
     #[test]

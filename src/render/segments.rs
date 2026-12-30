@@ -328,7 +328,7 @@ impl<K: Copy + PartialEq> Segments<K> {
 
     pub fn set_theme(&mut self, t: &Theme) -> Result<()> {
         let dark = glass::is_dark(t);
-        let liquid = liquid::of(t);
+        let liquid = liquid::made_with(&self.c, t);
         let (back, tint) = match t.backdrop {
             Backdrop::Glass if let Some(l) = liquid => (None, Some(glass::tint(&self.c, liquid::shades(t, l))?)),
             // Each piece has its own part of the desktop's picture (`wear`).
@@ -339,7 +339,8 @@ impl<K: Copy + PartialEq> Segments<K> {
             Backdrop::Glass => (Some(glass::behind(&self.c, dark)?), Some(glass::tint(&self.c, glass::shades(t.tint, dark))?)),
             Backdrop::Solid => (Some(self.c.CreateColorBrushWithColor(color(t.tint))?.cast()?), None),
         };
-        let skin = Skin { back, tint, rim: glass::rim(dark), glow: t.glow(), shadow: shade::strength(dark), liquid: liquid.map(|l| (l, dark)), wall: self.stage.as_ref().filter(|_| t.wall && t.backdrop == Backdrop::Glass).map(|s| s.place().clone()) };
+        let shadow = if liquid.is_some() { liquid::shadow(dark) } else { shade::strength(dark) };
+        let skin = Skin { back, tint, rim: glass::rim(dark), glow: t.glow(), shadow, liquid: liquid.map(|l| (l, dark)), wall: self.stage.as_ref().filter(|_| t.wall && t.backdrop == Backdrop::Glass).map(|s| s.place().clone()) };
         for s in &mut self.list {
             s.wear(&self.dev, &skin, self.scale)?;
             s.shade(skin.shadow, self.scale)?;

@@ -1,13 +1,12 @@
-//! Glass as if it were liquid: nearly clear in the middle, with an edge that is
-//! thick like a lens. What is behind shows sharp, and the more blurred, bright
-//! and lively the nearer it is to the edge; light falls on the rim from one side
-//! and leaves it on the other, and a dark line inside gives it thickness.
+//! Glass as if it were liquid: smoothly blurred throughout so nothing behind
+//! clashes with what is written on it, tone-mapped and lively so it stays
+//! readable and clear over bright white and dark windows alike, with a crisp
+//! Fresnel rim that catches light at opposite corners and can follow the
+//! pointer.
 //!
-//! How solid it is goes from hardly there to tinted, with the slider that has
-//! that for the other glass. The light can come from where the pointer is.
-//!
-//! All of it is pictures that are stretched in their middle, made once for a
-//! corner: nothing is drawn while anything moves.
+//! All of it is a single colour-matrix effect on the backdrop plus two rim
+//! pictures made once for a corner and stretched in their middle: nothing is
+//! drawn while anything moves.
 
 use std::cell::{Cell, RefCell};
 use std::mem::ManuallyDrop;
@@ -16,43 +15,46 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use windows::Foundation::Numerics::Vector2;
 use windows::Foundation::{IPropertyValue, PropertyValue};
 use windows::Graphics::Effects::{IGraphicsEffect, IGraphicsEffect_Impl, IGraphicsEffectSource, IGraphicsEffectSource_Impl};
-use windows::UI::Composition::{CompositionBrush, CompositionEffectSourceParameter, CompositionPropertySet, CompositionRoundedRectangleGeometry, Compositor, ContainerVisual, SpriteVisual};
+use windows::UI::Composition::{
+    CompositionBrush, CompositionEffectSourceParameter, CompositionPropertySet, CompositionRoundedRectangleGeometry, Compositor, ContainerVisual, SpriteVisual,
+};
 use windows::Win32::Foundation::E_INVALIDARG;
-use windows::Win32::Graphics::Direct2D::CLSID_D2D1Composite;
-use windows::Win32::Graphics::Direct2D::Common::D2D1_COMPOSITE_MODE_DESTINATION_IN;
+use windows::Win32::Graphics::Direct2D::CLSID_D2D1ColorMatrix;
+use windows::Win32::Graphics::Direct2D::Common::D2D1_COLORMATRIX_ALPHA_MODE_PREMULTIPLIED;
 use windows::Win32::System::WinRT::Graphics::Direct2D::{GRAPHICS_EFFECT_PROPERTY_MAPPING, IGraphicsEffectD2D1Interop, IGraphicsEffectD2D1Interop_Impl};
 use windows::core::{GUID, HSTRING, Interface, PCWSTR, Result, implement};
 
 use super::device::RenderDevice;
-use super::glass::{self, Rim, Saturation};
+use super::glass::Rim;
 use super::shade;
 use super::spring::{self, Move};
-use crate::config::{Backdrop, Liquid, OPACITY_MIN, Rgba, Theme};
+use crate::config::{Backdrop, Liquid, OPACITY_MIN, Rgba, Theme, accent, palette};
 
-/// How far the edge's blur reaches inwards (DIP).
-const EDGE: f32 = 15.0;
-/// What the blur washed out of the colours comes back, and more of it than on
-/// frosted glass: an edge like a lens gathers light.
-const LIVELY: f32 = 1.65;
 /// Where the light comes from while nobody follows the pointer: 0 is the left.
-const FROM_LEFT: f32 = 0.3;
+const FROM_LEFT: f32 = 0.25;
+/// Rec. 709 luminance weights for saturation inside the colour matrix.
+const LUMA: [f32; 3] = [0.2126, 0.7152, 0.0722];
+/// Colour vibrancy and luminance window of the blurred backdrop: vivid enough
+/// that colours behind glow like crystal, while pure white under dark glass and
+/// pure black under light glass stay in a readable band.
+const TONE_DARK: (f32, f32, f32) = (2.25, 0.52, 0.01);
+const TONE_LIGHT: (f32, f32, f32) = (2.00, 0.56, 0.40);
+/// Liquid glass transmits light, so its shadow stays lighter and cleaner over
+/// white windows than frosted glass's.
+const SHADOW_DARK: f32 = 0.48;
+const SHADOW_LIGHT: f32 = 0.34;
 
-/// What is in front of the blur, and how much of that is in the middle.
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub struct Look {
-    pub blur: f32,
-    /// How opaque the tint is.
-    pub tint: f32,
-}
-
-/// Glass this solid (0 to 1). Dark glass always has some of its tint: light
-/// words would be lost over a bright window.
-pub fn look(strength: f32, dark: bool) -> Look {
+/// How opaque the tint is of glass this solid (0 to 1). What is behind is blurred
+/// whatever the slider says: sharp words there would run into those on the glass.
+fn density(strength: f32, dark: bool) -> f32 {
     let least = OPACITY_MIN / 100.0;
     let t = ((strength - least) / (1.0 - least)).clamp(0.0, 1.0);
-    let b = (t / 0.6).min(1.0);
-    let tint = if dark { 0.26 + 0.60 * t } else { 0.10 + 0.72 * t.powf(1.3) };
-    Look { blur: b * b * (3.0 - 2.0 * b), tint }
+    if dark { 0.26 + 0.62 * t } else { 0.30 + 0.60 * t }
+}
+
+/// How dark the shadow of liquid glass is, for dark and light themes.
+pub fn shadow(dark: bool) -> f32 {
+    if dark { SHADOW_DARK } else { SHADOW_LIGHT }
 }
 
 /// How the glass of this theme is liquid, if it is, and Windows lets one see
@@ -61,22 +63,63 @@ pub fn of(t: &Theme) -> Option<Liquid> {
     t.liquid.filter(|_| t.backdrop == Backdrop::Glass && super::blur_behind())
 }
 
-/// The tint of liquid glass, top and bottom.
+/// The same for glass that is about to be made. Windows doesn't promise the effect
+/// that keeps what is behind in a readable band: without it the tint is too thin for
+/// words over a white window, and the glass is the frosted one, all of it.
+pub fn made_with(c: &Compositor, t: &Theme) -> Option<Liquid> {
+    of(t).filter(|_| {
+        let made = behind(c, t.is_dark());
+        if let Err(e) = &made {
+            crate::log::debug(&format!("glass that isn't liquid: {e}"));
+        }
+        made.is_ok()
+    })
+}
+
+/// The tint of liquid glass, top and bottom, deepening subtly towards the
+/// bottom to give curved glass volume without washing out over white.
 pub fn shades(t: &Theme, l: Liquid) -> (Rgba, Rgba) {
     let dark = t.is_dark();
-    let a = look(l.strength, dark).tint;
-    let of = |a: f32| Rgba(t.tint.0, t.tint.1, t.tint.2, (a.min(1.0) * 255.0).round() as u8);
-    (of(a), of(a + 0.05))
+    let a = density(l.strength, dark);
+    let alpha = |v: f32| (v.clamp(0.0, 0.96) * 255.0).round() as u8;
+    let top = Rgba(t.tint.0, t.tint.1, t.tint.2, alpha(a));
+    if dark {
+        let [r, g, b] = [t.tint.0, t.tint.1, t.tint.2].map(|v| (f32::from(v) * 0.76).round() as u8);
+        return (top, Rgba(r, g, b, alpha(a + 0.07)));
+    }
+    let (h, s, lum) = palette::hsl(t.tint);
+    let c = accent::mix(t.tint, palette::from_hsl(h, (s * 1.15).min(0.35), lum * 0.935), 0.6);
+    (top, Rgba(c.0, c.1, c.2, alpha(a + 0.06)))
 }
 
-/// "behind", livelier, through "mask": Direct2D's Composite, destination in.
+/// Row-major 5x4 Direct2D colour matrix combining saturation `sat` with linear
+/// luminance compression `c' = scale * c + offset`. Preserves full chroma
+/// headroom on colourful pixels while clamping neutral white and black.
+fn tone_matrix(sat: f32, scale: f32, offset: f32) -> [f32; 20] {
+    let inv = 1.0 - sat;
+    let [wr, wg, wb] = LUMA;
+    let r = [scale * (sat + inv * wr), scale * (inv * wr), scale * (inv * wr), 0.0];
+    let g = [scale * (inv * wg), scale * (sat + inv * wg), scale * (inv * wg), 0.0];
+    let b = [scale * (inv * wb), scale * (inv * wb), scale * (sat + inv * wb), 0.0];
+    let a = [0.0, 0.0, 0.0, 1.0];
+    let o = [offset, offset, offset, 0.0];
+    [
+        r[0], r[1], r[2], r[3],
+        g[0], g[1], g[2], g[3],
+        b[0], b[1], b[2], b[3],
+        a[0], a[1], a[2], a[3],
+        o[0], o[1], o[2], o[3],
+    ]
+}
+
+/// Direct2D ColorMatrix over "behind": saturates and tone-maps in one GPU pass.
 #[implement(IGraphicsEffect, IGraphicsEffectSource, IGraphicsEffectD2D1Interop)]
-struct Masked {
-    behind: CompositionEffectSourceParameter,
-    mask: CompositionEffectSourceParameter,
+struct Tone {
+    matrix: [f32; 20],
+    source: CompositionEffectSourceParameter,
 }
 
-impl IGraphicsEffect_Impl for Masked_Impl {
+impl IGraphicsEffect_Impl for Tone_Impl {
     fn Name(&self) -> Result<HSTRING> {
         Ok(HSTRING::new())
     }
@@ -85,42 +128,45 @@ impl IGraphicsEffect_Impl for Masked_Impl {
     }
 }
 
-impl IGraphicsEffectSource_Impl for Masked_Impl {}
+impl IGraphicsEffectSource_Impl for Tone_Impl {}
 
-impl IGraphicsEffectD2D1Interop_Impl for Masked_Impl {
+impl IGraphicsEffectD2D1Interop_Impl for Tone_Impl {
     fn GetEffectId(&self) -> Result<GUID> {
-        Ok(CLSID_D2D1Composite)
+        Ok(CLSID_D2D1ColorMatrix)
     }
     fn GetNamedPropertyMapping(&self, _: &PCWSTR, _: *mut u32, _: *mut GRAPHICS_EFFECT_PROPERTY_MAPPING) -> Result<()> {
         Err(E_INVALIDARG.into())
     }
     fn GetPropertyCount(&self) -> Result<u32> {
-        Ok(1)
+        Ok(3)
     }
     fn GetProperty(&self, i: u32) -> Result<IPropertyValue> {
-        if i == 0 { PropertyValue::CreateUInt32(D2D1_COMPOSITE_MODE_DESTINATION_IN.0 as u32)?.cast() } else { Err(E_INVALIDARG.into()) }
-    }
-    fn GetSource(&self, i: u32) -> Result<IGraphicsEffectSource> {
         match i {
-            0 => IGraphicsEffect::from(Saturation { amount: LIVELY, source: self.behind.clone() }).cast(),
-            1 => self.mask.cast(),
+            0 => PropertyValue::CreateSingleArray(&self.matrix)?.cast(),
+            1 => PropertyValue::CreateUInt32(D2D1_COLORMATRIX_ALPHA_MODE_PREMULTIPLIED.0 as u32)?.cast(),
+            2 => PropertyValue::CreateBoolean(true)?.cast(),
             _ => Err(E_INVALIDARG.into()),
         }
     }
+    fn GetSource(&self, i: u32) -> Result<IGraphicsEffectSource> {
+        if i == 0 { self.source.cast() } else { Err(E_INVALIDARG.into()) }
+    }
     fn GetSourceCount(&self) -> Result<u32> {
-        Ok(2)
+        Ok(1)
     }
 }
 
-/// What a picture or brush was made for: the corner (px), the scale and one
-/// more thing, in hundredths, and the compositor it belongs to.
+/// What a light picture was made for: the corner (px), the scale (hundredths)
+/// and dark or light.
 type For = (u32, u32, u32);
-/// Never let go of, as in `glass`.
+/// Never let go of at thread exit, as in `glass`.
 type Kept<T> = ManuallyDrop<(Compositor, For, T)>;
+type Made = ManuallyDrop<(Compositor, CompositionBrush)>;
 
 thread_local! {
-    /// The last few that were made.
-    static BEHIND: RefCell<Vec<Kept<CompositionBrush>>> = const { RefCell::new(Vec::new()) };
+    /// The two backdrop brushes there are, for light and dark liquid glass.
+    static BEHIND: RefCell<[Option<Made>; 2]> = const { RefCell::new([None, None]) };
+    /// The last few rim light pairs that were made.
     static LIGHTS: RefCell<Vec<Kept<[CompositionBrush; 2]>>> = const { RefCell::new(Vec::new()) };
     /// Where the light comes from, for all glass there is: "x", 0 left to 1 right.
     static LIGHT: RefCell<Option<ManuallyDrop<(Compositor, CompositionPropertySet)>>> = const { RefCell::new(None) };
@@ -141,7 +187,8 @@ fn kept<T: Clone>(all: &mut Vec<Kept<T>>, c: &Compositor, of: For, make: impl Fn
     }
     let made = make()?;
     if all.len() >= MOST_KEPT {
-        all.remove(0);
+        // The compositor is alive here, so the evicted entry can be freed cleanly.
+        drop(ManuallyDrop::into_inner(all.remove(0)));
     }
     all.push(ManuallyDrop::new((c.clone(), of, made.clone())));
     Ok(made)
@@ -151,23 +198,32 @@ fn hundredths(v: f32) -> u32 {
     (v * 100.0).round() as u32
 }
 
-/// What is behind the window, blurred near the edge of glass with this corner
-/// (px), `wide` px far, and as much as `middle` says inside.
-fn behind(dev: &RenderDevice, corner: f32, wide: f32, middle: f32) -> Result<CompositionBrush> {
-    BEHIND.with_borrow_mut(|all| {
-        let of = (corner as u32, hundredths(wide), hundredths(middle));
-        kept(all, &dev.compositor, of, || {
-            let c = &dev.compositor;
-            let [behind, mask] = ["behind", "mask"].map(HSTRING::from);
-            let effect: IGraphicsEffect = Masked { behind: CompositionEffectSourceParameter::Create(&behind)?, mask: CompositionEffectSourceParameter::Create(&mask)? }.into();
-            let brush = c.CreateEffectFactory(&effect)?.CreateBrush()?;
-            brush.SetSourceParameter(&behind, &c.CreateHostBackdropBrush()?)?;
-            let n = side(corner);
-            // It is kept, and outlives the window it is made for.
-            brush.SetSourceParameter(&mask, &shade::nine_grid(dev.lasting(), n, corner, &edge_pixels(n, corner, wide, middle))?)?;
-            brush.cast()
-        })
+/// What is behind liquid glass: smoothly blurred, livelier and tone-mapped so
+/// white windows stay sleek under dark glass and dark windows stay bright under
+/// light glass.
+pub(crate) fn behind(c: &Compositor, dark: bool) -> Result<CompositionBrush> {
+    BEHIND.with_borrow_mut(|made| {
+        let place = &mut made[dark as usize];
+        if let Some(m) = place.as_ref().filter(|m| m.0 == *c) {
+            return Ok(m.1.clone());
+        }
+        let brush = make_behind(c, dark)?;
+        *place = Some(ManuallyDrop::new((c.clone(), brush.clone())));
+        Ok(brush)
     })
+}
+
+fn make_behind(c: &Compositor, dark: bool) -> Result<CompositionBrush> {
+    #[cfg(test)]
+    if tests::WITHOUT.get() {
+        return Err(E_INVALIDARG.into());
+    }
+    let (sat, scale, offset) = if dark { TONE_DARK } else { TONE_LIGHT };
+    let name = HSTRING::from("behind");
+    let effect: IGraphicsEffect = Tone { matrix: tone_matrix(sat, scale, offset), source: CompositionEffectSourceParameter::Create(&name)? }.into();
+    let brush = c.CreateEffectFactory(&effect)?.CreateBrush()?;
+    brush.SetSourceParameter(&name, &c.CreateHostBackdropBrush()?)?;
+    brush.cast()
 }
 
 /// The light on the edge of glass with this corner (px), from the left and from
@@ -176,8 +232,8 @@ fn lights(dev: &RenderDevice, corner: f32, scale: f32, dark: bool) -> Result<[Co
     LIGHTS.with_borrow_mut(|all| {
         kept(all, &dev.compositor, (corner as u32, hundredths(scale), dark as u32), || {
             let n = side(corner);
-            let from = |x: f32| shade::nine_grid(dev.lasting(), n, corner, &light_pixels(n, corner, scale, x, if dark { 0.8 } else { 1.0 }))?.cast();
-            Ok([from(-0.5)?, from(0.5)?])
+            let from = |x: f32| shade::nine_grid(dev.lasting(), n, corner, &light_pixels(n, corner, scale, x, dark))?.cast();
+            Ok([from(-0.85)?, from(0.85)?])
         })
     })
 }
@@ -227,12 +283,7 @@ impl Lens {
         }
         let first = self.worn.is_none();
         self.worn = want;
-        let middle = look(l.strength, dark).blur;
-        let back = behind(dev, corner, if l.edge { EDGE * scale } else { 1.0 }, middle).or_else(|e| {
-            crate::log::debug(&format!("glass that isn't liquid: {e}"));
-            glass::behind(&dev.compositor, dark)
-        })?;
-        backdrop.SetBrush(&back)?;
+        backdrop.SetBrush(&behind(&dev.compositor, dark)?)?;
         self.visual.SetIsVisible(l.edge)?;
         rim.visual.SetIsVisible(!l.edge)?;
         if l.edge {
@@ -354,30 +405,36 @@ fn pixels(n: u32, mut f: impl FnMut(u32, u32) -> [f32; 4]) -> Vec<u8> {
     out
 }
 
-/// How much of the blurred picture shows: all of it at the edge, `middle` inside.
-fn edge_pixels(n: u32, corner: f32, wide: f32, middle: f32) -> Vec<u8> {
-    pixels(n, |x, y| {
-        let (d, _) = inside(x, y, n, corner);
-        let near = (1.0 - (d / wide).clamp(0.0, 1.0)).powi(2);
-        [(middle + (1.0 - middle) * near) * (d + 0.5).clamp(0.0, 1.0); 4]
-    })
-}
-
-/// Light on the edge that falls in from above and from `x` (-1 left, 1 right).
-fn light_pixels(n: u32, corner: f32, s: f32, x: f32, strong: f32) -> Vec<u8> {
-    let long = x.hypot(1.0);
-    let from = (x / long, -1.0 / long);
+/// Crisp Fresnel specular rim catching diagonal light at the lit corner and its
+/// opposite caustic, plus a whisper-thin outer hairline so light glass stays
+/// cleanly defined over white windows without a muddy inner dark groove.
+fn light_pixels(n: u32, corner: f32, s: f32, x: f32, dark: bool) -> Vec<u8> {
+    let ly = -0.78f32;
+    let long = x.hypot(ly);
+    let from = (x / long, ly / long);
+    let strong = if dark { 0.92 } else { 1.0 };
+    // Keep the soft inner sheen from flooding thin pills and lines.
+    let span = (3.4 * s).min((corner * 0.35).max(1.0));
+    let ambient = if dark { 0.17 } else { 0.28 };
+    let peak = if dark { 0.85 } else { 0.78 };
+    let edge_ink = if dark { 0.28 } else { 0.17 };
     pixels(n, |px, py| {
         let (d, out) = inside(px, py, n, corner);
         let there = (d + 0.5).clamp(0.0, 1.0);
-        // 1 where the light falls on the edge, -1 where it leaves the glass.
+        // +1 where light enters the rim, -1 at the opposite internal caustic.
         let a = out.0 * from.0 + out.1 * from.1;
-        let line = (1.0 - ((d - 0.7 * s) / (0.85 * s)).abs()).clamp(0.0, 1.0);
-        let rim = line * (0.22 + 0.78 * a.abs().powf(1.4) * if a > 0.0 { 1.0 } else { 0.72 });
-        let glow = (-d.max(0.0) / (4.5 * s)).exp() * (0.10 + 0.26 * a.max(0.0) + 0.20 * (-a).max(0.0));
-        let white = ((rim * 0.95 + glow) * strong).min(1.0) * there;
-        let dark = (-((d - 2.6 * s) / (1.6 * s)).powi(2)).exp() * (0.10 + 0.10 * (1.0 - a.abs())) * strong * there;
-        [white, white, white, white + dark * (1.0 - white)]
+        let lit = a.max(0.0);
+        let caustic = (-a).max(0.0);
+        // Crisp 1-DIP specular highlight right inside the outer hairline.
+        let spec_line = (1.0 - ((d - 1.10 * s) / (0.82 * s)).abs()).clamp(0.0, 1.0);
+        let rim = spec_line * (ambient + peak * (lit.powf(1.85) + caustic.powf(2.2) * 0.68).min(1.0));
+        // Tight optical glow along lit and caustic arcs only; quiet sides stay clean.
+        let glow = (-d.max(0.0) / span).exp() * (0.04 + 0.22 * lit.powf(1.65) + 0.15 * caustic.powf(1.95));
+        let white = ((rim * 0.94 + glow) * strong).min(1.0) * there;
+        // Whisper-thin outer definition hairline for crisp edges on pure white.
+        let outer_line = (1.0 - ((d - 0.35 * s) / (0.65 * s)).abs()).clamp(0.0, 1.0);
+        let outer_dark = (outer_line * edge_ink * (1.0 - 0.45 * lit.powf(1.5)) * there).min(1.0);
+        [white, white, white, white + outer_dark * (1.0 - white)]
     })
 }
 
@@ -385,25 +442,64 @@ fn light_pixels(n: u32, corner: f32, s: f32, x: f32, strong: f32) -> Vec<u8> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn the_slider_goes_from_hardly_there_to_tinted() {
-        for dark in [false, true] {
-            let all: Vec<Look> = [0.2, 0.35, 0.5, 0.62, 0.8, 1.0].map(|s| look(s, dark)).to_vec();
-            assert!(all.windows(2).all(|w| w[1].blur >= w[0].blur && w[1].tint > w[0].tint), "{all:?}");
-            assert!(all[0].blur == 0.0 && all[5].blur == 1.0, "sharp in the middle at first");
-        }
-        assert!(look(0.2, false).tint < 0.12 && look(0.2, true).tint > 0.2, "light words need something behind them");
+    thread_local! {
+        /// As on a Windows without the effect.
+        pub(super) static WITHOUT: Cell<bool> = const { Cell::new(false) };
+    }
+
+    /// Apply `tone_matrix` to an RGB triple (0..1) with clamping.
+    fn apply(m: &[f32; 20], [r, g, b]: [f32; 3]) -> [f32; 3] {
+        [
+            (r * m[0] + g * m[4] + b * m[8] + m[16]).clamp(0.0, 1.0),
+            (r * m[1] + g * m[5] + b * m[9] + m[17]).clamp(0.0, 1.0),
+            (r * m[2] + g * m[6] + b * m[10] + m[18]).clamp(0.0, 1.0),
+        ]
+    }
+
+    fn over(top: Rgba, [br, bg, bb]: [f32; 3]) -> Rgba {
+        let a = f32::from(top.3) / 255.0;
+        let mix = |t: u8, b: f32| ((f32::from(t) / 255.0 * a + b * (1.0 - a)).clamp(0.0, 1.0) * 255.0).round() as u8;
+        Rgba(mix(top.0, br), mix(top.1, bg), mix(top.2, bb), 0xFF)
     }
 
     #[test]
-    fn the_blur_is_whole_at_the_edge_and_less_inside() {
-        let (n, corner) = (side(24.0), 24.0);
-        let px = edge_pixels(n, corner, 15.0, 0.2);
-        let at = |x: u32, y: u32| px[((y * n + x) * 4 + 3) as usize];
-        assert_eq!(at(0, 0), 0, "outside the round corner is nothing");
-        assert!(at(n / 2, 1) > 200 && at(n / 2, 8) > at(n / 2, 14), "{} {} {}", at(n / 2, 1), at(n / 2, 8), at(n / 2, 14));
-        assert_eq!(at(n / 2, n / 2), 51, "a fifth");
-        assert!((0..n * n).all(|i| px[(i * 4) as usize] == px[(i * 4 + 3) as usize]), "white, premultiplied");
+    fn words_stay_readable_over_white_and_dark_windows_however_thin_the_glass_is() {
+        for dark in [false, true] {
+            let all = [0.2, 0.3, 0.5, 0.62, 0.8, 1.0].map(|s| density(s, dark));
+            assert!(all.windows(2).all(|w| w[1] > w[0]), "{all:?}");
+
+            let theme = palette::glass(dark, palette::FALLBACK);
+            let (sat, sc, off) = if dark { TONE_DARK } else { TONE_LIGHT };
+            let m = tone_matrix(sat, sc, off);
+            // Worst-case opposite background: pure white behind dark glass, near-black behind light glass.
+            let worst = if dark { [1.0, 1.0, 1.0] } else { [0.08, 0.08, 0.10] };
+            let mapped = apply(&m, worst);
+            let (top, _) = shades(&theme, Liquid { strength: 0.3, edge: true });
+            let surface = over(top, mapped);
+            let primary = accent::contrast(theme.text, surface);
+            let sub = accent::contrast(over(theme.subtext, [f32::from(surface.0) / 255.0, f32::from(surface.1) / 255.0, f32::from(surface.2) / 255.0]), surface);
+            assert!(primary >= 5.5, "dark={dark}: primary contrast {primary:.2} on {surface:?}");
+            assert!(sub >= 3.6, "dark={dark}: subtext contrast {sub:.2} on {surface:?}");
+            // At default 50% opacity both primary and subtext stay comfortably above WCAG AA.
+            let (def_top, _) = shades(&theme, Liquid { strength: 0.5, edge: true });
+            let def_surf = over(def_top, mapped);
+            assert!(accent::contrast(theme.text, def_surf) >= 7.0, "dark={dark} 50% on {def_surf:?}");
+            assert!(accent::contrast(over(theme.subtext, [f32::from(def_surf.0) / 255.0, f32::from(def_surf.1) / 255.0, f32::from(def_surf.2) / 255.0]), def_surf) >= 4.5, "dark={dark} 50% sub");
+        }
+    }
+
+    #[test]
+    fn tone_matrix_keeps_neutral_greys_neutral_and_vivid_colours_rich() {
+        for (sat, sc, off) in [TONE_DARK, TONE_LIGHT] {
+            let m = tone_matrix(sat, sc, off);
+            for g in [0.0, 0.5, 1.0] {
+                let out = apply(&m, [g, g, g]);
+                let want = (sc * g + off).clamp(0.0, 1.0);
+                assert!(out.iter().all(|c| (*c - want).abs() < 1e-4), "{g}: {out:?} vs {want}");
+            }
+            let blue = apply(&m, [0.15, 0.50, 0.95]);
+            assert!(blue[2] - blue[0] > 0.35, "vivid blue stays rich: {blue:?}");
+        }
     }
 
     #[test]
@@ -420,16 +516,38 @@ mod tests {
     fn light_falls_on_the_side_it_comes_from_and_leaves_opposite() {
         let (n, corner) = (side(24.0), 24.0);
         let white = |x: f32| {
-            let px = light_pixels(n, corner, 1.0, x, 1.0);
-            // Along the rounded corners, a little inside.
+            let px = light_pixels(n, corner, 1.0, x, false);
             let at = |x: u32, y: u32| u32::from(px[((y * n + x) * 4) as usize]);
             let near = |cx: u32, cy: u32| (0..4).flat_map(|i| (0..4).map(move |j| (cx + i, cy + j))).map(|(x, y)| at(x, y)).max().unwrap();
             (near(6, 6), near(n - 10, 6), near(n / 2, n / 2 - 2))
         };
-        let (left, right) = (white(-0.5), white(0.5));
-        assert!(left.0 > left.1 + 20 && right.1 > right.0 + 20, "{left:?} {right:?}");
-        assert!(left.2 < 25, "clear in the middle: {left:?}");
-        let px = light_pixels(n, corner, 1.0, 0.0, 1.0);
+        let (left, right) = (white(-0.85), white(0.85));
+        assert!(left.0 > left.1 + 30 && right.1 > right.0 + 30, "{left:?} {right:?}");
+        assert!(left.2 < 10, "clear in the middle: {left:?}");
+        // No muddy dark groove 3 px inside the rim.
+        let px = light_pixels(n, corner, 1.0, -0.85, false);
+        let at_a = |x: u32, y: u32| (px[((y * n + x) * 4) as usize], px[((y * n + x) * 4 + 3) as usize]);
+        let (w_in, a_in) = at_a(n / 2, 3);
+        assert!(a_in <= w_in + 2, "no dark inner groove: white={w_in} alpha={a_in}");
         assert!(px.chunks_exact(4).all(|p| p[0] <= p[3] && p[0] == p[2]), "premultiplied");
+    }
+
+    #[test]
+    fn the_compositor_builds_both_liquid_backdrop_brushes() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        assert!(behind(&dev.compositor, true).is_ok());
+        assert!(behind(&dev.compositor, false).is_ok());
+    }
+
+    #[test]
+    fn where_the_effect_cannot_be_had_it_is_frosted_glass_and_not_half_of_each() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let t = Theme { liquid: Some(Liquid { strength: 0.3, edge: true }), ..palette::glass(true, palette::FALLBACK) };
+        WITHOUT.set(true);
+        assert_eq!(made_with(&dev.compositor, &t), None);
+        WITHOUT.set(false);
+        assert_eq!(made_with(&dev.compositor, &t), of(&t));
     }
 }

@@ -34,10 +34,12 @@ So these are the defaults, each of which can be changed in Settings:
   Down a side, and with the shapes "island" and "notch", it is one piece.
 - **The glass is in a window of its own, which only shows** (`render/stage.rs`): so its shadow reaches as far as Smooth's (34 DIP) and no
   click is lost to it. It lies right under the window that takes the clicks, and goes everywhere with it.
-- **Liquid glass is pictures, not a shader** (`render/liquid.rs`): the compositor has no effect that bends what is behind a window. The blur
-  shows only near the edge, through a mask, livelier than on frosted glass, and two pictures of light on the rim are mixed by where the
-  pointer is. They are made once for each corner and stretched in the middle, so nothing is drawn while anything moves. Without a
-  blur (Windows 10, no transparency effects) it is the denser tint, as all glass.
+- **Liquid glass is pictures, not a shader** (`render/liquid.rs`): the compositor has no effect that bends what is behind a window. The
+  backdrop stays smoothly blurred across the whole glass and runs through a single Direct2D colour matrix that lifts vibrancy while keeping
+  white windows dark enough under dark glass and dark windows bright enough under light glass; two nine-grid rim pictures catch diagonal
+  Fresnel light and mix by where the pointer is. They are made once for each corner and stretched in the middle, so nothing is drawn while
+  anything moves. Windows doesn't list that effect among those it promises: where it can't be made the glass is the frosted one, as the
+  tint alone is too thin for words. Without a blur (Windows 10, no transparency effects) it is the denser tint, as all glass.
 - **One set of parts** (`ui/parts.rs`), in the shades of `config/shades.rs`: white or black, more or less of it, never the colour of the words.
   They are Smooth's, but for the switch, which is that of a Mac or an iPhone as the user asked: filled with the accent or empty, and a white
   knob with a hint of a shadow.

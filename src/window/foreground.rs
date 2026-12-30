@@ -25,7 +25,7 @@ use windows::core::BOOL;
 
 use crate::events::WM_APP_FOREGROUND;
 use crate::layout::RectI;
-use crate::monitors::{is_desktop, is_fullscreen};
+use crate::monitors::{is_desktop, is_fullscreen, is_only_large};
 use crate::taskbar::tasks::counts_as_task;
 use crate::taskbar::winwatch::{class_of, facts};
 
@@ -81,13 +81,16 @@ pub fn screen_state(windows: &[AppWindow], screen: RectI) -> (bool, bool) {
     // A maximized window can cover the whole monitor when no taskbar holds
     // any of it; that is "maximized", not "fullscreen". But a browser going
     // fullscreen from maximized can keep the flag: it has no frame and is
-    // exactly the screen.
-    let fills = |w: &AppWindow| is_fullscreen(w.rect, screen, &w.class) && (!w.zoomed || (!w.framed && w.rect == screen));
+    // exactly the screen. One with a frame may be only as large as the screen,
+    // not maximised: for the island that is the same as maximised.
+    let covers = |w: &AppWindow| is_fullscreen(w.rect, screen, &w.class);
+    let whole = |w: &AppWindow| if w.zoomed { !w.framed && w.rect == screen } else { !w.framed || !is_only_large(w.rect, screen) };
+    let fills = |w: &AppWindow| covers(w) && whole(w);
     // What is behind the desktop can't be seen.
     let windows = windows.split(|w| is_desktop(&w.class)).next().unwrap_or_default();
     // A small always-on-top window floats over a video without ending it.
     let front = windows.iter().find(|w| !w.topmost || fills(w));
-    (front.is_some_and(fills), windows.iter().any(|w| w.zoomed || fills(w) || snapped_under_island(w, screen)))
+    (front.is_some_and(fills), windows.iter().any(|w| w.zoomed || covers(w) || snapped_under_island(w, screen)))
 }
 
 /// Whether the program in front is a game: Windows says that one holds the
@@ -363,6 +366,14 @@ mod tests {
     fn a_frameless_maximised_window_covering_the_screen_is_fullscreen() {
         let video = AppWindow { framed: false, ..app(SCREEN, true) };
         assert_eq!(screen_state(&[video], SCREEN), (true, true));
+    }
+
+    #[test]
+    fn a_window_as_large_as_the_screen_is_as_a_maximised_one() {
+        let large = app(RectI { left: -9, top: -9, right: 1929, bottom: 1089 }, false);
+        assert_eq!(screen_state(&[large.clone()], SCREEN), (false, true), "messages still come over it");
+        let film = AppWindow { framed: false, ..large };
+        assert_eq!(screen_state(&[film], SCREEN), (true, true));
     }
 
     #[test]

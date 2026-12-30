@@ -185,21 +185,36 @@ pub fn is_fullscreen(window: RectI, monitor: RectI, class_name: &str) -> bool {
         && window.bottom >= monitor.bottom
 }
 
+/// Of the frame around a window that much at least lies outside what is seen of it.
+const FRAME_OUTSIDE: i32 = 4;
+
+/// Whether `window`, which covers `monitor` and has a frame, is an ordinary one that is
+/// only as large as that: its frame hangs over the edges, and no more at the top than
+/// at the sides. Some apps go back to that size from maximised, and aren't maximised
+/// any more then. An app that wants the screen for itself takes its frame off or is
+/// exactly the screen, and a game in a window as large has its title bar above it.
+pub fn is_only_large(window: RectI, monitor: RectI) -> bool {
+    let beside = (monitor.left - window.left).max(window.right - monitor.right).max(window.bottom - monitor.bottom);
+    beside >= FRAME_OUTSIDE && monitor.top - window.top <= beside
+}
+
 /// Whether `hwnd` covers the whole monitor it is on.
 pub fn fills_its_screen(hwnd: windows::Win32::Foundation::HWND) -> bool {
+    on_its_screen(hwnd).is_some_and(|(window, monitor)| is_fullscreen(window, monitor, &crate::taskbar::winwatch::class_of(hwnd)))
+}
+
+/// Where `hwnd` is, and the monitor it is on.
+pub fn on_its_screen(hwnd: windows::Win32::Foundation::HWND) -> Option<(RectI, RectI)> {
     use windows::Win32::Foundation::RECT;
     use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
     use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
     let mut r = RECT::default();
     // SAFETY: plain queries; a window that is gone fails them.
     let monitor = unsafe {
-        if GetWindowRect(hwnd, &mut r).is_err() {
-            return false;
-        }
-        info_for(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST))
+        GetWindowRect(hwnd, &mut r).ok()?;
+        info_for(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST))?
     };
-    let window = RectI { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-    monitor.is_some_and(|m| is_fullscreen(window, m.rect, &crate::taskbar::winwatch::class_of(hwnd)))
+    Some((RectI { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, monitor.rect))
 }
 
 /// Whether Windows says a Direct3D game holds the screen exclusively. Such
@@ -306,5 +321,19 @@ mod tests {
         assert!(!is_fullscreen(RectI { bottom: 1040, ..m }, m, "Chrome_WidgetWin_1"));
         let bigger = RectI { left: -8, top: -8, right: 1928, bottom: 1088 };
         assert!(is_fullscreen(bigger, m, "UnrealWindow"));
+    }
+
+    #[test]
+    fn a_framed_window_as_large_as_a_maximised_one_is_only_large() {
+        let m = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
+        assert!(is_only_large(RectI { left: -9, top: -9, right: 1929, bottom: 1089 }, m), "as one goes back from maximised");
+        assert!(is_only_large(RectI { left: -7, top: 0, right: 1927, bottom: 1087 }, m), "made as large as the screen by hand");
+        assert!(is_only_large(RectI { left: 0, top: 0, right: 1938, bottom: 1098 }, m));
+        assert!(!is_only_large(m, m), "exactly the screen: it wants it for itself");
+        assert!(!is_only_large(RectI { left: -1, top: -1, right: 1921, bottom: 1081 }, m), "a game with a thin line round it");
+        assert!(!is_only_large(RectI { left: -8, top: -31, right: 1928, bottom: 1088 }, m), "a game's title bar is above the screen");
+        // The same on a screen that isn't the first one.
+        let second = RectI { left: 1920, top: -200, right: 4480, bottom: 1240 };
+        assert!(is_only_large(RectI { left: 1912, top: -208, right: 4488, bottom: 1248 }, second));
     }
 }

@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. Up to 1.4.2 these are the notes of the original PixelPerch's releases on GitHub. The app shows them in Settings, Data & about, What's new.
 
+# 2.0.5 (2026-12-30)
+
+- **The dock comes over a window that is as large as the screen but not maximised**, as some apps leave it when you make them smaller. It was taken for a game, so the dock was gone and the edge of the screen didn't bring it back, and no message was shown either. Games and films on the whole screen are still left alone
+- **Messages are said once, also when several come together.** Windows' own banner came back for them, though the island had said them all, and then stayed for every message after them
+- **Of several messages at once each can be read on the island**: one shows for two seconds before the next one takes its place, instead of for a blink
+- **Liquid glass is easier to read**: what is behind it is blurred everywhere, in livelier colours that are never too bright or too dark for the words on it, and its edge has a finer light. The slider for its opacity shows what it is set to
+
 # 2.0.4 (2026-12-30)
 
 - **What closes goes back to where it came from.** Start, the panels and menus of the dock, previews and names shrink into their button before they are gone, instead of just fading

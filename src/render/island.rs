@@ -444,17 +444,17 @@ impl IslandVisual {
         let dark = glass::is_dark(t);
         self.rim_light = glass::rim(dark);
         self.rim.light(c, self.rim_light, self.hang)?;
-        self.shadow_dark = shade::strength(dark);
+        self.liquid = liquid::made_with(c, t).map(|l| (l, dark));
+        self.shadow_dark = if self.liquid.is_some() { liquid::shadow(dark) } else { shade::strength(dark) };
         self.tie_shadow()?;
-        self.liquid = liquid::of(t).map(|l| (l, dark));
         self.wear_lens()?;
         let c = &self.dev_compositor;
         match t.backdrop {
-            // At the edge of the screen it is as blurred as at any other edge.
+            // Shoulders match the liquid glass backdrop and tint seamlessly.
             Backdrop::Glass if let Some((l, _)) = self.liquid => {
                 let shades = liquid::shades(t, l);
                 self.tint.SetBrush(&glass::tint(c, shades)?)?;
-                self.shoulders.set_brushes(Some(&glass::behind(c, dark)?), Some(shades))?;
+                self.shoulders.set_brushes(Some(&liquid::behind(c, dark)?), Some(shades))?;
             }
             // The desktop's picture, blurred once, whatever is behind.
             Backdrop::Glass if t.wall && let Some(stage) = &self.stage => {
@@ -1780,6 +1780,85 @@ mod tests {
                 let _ = DestroyWindow(hwnd);
             }
         }
+    }
+
+    /// Liquid and frosted glass over white text, dark text and vivid colour,
+    /// written to NP_SHOTS for visual comparison.
+    #[test]
+    #[ignore = "shows a window and takes a picture of it"]
+    fn live_liquid_glass_on_white_dark_and_colour() {
+        use crate::config::palette;
+        use crate::ui::painter::{TextCache, TextStyle, draw_on};
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let cache = TextCache::default();
+        let (w, h) = (780i32, 180i32);
+        let at = RectI { left: 40, top: 200, right: 40 + w, bottom: 200 + h };
+        let make_win = || unsafe {
+            let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_NOREDIRECTIONBITMAP;
+            let hwnd = CreateWindowExW(ex, w!("Static"), w!("Halong liquid test"), WS_POPUP, at.left, at.top, w, h, None, None, None, None).unwrap();
+            let on = windows::core::BOOL(1);
+            use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
+            let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_HOSTBACKDROPBRUSH, (&raw const on).cast(), size_of_val(&on) as u32);
+            hwnd
+        };
+        let bg_hwnd = make_win();
+        let mut bg = IslandVisual::new(&dev, bg_hwnd).unwrap();
+        bg.resize_content(&dev, w as f32, h as f32).unwrap();
+        bg.set_theme(&solid(Rgba(255, 255, 255, 255))).unwrap();
+        bg.set_shape(Vector2 { x: w as f32, y: h as f32 }, ZERO, 0.0, None, 0.0, false).unwrap();
+        draw_on(bg.content_surface(), &dev.dwrite, &cache, &Theme::default(), 1.0, |p| {
+            // Left: pure white app with sharp dark text.
+            p.round_rect(RectF { x: 0.0, y: 0.0, w: 260.0, h: h as f32 }, 0.0, Rgba(255, 255, 255, 255));
+            for i in 0..9 {
+                p.text("Dark words on a white page, as sharp as they come", RectF { x: 6.0, y: i as f32 * 20.0, w: 250.0, h: 18.0 }, &TextStyle { size: 12.0, color: Rgba(24, 24, 28, 255), ..TextStyle::default() });
+            }
+            // Middle: dark IDE with sharp white text.
+            p.round_rect(RectF { x: 260.0, y: 0.0, w: 260.0, h: h as f32 }, 0.0, Rgba(20, 20, 24, 255));
+            for i in 0..9 {
+                p.text("fn light_words(on: Dark) -> Sharp { as_ever() }", RectF { x: 266.0, y: i as f32 * 20.0, w: 250.0, h: 18.0 }, &TextStyle { size: 12.0, color: Rgba(238, 240, 246, 255), ..TextStyle::default() });
+            }
+            // Right: vivid colourful wallpaper bands.
+            for (i, c) in [Rgba(235, 85, 65, 255), Rgba(245, 185, 45, 255), Rgba(45, 185, 110, 255), Rgba(45, 130, 240, 255), Rgba(175, 80, 225, 255)].into_iter().enumerate() {
+                p.round_rect(RectF { x: 520.0 + i as f32 * 52.0, y: 0.0, w: 52.0, h: h as f32 }, 0.0, c);
+            }
+        })
+        .unwrap();
+        unsafe { SetWindowPos(bg_hwnd, Some(HWND_TOPMOST), at.left, at.top, w, h, SWP_SHOWWINDOW | SWP_NOACTIVATE).unwrap() };
+        wait(200);
+        let dark = palette::glass(true, palette::FALLBACK);
+        let light = palette::glass(false, palette::FALLBACK);
+        let liq = |t: &Theme, strength: f32| Theme { liquid: Some(Liquid { strength, edge: true }), ..t.clone() };
+        let kinds = [
+            ("frosted-dark-62", dark.clone()),
+            ("liquid-dark-30", liq(&dark, 0.30)),
+            ("liquid-dark-50", liq(&dark, 0.50)),
+            ("frosted-light-62", light.clone()),
+            ("liquid-light-30", liq(&light, 0.30)),
+            ("liquid-light-50", liq(&light, 0.50)),
+        ];
+        for (name, theme) in kinds {
+            let hwnd = make_win();
+            let mut v = IslandVisual::new(&dev, hwnd).unwrap();
+            v.resize_content(&dev, w as f32, h as f32).unwrap();
+            v.set_theme(&theme).unwrap();
+            v.set_shape(Vector2 { x: 700.0, y: 120.0 }, Vector2 { x: 40.0, y: 30.0 }, 28.0, None, 0.0, false).unwrap();
+            draw_on(v.content_surface(), &dev.dwrite, &cache, &theme, 1.0, |p| {
+                p.round_rect(RectF { x: 64.0, y: 48.0, w: 652.0, h: 84.0 }, 16.0, theme.card());
+                p.text(name, RectF { x: 84.0, y: 56.0, w: 240.0, h: 24.0 }, &TextStyle { size: 16.0, weight: 600, color: theme.text, ..TextStyle::default() });
+                p.text("Quiet words · 40% CPU · 12.4 GB", RectF { x: 84.0, y: 84.0, w: 610.0, h: 20.0 }, &TextStyle { size: 13.0, color: theme.dim(), ..TextStyle::default() });
+                p.text("The quietest words, over white, dark and coloured windows", RectF { x: 84.0, y: 106.0, w: 610.0, h: 18.0 }, &TextStyle { size: 12.0, color: theme.faint(), ..TextStyle::default() });
+            })
+            .unwrap();
+            unsafe { SetWindowPos(hwnd, Some(HWND_TOPMOST), at.left, at.top, w, h, SWP_SHOWWINDOW | SWP_NOACTIVATE).unwrap() };
+            wait(450);
+            let shot = crate::tools::capture::grab(at).unwrap();
+            if let Some(dir) = std::env::var_os("NP_SHOTS") {
+                std::fs::write(std::path::Path::new(&dir).join(format!("scene-{name}-{w}x{h}.bgra")), &shot.px).unwrap();
+            }
+            unsafe { let _ = DestroyWindow(hwnd); }
+        }
+        unsafe { let _ = DestroyWindow(bg_hwnd); }
     }
 
     /// How much darker it gets again on the way out of dark glass over a white window,

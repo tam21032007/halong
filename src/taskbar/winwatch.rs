@@ -492,7 +492,8 @@ pub fn start_is_open() -> bool {
 }
 
 /// Whether `front` is a fullscreen app covering its monitor (a maximised window
-/// with a title bar is an ordinary window, not fullscreen).
+/// with a title bar is an ordinary window, not fullscreen, and so is one that is
+/// only as large).
 pub fn is_fullscreen_window(front: HWND) -> bool {
     if front.is_invalid() {
         return false;
@@ -500,7 +501,8 @@ pub fn is_fullscreen_window(front: HWND) -> bool {
     // Maximised, an ordinary window can be as large as the screen too; one
     // without a title bar is a fullscreen app all the same.
     let titled = unsafe { GetWindowLongPtrW(front, GWL_STYLE) } as u32 & WS_CAPTION.0 == WS_CAPTION.0;
-    let ordinary = unsafe { IsZoomed(front) }.as_bool() && titled;
+    let large = || crate::monitors::on_its_screen(front).is_some_and(|(window, screen)| crate::monitors::is_only_large(window, screen));
+    let ordinary = titled && (unsafe { IsZoomed(front) }.as_bool() || large());
     !ordinary && crate::monitors::fills_its_screen(front)
 }
 
