@@ -562,6 +562,7 @@ impl App {
                 Job::Search if has(PanelId::Search) => self.cfg.current.search.key,
                 Job::Screenshot if has(PanelId::Tools) => self.cfg.current.screenshots.key,
                 Job::ToggleIsland => self.cfg.current.island.key,
+                Job::AllWindows => self.cfg.current.general.all_windows_key,
                 _ => Default::default(),
             };
             if !self.hotkeys.set(hwnd, job, key) {

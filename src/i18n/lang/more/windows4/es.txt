@@ -1,0 +1,7 @@
+Ctrl+Alt+W	Ctrl+Alt+W
+Ctrl+Shift+Alt+W	Ctrl+Mayús+Alt+W
+All windows key	Tecla de todas las ventanas
+Shows every open window at once, to pick one	Muestra todas las ventanas abiertas a la vez, para elegir una
+All windows at once	Todas las ventanas a la vez
+Three fingers up on the touchpad	Tres dedos hacia arriba en el panel táctil
+Give this swipe the key above, in the touchpad settings of Windows	Asigna a este gesto la tecla de arriba, en la configuración del panel táctil de Windows

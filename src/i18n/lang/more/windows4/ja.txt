@@ -1,0 +1,7 @@
+Ctrl+Alt+W	Ctrl+Alt+W
+Ctrl+Shift+Alt+W	Ctrl+Shift+Alt+W
+All windows key	すべてのウィンドウのキー
+Shows every open window at once, to pick one	開いているウィンドウを一度にすべて表示して選べます
+All windows at once	すべてのウィンドウを一度に表示
+Three fingers up on the touchpad	タッチパッドで 3 本指を上へ
+Give this swipe the key above, in the touchpad settings of Windows	Windows のタッチパッド設定で、このスワイプに上のキーを割り当てます

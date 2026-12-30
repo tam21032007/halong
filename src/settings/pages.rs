@@ -20,6 +20,7 @@ use crate::panels::PanelId;
 
 const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
 const SHOT_KEYS: &[(&str, &str)] = &[("ctrl+printscreen", k!("Ctrl+Print Screen")), ("ctrl+shift+s", k!("Ctrl+Shift+S")), ("off", k!("Off"))];
+const WINDOWS_KEYS: &[(&str, &str)] = &[("ctrl+alt+w", k!("Ctrl+Alt+W")), ("ctrl+shift+alt+w", k!("Ctrl+Shift+Alt+W")), ("off", k!("Off"))];
 const ISLAND_KEYS: &[(&str, &str)] = &[("alt+`", k!("Alt+`")), ("ctrl+shift+space", k!("Ctrl+Shift+Space")), ("off", k!("Off"))];
 
 /// Every page there is, in the order they stand at the side.
@@ -594,6 +595,15 @@ fn shortcuts() -> Vec<Row> {
         row("Win+T", k!("Along the apps on the dock, with the arrow keys and Enter"), toggle("keys", "apps", |c| c.keys.apps)).only(dock),
         row(k!("Open island key"), k!("Opens or closes the island from any app"), choice("island", "key", ISLAND_KEYS, |c| chosen_key(ISLAND_KEYS, c.island.key))).under(k!("Keys of its own")),
         row(k!("Search key"), k!("Opens the Search tab from any app"), choice("search", "key", SEARCH_KEYS, |c| chosen_key(SEARCH_KEYS, c.search.key))),
+        row(k!("All windows key"), k!("Shows every open window at once, to pick one"), choice("general", "all_windows_key", WINDOWS_KEYS, |c| chosen_key(WINDOWS_KEYS, c.general.all_windows_key))),
+        // Nobody gets in front of Windows' own view (`switcher`), so Windows has to
+        // press our key.
+        row(
+            k!("Three fingers up on the touchpad"),
+            k!("Give this swipe the key above, in the touchpad settings of Windows"),
+            Control::Button { words: k!("Open settings"), does: Does::Open("ms-settings:devices-touchpad") },
+        )
+        .only(|c| crate::winver::is_11() && !c.general.all_windows_key.is("off")),
         row(k!("Screenshot key"), k!("Pick an area or a window, from any app"), choice("screenshots", "key", SHOT_KEYS, |c| chosen_key(SHOT_KEYS, c.screenshots.key))),
         caps(k!("Start and search"), |_| "Win".into(), start).under(k!("All shortcuts")),
         caps(k!("Open or switch to an app on the dock"), |_| "Win + 1…9".into(), dock),
@@ -606,6 +616,7 @@ fn shortcuts() -> Vec<Row> {
         caps(k!("Sound"), |_| "Win + Ctrl + V".into(), |c| c.keys.sound),
         caps(k!("Settings"), |_| "Win + ,".into(), |c| c.keys.settings),
         caps(k!("Switch windows"), |_| "Alt + Tab".into(), |c| c.general.alt_tab == Opens::Own),
+        caps(k!("All windows at once"), |c| spaced(&c.general.all_windows_key.to_string()), |c| !c.general.all_windows_key.is("off")),
         caps(k!("Open island"), |c| spaced(&c.island.key.to_string()), |c| !c.island.key.is("off")),
         caps(k!("Search"), |c| spaced(&c.search.key.to_string()), |c| !c.search.key.is("off")),
         caps(k!("Screenshot"), |c| spaced(&c.screenshots.key.to_string()), |c| !c.screenshots.key.is("off")),

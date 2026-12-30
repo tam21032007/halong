@@ -2,20 +2,27 @@
 //! cards with live pictures and glide past, the chosen one large in the middle
 //! and lit in its app's colour; when Alt is let go its picture flies to where
 //! the window is. Typing leaves the windows that fit (`filter`), a digit jumps
-//! to one, Enter chooses. Off until chosen in Settings.
+//! to one, Enter chooses.
+//!
+//! A key of its own shows all windows at once instead (`grid`), and three fingers
+//! up on a touchpad where Windows was told to press that key for them. That has
+//! the keyboard, and stays until a window is chosen. (To take the place of
+//! Windows' Task View once it has opened doesn't do: nobody gets in front of it,
+//! and it is seen for half a second however soon it is closed.)
 //!
 //! `keys` takes the keys on a thread of its own and tells a hidden window of
 //! ours. The windows are shown on a second one over the screen (`show`), made
 //! anew each time. Where everything is at any moment says `scene`, once for
 //! each frame of the screen while something moves; the cards are pieces the
 //! compositor puts there (`face`), and Windows itself draws the live pictures
-//! (DWM thumbnails) over them. It never takes the focus.
+//! (DWM thumbnails) over them.
 
 mod carousel;
 mod face;
 #[cfg(test)]
 mod film;
 mod filter;
+mod grid;
 mod keys;
 mod places;
 mod scene;
@@ -32,10 +39,10 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Input::KeyboardAndMouse::{VK_BACK, VK_MENU};
+use windows::Win32::UI::Input::KeyboardAndMouse::{VIRTUAL_KEY, VK_BACK, VK_DELETE, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_MENU, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_TAB, VK_UP};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_MESSAGE, IDC_ARROW, IsWindowVisible, KillTimer, LoadCursorW, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SetTimer, WINDOW_EX_STYLE, WM_LBUTTONUP,
-    WM_MBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEWHEEL, WM_SYSCHAR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER, WNDCLASSEXW, WS_POPUP,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_MESSAGE, IDC_ARROW, IsWindowVisible, KillTimer, LoadCursorW, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SetTimer, WINDOW_EX_STYLE, WM_CHAR, WM_KEYDOWN, WM_LBUTTONUP,
+    WM_MBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_SYSCHAR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER, WNDCLASSEXW, WS_POPUP,
 };
 use windows::core::{PCWSTR, w};
 
@@ -71,6 +78,11 @@ const REST_AFTER_MS: u32 = 8_000;
 /// Windows moves a window that comes back from being minimised by itself for
 /// about so long: its picture stays before that.
 const RESTORE: Duration = Duration::from_millis(250);
+/// All windows are in front within this, or never: Windows can refuse it.
+const SETTLES: Duration = Duration::from_millis(500);
+/// The pointer chooses a window once it was moved this far (DIP): it lies on one
+/// as they open.
+const MEANT: f32 = 3.0;
 const ICON_PX: i32 = 64;
 
 /// What was read of an app, by its icon's source.
@@ -126,12 +138,16 @@ struct Switcher {
     scene: Scene,
     show: Option<Show>,
     leaving: Option<Leaving>,
+    /// It is all windows at once, not Alt+Tab, and since when.
+    all: Option<Instant>,
+    /// Where the pointer was then, until it is moved.
+    pointer: Option<(f32, f32)>,
     /// Turned at the wheel, but not a whole notch yet.
     wheel: i32,
     /// How often its memory is still to be given back.
     rests_left: u32,
-    /// The administrator's window that ours came in front of, by the way of
-    /// Windows' own Alt+Tab: it has the keyboard again if nothing is chosen.
+    /// The window that ours came in front of, by the way of Windows' own
+    /// Alt+Tab: it has the keyboard again if nothing is chosen.
     before: Option<isize>,
     /// Whether a window keeps its keys from us.
     keeps_keys: fn(isize) -> bool,
@@ -153,11 +169,13 @@ thread_local! {
 
 /// Starts, changes or stops it to match the settings.
 pub fn sync(cfg: &Config, dev: &RenderDevice) {
-    let on = cfg.general.alt_tab == Opens::Own && !crate::trial::on();
+    let alt_tab = cfg.general.alt_tab == Opens::Own;
+    let on = (alt_tab || !cfg.general.all_windows_key.is("off")) && !crate::trial::on();
     let done = SWITCHER.with(|s| {
         let Ok(mut s) = s.try_borrow_mut() else { return false };
         match (s.as_mut(), on) {
             (Some(now), true) => {
+                now.take_alt_tab(alt_tab);
                 now.dev = dev.clone();
                 now.theme = cfg.active_theme().clone();
                 // Its pictures belong to the device they were made with.
@@ -165,6 +183,7 @@ pub fn sync(cfg: &Config, dev: &RenderDevice) {
             }
             (None, true) => {
                 *s = Switcher::start(cfg, dev).inspect_err(|e| log::debug(&format!("alt+tab: {e}"))).ok();
+                s.iter_mut().for_each(|s| s.take_alt_tab(alt_tab));
             }
             (_, false) => *s = None,
         }
@@ -173,6 +192,15 @@ pub fn sync(cfg: &Config, dev: &RenderDevice) {
     if !done {
         log::debug("alt+tab: busy as the settings changed");
     }
+}
+
+/// The key for all windows at once was pressed: they come, or go again.
+pub fn all_windows() {
+    SWITCHER.with(|s| {
+        if let Ok(mut s) = s.try_borrow_mut() {
+            s.iter_mut().for_each(Switcher::show_all);
+        }
+    });
 }
 
 /// Ends it, before the app does: what it holds can't be given back once
@@ -209,7 +237,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     if matches!(msg, WM_SYSKEYDOWN | WM_SYSKEYUP | WM_SYSCHAR) {
         return LRESULT(0);
     }
-    let ours = matches!(msg, WM_APP_SWITCH | WM_APP_FRAME | WM_TIMER | WM_LBUTTONUP | WM_MBUTTONUP | WM_MOUSEWHEEL);
+    let ours = matches!(msg, WM_APP_SWITCH | WM_APP_FRAME | WM_TIMER | WM_LBUTTONUP | WM_MBUTTONUP | WM_MOUSEMOVE | WM_MOUSEWHEEL | WM_KEYDOWN | WM_CHAR);
     if ours {
         let done = SWITCHER.with(|s| match s.try_borrow_mut() {
             Ok(mut s) => {
@@ -290,7 +318,7 @@ impl Switcher {
             GetModuleHandleW(None).and_then(|m| CreateWindowExW(WINDOW_EX_STYLE(0), CLASS, w!("Halong Alt+Tab"), WS_POPUP, 0, 0, 0, 0, Some(HWND_MESSAGE), None, Some(m.into()), None))
         }
         .map_err(|e| e.to_string())?;
-        let mut s = Switcher {
+        let s = Switcher {
             keys: None,
             inbox,
             dev: dev.clone(),
@@ -304,13 +332,23 @@ impl Switcher {
             scene: nobody(),
             show: None,
             leaving: None,
+            all: None,
+            pointer: None,
             wheel: 0,
             rests_left: 0,
             before: None,
             keeps_keys: winwatch::is_administrators,
         };
-        s.keys = Some(Keys::start(inbox)?);
         Ok(s)
+    }
+
+    /// Alt+Tab is ours from now on, or Windows' own.
+    fn take_alt_tab(&mut self, ours: bool) {
+        if !ours {
+            self.keys = None;
+        } else if self.keys.is_none() {
+            self.keys = Keys::start(self.inbox).inspect_err(|e| log::debug(e)).ok();
+        }
     }
 
     fn on_message(&mut self, hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) {
@@ -341,7 +379,16 @@ impl Switcher {
                 }
             }
             WM_TIMER if wp.0 == TIMER_WATCH => {
-                if !keys::is_down(VK_MENU) {
+                if let Some(since) = self.all {
+                    let Some(hwnd) = self.show.as_ref().map(|s| s.hwnd) else { return self.leave() };
+                    if since.elapsed() < SETTLES {
+                        winwatch::come_to_front(hwnd);
+                    } else if winwatch::foreground() != Some(hwnd.0 as isize) {
+                        // Something else was opened: that stays in front.
+                        self.before = None;
+                        return self.leave();
+                    }
+                } else if !keys::is_down(VK_MENU) {
                     return self.finish();
                 }
                 if let Some(s) = self.show.as_ref().filter(|_| self.before.is_some() && keys::windows_own_in_front()) {
@@ -355,6 +402,15 @@ impl Switcher {
             }
             // Already chosen: the wheel may still be turning.
             _ if self.list.is_empty() => {}
+            // In Alt+Tab the hook has them.
+            WM_KEYDOWN if self.all.is_some() => self.on_own_key(VIRTUAL_KEY(wp.0 as u16)),
+            WM_CHAR if self.all.is_some() => {
+                let c = char::from_u32(wp.0 as u32).filter(|c| !c.is_control());
+                if typed(&mut self.typed, wp.0 == usize::from(VK_BACK.0), || c) {
+                    self.refit();
+                }
+            }
+            WM_MOUSEMOVE if self.all.is_some() => self.on_pointer((f32::from(lp.0 as u16 as i16), f32::from((lp.0 >> 16) as u16 as i16))),
             WM_LBUTTONUP | WM_MBUTTONUP => {
                 let at = (f32::from(lp.0 as u16 as i16), f32::from((lp.0 >> 16) as u16 as i16));
                 self.on_click(at, msg == WM_MBUTTONUP);
@@ -395,6 +451,84 @@ impl Switcher {
         }
     }
 
+    /// A key while all windows show: they have the keyboard.
+    fn on_own_key(&mut self, vk: VIRTUAL_KEY) {
+        let on = if crate::i18n::rtl() { -1 } else { 1 };
+        match vk {
+            VK_TAB => self.go(if keys::is_down(VK_SHIFT) { -1 } else { 1 }),
+            VK_RIGHT => self.go(on),
+            VK_LEFT => self.go(-on),
+            VK_UP | VK_DOWN => {
+                let now = self.now();
+                self.scene.go_over(vk == VK_DOWN, now);
+                self.beat();
+                self.say_chosen();
+            }
+            VK_RETURN => self.finish(),
+            VK_DELETE => self.close(self.scene.line.chosen()),
+            VK_ESCAPE if !self.typed.is_empty() => {
+                self.typed.clear();
+                self.refit();
+            }
+            VK_ESCAPE => self.leave(),
+            _ => {}
+        }
+    }
+
+    /// The pointer is there (px), over all windows: the one under it is chosen.
+    fn on_pointer(&mut self, at: (f32, f32)) {
+        let was = *self.pointer.get_or_insert(at);
+        let k = self.show.as_ref().map_or(1.0, |s| s.monitor.scale);
+        if (at.0 - was.0).hypot(at.1 - was.1) < MEANT * k {
+            return;
+        }
+        // Far from everywhere: it counts from now on, wherever it is.
+        self.pointer = Some((f32::MAX, 0.0));
+        let Some(w) = self.under(at).map(|c| c.window) else { return };
+        let place = self.scene.line.order().iter().position(|o| *o == w);
+        if let Some(place) = place.filter(|p| *p != self.scene.line.at()) {
+            let now = self.now();
+            self.scene.go_to(place, now);
+            self.beat();
+            self.say_chosen();
+        }
+    }
+
+    /// The card at a point of the window (px).
+    fn under(&self, at: (f32, f32)) -> Option<scene::Seen> {
+        let s = self.show.as_ref()?;
+        let (at, now) = (s.on_screen(at), s.now());
+        self.scene.moment(now).cards.into_iter().rev().find(|c| c.card.rect.contains(at.0, at.1))
+    }
+
+    /// All windows at once; the second time they go back.
+    fn show_all(&mut self) {
+        if self.all.is_some() {
+            return self.leave();
+        }
+        if !self.list.is_empty() || self.show.is_some() {
+            return;
+        }
+        // Something without a card can be in front: a panel of ours, or a small
+        // window that is always on top. The first card is what lies under it.
+        let tasks = winwatch::enum_tasks();
+        let now = winwatch::foreground().filter(|h| !winwatch::is_this_program(*h));
+        let front = now.filter(|h| tasks.iter().any(|t| t.hwnd == *h)).or_else(|| winwatch::topmost_task(&tasks, self.keeps_keys));
+        self.begin(0, front);
+        self.stop_timer(TIMER_SHOW);
+        if self.list.is_empty() {
+            return;
+        }
+        (self.all, self.pointer) = (Some(Instant::now()), None);
+        self.open();
+        let Some(hwnd) = self.show.as_ref().map(|s| s.hwnd) else {
+            self.end();
+            return;
+        };
+        self.before = now.or(front);
+        winwatch::come_to_front(hwnd);
+    }
+
     /// What time it is for all that moves.
     fn now(&self) -> Instant {
         self.show.as_ref().map_or_else(Instant::now, Show::now)
@@ -403,22 +537,24 @@ impl Switcher {
     /// `by` windows further, or back.
     fn go(&mut self, by: i32) {
         let now = self.now();
-        self.scene.line.go(by, now);
+        self.scene.go(by, now);
         self.beat();
         self.say_chosen();
     }
 
-    /// Windows' own Alt+Tab has opened over an administrator's window, which
-    /// keeps its keys from us. Once ours is in front that one goes, without
-    /// changing windows, and the keys come here.
+    /// Windows' own Alt+Tab has opened, as the keys didn't get here: over an
+    /// administrator's window, or because our hook was deaf. Once ours is in
+    /// front that one goes, without changing windows, and the keys come here.
     fn take_over(&mut self, by: i32) {
         if !self.list.is_empty() || self.show.is_some() {
             return;
         }
-        // Opened over any other window it was asked for in a way we leave to
-        // Windows: by another program's keys, say.
         let keeps = self.keeps_keys;
-        let Some(front) = winwatch::topmost_task(&winwatch::enum_tasks(), keeps).filter(|h| keeps(*h)) else { return };
+        let Some(front) = winwatch::topmost_task(&winwatch::enum_tasks(), keeps) else { return };
+        if !keeps(front) {
+            log::debug("alt+tab: the keys were missed");
+            crate::taskbar::numkeys::renew();
+        }
         self.begin(by, Some(front));
         self.stop_timer(TIMER_SHOW);
         if !self.list.is_empty() {
@@ -473,11 +609,13 @@ impl Switcher {
 
     /// The windows come on screen.
     fn open(&mut self) {
-        let front = winwatch::foreground().map(|h| unsafe { MonitorFromWindow(HWND(h as *mut _), MONITOR_DEFAULTTONEAREST) });
+        // All windows show where the pointer is.
+        let front = winwatch::foreground().filter(|_| self.all.is_none()).map(|h| unsafe { MonitorFromWindow(HWND(h as *mut _), MONITOR_DEFAULTTONEAREST) });
         let Some(monitor) = front.and_then(monitors::info_for).or_else(monitors::cursor_monitor) else { return };
         match Show::new(&self.dev, &self.theme, monitor, &self.list) {
             Ok(s) => {
-                self.scene.open(s.screen(), crate::i18n::rtl(), s.windows(&self.list), s.now());
+                let (screen, rtl, windows, now) = (s.screen(), crate::i18n::rtl(), s.windows(&self.list), s.now());
+                if self.all.is_some() { self.scene.open_all(screen, rtl, windows, now) } else { self.scene.open(screen, rtl, windows, now) }
                 self.show = Some(s);
                 self.rests_left = RESTS;
                 self.rest_in(REST_AFTER_MS);
@@ -628,7 +766,7 @@ impl Switcher {
         {
             if n < self.scene.line.len() {
                 let now = self.now();
-                self.scene.line.go_to(n, now);
+                self.scene.go_to(n, now);
                 self.finish();
             }
             return;
@@ -655,7 +793,7 @@ impl Switcher {
     fn line_up(&mut self, order: Vec<usize>, at: usize, closed: &[usize]) {
         let (now, typed, none) = (self.now(), !self.typed.is_empty(), order.is_empty());
         // The digits that jump are on the cards only while they do.
-        self.scene.line.reorder(order, at, !typed, closed, now);
+        self.scene.reorder(order, at, !typed, closed, now);
         self.scene.typing(typed, none, now);
         self.write_words();
         self.beat();
@@ -730,6 +868,7 @@ impl Switcher {
     fn end(&mut self) -> Scene {
         self.stop_timer(TIMER_SHOW);
         self.stop_timer(TIMER_WATCH);
+        self.all = None;
         self.list.clear();
         self.typed.clear();
         std::mem::replace(&mut self.scene, nobody())
@@ -753,14 +892,15 @@ impl Switcher {
 
     fn on_click(&mut self, at: (f32, f32), middle: bool) {
         let Some(s) = &self.show else { return };
-        let (at, now) = (s.on_screen(at), s.now());
-        let hit = self.scene.moment(now).cards.into_iter().rev().find(|c| c.card.rect.contains(at.0, at.1)).map(|c| c.window);
+        let (on, now) = (s.on_screen(at), s.now());
+        let hit = self.under(at);
+        let closes = |c: &scene::Seen| middle || self.scene.is_grid() && face::close_place(c.card.rect).contains(on.0, on.1);
         match hit {
-            Some(w) if middle => self.close(Some(w)),
-            Some(w) => {
+            Some(c) if closes(&c) => self.close(Some(c.window)),
+            Some(scene::Seen { window: w, .. }) => {
                 // One that is just closing is nowhere any more.
                 if let Some(at) = self.scene.line.order().iter().position(|o| *o == w) {
-                    self.scene.line.go_to(at, now);
+                    self.scene.go_to(at, now);
                     self.finish();
                 }
             }
@@ -923,74 +1063,198 @@ mod tests {
         SWITCHER.with(|s| *s.borrow_mut() = None);
     }
 
-    /// Alt+Tab as from Task Manager: our hook gets no key that a program
-    /// sends, as it gets none of an administrator's window, so Windows' own
-    /// opens. Ours must take its place, and the window in front must be the
-    /// same at the end. Run: cargo test live_ours_takes -- --ignored --nocapture
+    /// Another program presses a key, or lets it go.
+    fn press(k: windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY, up: bool) {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput};
+        let ki = KEYBDINPUT { wVk: k, dwFlags: if up { KEYEVENTF_KEYUP } else { Default::default() }, ..Default::default() };
+        unsafe { SendInput(&[INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki } }], size_of::<INPUT>() as i32) };
+    }
+
+    /// Reads the messages for so long, or until it is `done`: how long that was (ms).
+    fn pump(ms: u64, done: &dyn Fn() -> bool) -> u128 {
+        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, MSG, PM_REMOVE, PeekMessageW};
+        let since = Instant::now();
+        let mut m = MSG::default();
+        while since.elapsed().as_millis() < u128::from(ms) && !done() {
+            while unsafe { PeekMessageW(&mut m, None, 0, 0, PM_REMOVE) }.as_bool() {
+                unsafe { DispatchMessageW(&m) };
+            }
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        since.elapsed().as_millis()
+    }
+
+    fn never() -> bool {
+        false
+    }
+
+    /// The same with Alt let go at once, there and back: whoever changes windows,
+    /// Windows or we, does it once. Run: cargo test live_a_quick -- --ignored --nocapture
+    #[test]
+    #[ignore = "goes to another window and back a few times, and presses keys"]
+    fn live_a_quick_alt_tab_with_a_deaf_hook_changes_windows_once() {
+        use windows::Win32::UI::Input::KeyboardAndMouse::VK_TAB;
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let front = winwatch::foreground();
+        if front.is_none_or(winwatch::is_administrators) {
+            return println!("not now: no key of ours reaches the window in front");
+        }
+        let mut wrong = 0;
+        for held in [0, 25, 60, 110, 180, 260] {
+            let first = winwatch::foreground();
+            let mut list: Vec<Listed> = winwatch::enum_tasks().into_iter().map(|t| Listed { hwnd: t.hwnd, title: String::new(), icon: String::new(), depth: 0, gone: false }).collect();
+            assert!(front_first(&mut list, first) && list.len() > 1, "it needs two windows");
+            let mut s = Switcher::start(&Config::default(), &dev).unwrap();
+            s.take_alt_tab(true);
+            s.keys.as_ref().unwrap().lose();
+            SWITCHER.with(|w| *w.borrow_mut() = Some(s));
+            pump(60, &never);
+            press(VK_MENU, false);
+            press(VK_TAB, false);
+            press(VK_TAB, true);
+            pump(held, &never);
+            press(VK_MENU, true);
+            pump(900, &never);
+            let there = winwatch::foreground();
+            SWITCHER.with(|w| *w.borrow_mut() = None);
+            let at = list.iter().position(|l| Some(l.hwnd) == there);
+            println!("administrator: no. Alt held {held} ms: window number {at:?} came");
+            wrong += usize::from(at != Some(1));
+        }
+        if winwatch::foreground() != front {
+            winwatch::activate(front.unwrap());
+        }
+        assert_eq!(wrong, 0);
+    }
+
+    /// All windows open as with their key: an arrow chooses, Esc leaves everything
+    /// as it was, and the key does too. With NP_SHOTS set it keeps pictures of the screen too small to read.
+    /// Run: cargo test live_all_windows -- --ignored --nocapture
+    #[test]
+    #[ignore = "shows all windows on screen for a while, and presses keys"]
+    fn live_all_windows_come_and_go() {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RIGHT};
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let front = winwatch::foreground();
+        if front.is_none_or(winwatch::is_administrators) {
+            return println!("not now: no key of ours reaches the window in front");
+        }
+        let s = Switcher::start(&Config::default(), &dev).unwrap();
+        SWITCHER.with(|w| *w.borrow_mut() = Some(s));
+        let ours = || SWITCHER.with(|w| w.borrow().as_ref().and_then(|s| Some(s.show.as_ref().or(s.leaving.as_ref().map(|l| &l.show))?.hwnd.0 as isize)));
+        let chosen = || SWITCHER.with(|w| w.borrow().as_ref().map(|s| (s.list.len(), s.scene.line.at(), s.all.is_some()))).unwrap();
+        println!("the window in front has a card: {}", winwatch::enum_tasks().iter().any(|t| Some(t.hwnd) == front));
+        let shots = std::env::var_os("NP_SHOTS");
+        let shoot = |name: String| {
+            const EACH: usize = 8;
+            let (Some(dir), Some(m)) = (&shots, monitors::cursor_monitor()) else { return };
+            let shot = crate::tools::capture::grab(m.rect).unwrap();
+            let (w, h) = (m.rect.width() as usize, m.rect.height() as usize);
+            let small: Vec<u8> = (0..h / EACH).flat_map(|y| (0..w / EACH).flat_map(move |x| (0..4).map(move |k| (y * EACH * w + x * EACH) * 4 + k))).map(|i| shot.px[i]).collect();
+            std::fs::write(std::path::Path::new(dir).join(format!("{name}-{}x{}.raw", w / EACH, h / EACH)), small).unwrap();
+        };
+        for round in 0..2 {
+            let since = Instant::now();
+            all_windows();
+            let opened = since.elapsed().as_millis();
+            let mut n = 0;
+            // What is seen until ours is there alone.
+            while round == 0 && shots.is_some() && since.elapsed().as_millis() < 1100 {
+                shoot(format!("all-{n:02}-{:04}ms", since.elapsed().as_millis()));
+                n += 1;
+                pump(1, &never);
+            }
+            let took = opened + pump(1500, &|| ours().is_some() && winwatch::foreground() == ours());
+            pump(700, &never);
+            let there = (ours().is_some(), winwatch::foreground() == ours());
+            let first = chosen();
+            press(VK_RIGHT, false);
+            press(VK_RIGHT, true);
+            pump(400, &never);
+            let second = chosen();
+            shoot(format!("all-rest-{round}"));
+            if round == 0 {
+                press(VK_ESCAPE, false);
+                press(VK_ESCAPE, true);
+            } else {
+                all_windows();
+            }
+            let gone = pump(1500, &|| ours().is_none());
+            pump(500, &never);
+            let after = winwatch::foreground();
+            println!("round {round}: drawn after {opened} ms, in front after {took} ms; there later: {there:?}; {first:?}, after Right {second:?}; gone {gone} ms after Esc; the same window in front: {}", after == front);
+            if after != front {
+                winwatch::activate(front.unwrap());
+                pump(300, &never);
+            }
+            assert!(there == (true, true) && first.2 && after == front);
+            assert!(first.0 < 2 || second.1 == 1);
+        }
+        SWITCHER.with(|w| *w.borrow_mut() = None);
+    }
+
+    /// Alt+Tab with a hook that Windows took away, over a window as any other and
+    /// over one that counts as an administrator's: Windows' own opens. Ours must
+    /// take its place and hear the next Tab again, and the window in front must be
+    /// the same at the end. Run: cargo test live_ours_takes -- --ignored --nocapture
     #[test]
     #[ignore = "shows Alt+Tab on screen for a while, and presses keys"]
     fn live_ours_takes_the_place_of_windows_own() {
-        use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_TAB};
-        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, MSG, PM_REMOVE, PeekMessageW};
+        use windows::Win32::UI::Input::KeyboardAndMouse::VK_TAB;
         let _queue = crate::ui_thread().unwrap();
         let dev = RenderDevice::new().unwrap();
-        let mut s = Switcher::start(&Config::default(), &dev).unwrap();
-        // The window in front now counts as an administrator's.
         static FRONT: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
         let front = winwatch::foreground();
         FRONT.store(front.unwrap_or_default(), Ordering::Relaxed);
         if front.is_none_or(winwatch::is_administrators) {
             return println!("not now: no key of ours reaches the window in front");
         }
-        s.keeps_keys = |h| h == FRONT.load(Ordering::Relaxed);
-        SWITCHER.with(|w| *w.borrow_mut() = Some(s));
-        let press = |k: VIRTUAL_KEY, up: bool| unsafe {
-            let ki = KEYBDINPUT { wVk: k, dwFlags: if up { KEYEVENTF_KEYUP } else { Default::default() }, ..Default::default() };
-            SendInput(&[INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki } }], size_of::<INPUT>() as i32);
-        };
-        let pump = |ms: u64, done: &dyn Fn() -> bool| {
-            let since = Instant::now();
-            let mut m = MSG::default();
-            while since.elapsed().as_millis() < u128::from(ms) && !done() {
-                while unsafe { PeekMessageW(&mut m, None, 0, 0, PM_REMOVE) }.as_bool() {
-                    unsafe { DispatchMessageW(&m) };
-                }
-                std::thread::sleep(std::time::Duration::from_millis(1));
+        for administrators in [false, true] {
+            let mut s = Switcher::start(&Config::default(), &dev).unwrap();
+            s.take_alt_tab(true);
+            s.keeps_keys = if administrators { |h| h == FRONT.load(Ordering::Relaxed) } else { |_| false };
+            s.keys.as_ref().unwrap().lose();
+            SWITCHER.with(|w| *w.borrow_mut() = Some(s));
+            let ours = || SWITCHER.with(|w| w.borrow().as_ref().and_then(|s| Some(s.show.as_ref().or(s.leaving.as_ref().map(|l| &l.show))?.hwnd.0 as isize)));
+            press(VK_MENU, false);
+            pump(30, &never);
+            press(VK_TAB, false);
+            press(VK_TAB, true);
+            let took = pump(900, &|| ours().is_some() && winwatch::foreground() == ours());
+            let (shows, in_front) = (ours().is_some(), winwatch::foreground() == ours());
+            let (list, chosen) = SWITCHER.with(|w| w.borrow().as_ref().map(|s| (s.list.len(), s.scene.line.at())).unwrap());
+            pump(500, &never);
+            let still = ours().is_some() && winwatch::foreground() == ours();
+            press(VK_TAB, false);
+            press(VK_TAB, true);
+            pump(300, &never);
+            let next = SWITCHER.with(|w| w.borrow().as_ref().map(|s| s.scene.line.at())).unwrap();
+            // Back to the window it began in (the mouse may have turned it
+            // meanwhile), and Alt is let go.
+            SWITCHER.with(|w| {
+                let mut w = w.borrow_mut();
+                let s = w.as_mut().unwrap();
+                let now = s.now();
+                s.scene.go_to(0, now);
+                s.beat();
+            });
+            press(VK_MENU, true);
+            let gone = pump(1200, &|| ours().is_none());
+            // Windows' own can come late, and must not change windows then.
+            pump(1500, &never);
+            let after = winwatch::foreground();
+            SWITCHER.with(|w| *w.borrow_mut() = None);
+            println!("an administrator's: {administrators}. Ours shows: {shows}, in front after {took} ms: {in_front}, half a second later: {still}; {list} windows, number {chosen} chosen, {next} after one more Tab; gone {gone} ms after Alt");
+            println!("the same window is in front again: {}", after == front);
+            if after != front {
+                winwatch::activate(front.unwrap());
             }
-            since.elapsed().as_millis()
-        };
-        let never = || false;
-        let ours = || SWITCHER.with(|w| w.borrow().as_ref().and_then(|s| Some(s.show.as_ref().or(s.leaving.as_ref().map(|l| &l.show))?.hwnd.0 as isize)));
-        press(VK_MENU, false);
-        pump(30, &never);
-        press(VK_TAB, false);
-        press(VK_TAB, true);
-        let took = pump(900, &|| ours().is_some() && winwatch::foreground() == ours());
-        let (shows, in_front) = (ours().is_some(), winwatch::foreground() == ours());
-        let (list, chosen) = SWITCHER.with(|w| w.borrow().as_ref().map(|s| (s.list.len(), s.scene.line.at())).unwrap());
-        pump(500, &never);
-        let still = ours().is_some() && winwatch::foreground() == ours();
-        // Back to the window it began in (the mouse may have turned it
-        // meanwhile), and Alt is let go.
-        SWITCHER.with(|w| {
-            let mut w = w.borrow_mut();
-            let s = w.as_mut().unwrap();
-            let now = s.now();
-            s.scene.line.go_to(0, now);
-            s.beat();
-        });
-        press(VK_MENU, true);
-        let gone = pump(1200, &|| ours().is_none());
-        pump(150, &never);
-        let after = winwatch::foreground();
-        SWITCHER.with(|w| *w.borrow_mut() = None);
-        println!("ours shows: {shows}, in front after {took} ms: {in_front}, half a second later: {still}; {list} windows, number {chosen} chosen; gone {gone} ms after Alt");
-        println!("the same window is in front again: {}", after == front);
-        if after != front {
-            winwatch::activate(front.unwrap());
+            assert!(shows && in_front && still && after == front);
+            assert!(list < 2 || chosen == 1, "the window before is chosen");
+            assert!(list < 2 || next == 2 % list, "the hook is there again");
         }
-        assert!(shows && in_front && still && after == front);
-        assert!(list < 2 || chosen == 1, "the window before is chosen");
     }
 
     #[test]

@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. Up to 1.4.2 these are the notes of the original PixelPerch's releases on GitHub. The app shows them in Settings, Data & about, What's new.
 
+# 2.0.6 (2026-12-30)
+
+- **Alt+Tab is Halong's on every PC.** On some, Windows' own came instead: where another program passes the keys on (remote control, one that gives keys another meaning, the driver of a keyboard or a touchpad), and where Windows had quietly stopped telling Halong of the keys, as it does on a PC that is busy. Halong now takes those keys too, takes the place of Windows' own when that has opened all the same, and listens anew from then on
+- **All windows at once**: Ctrl+Alt+W shows every open window in rows, each as large as there is room for. Click one, or go there with the arrows and Enter; type to find it, Del or the X closes it, Esc leaves. For three fingers up on the touchpad, give that swipe this key in the settings of Windows (Settings, Shortcuts has the way there)
+- **Over apps run as administrator**, such as Task Manager, it opens sooner, and also while the PC is busy
+
 # 2.0.5 (2026-12-30)
 
 - **The dock comes over a window that is as large as the screen but not maximised**, as some apps leave it when you make them smaller. It was taken for a game, so the dock was gone and the edge of the screen didn't bring it back, and no message was shown either. Games and films on the whole screen are still left alone

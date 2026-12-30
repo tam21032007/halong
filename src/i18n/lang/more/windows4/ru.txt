@@ -1,0 +1,7 @@
+Ctrl+Alt+W	Ctrl+Alt+W
+Ctrl+Shift+Alt+W	Ctrl+Shift+Alt+W
+All windows key	Клавиша всех окон
+Shows every open window at once, to pick one	Показывает сразу все открытые окна, чтобы выбрать одно
+All windows at once	Все окна сразу
+Three fingers up on the touchpad	Три пальца вверх на сенсорной панели
+Give this swipe the key above, in the touchpad settings of Windows	Назначьте этому жесту клавишу выше в параметрах сенсорной панели Windows

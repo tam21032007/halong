@@ -1,8 +1,8 @@
-//! All that moves in Alt+Tab (pure): where each picture, card, light and the
-//! dark behind them are at any moment. The windows come from where they are
-//! on the screen into their cards, and go back there; the chosen one flies to
-//! where its window will be. What is drawn on the screen and what is drawn
-//! into the films (`film`) comes from here.
+//! All that moves in Alt+Tab, and in all windows at once (`grid`), pure: where
+//! each picture, card, light and the dark behind them are at any moment. The
+//! windows come from where they are on the screen into their cards, and go back
+//! there; the chosen one flies to where its window will be. What is drawn on the
+//! screen and what is drawn into the films (`film`) comes from here.
 //!
 //! One movement takes over from another by mixing: each has a number of its
 //! own (`Way`), which begins at 0 and slowly, so whatever was moving goes on
@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 use smooth_motion::Motion;
 
 use super::carousel::{Line, Spot, Way, bright, card_size, mix, near, picture, smooth, spot};
+use super::grid::{self, Grid};
 use crate::layout::RectF;
 use crate::render::spring::Move;
 use crate::taskbar::peek::fitted;
@@ -89,6 +90,8 @@ pub struct Seen {
     pub window: usize,
     /// How far from the middle its place in the row is.
     pub d: f32,
+    /// How much it is the chosen one.
+    pub near: f32,
     /// Its frame, with the title; and how much of that shows.
     pub card: Spot,
     pub frame: f32,
@@ -127,8 +130,23 @@ pub struct Moment {
     pub none: f32,
 }
 
+/// Where a window's card is once everything has opened.
+struct Stands {
+    d: f32,
+    near: f32,
+    bright: f32,
+    card: Spot,
+    /// The room for its picture.
+    room: RectF,
+    shows: f32,
+}
+
 pub struct Scene {
+    /// Which windows there are in which order, and the chosen one; and where
+    /// they stand, but for the grid.
     pub line: Line,
+    /// All windows at once, instead of the row.
+    grid: Option<Grid>,
     motion: Motion,
     screen: (f32, f32),
     /// -1 where the row runs from right to left.
@@ -187,7 +205,7 @@ impl Scene {
     /// `n` windows, the first of them in the middle; nothing shows yet.
     pub fn new(n: usize, motion: Motion, now: Instant) -> Scene {
         let at = Way::at(0.0);
-        Scene { line: Line::new(n, motion), motion, screen: (0.0, 0.0), flip: 1.0, windows: Vec::new(), layers: (Vec::new(), 1), began: now, opens: at, words: at, none: at, leaves: None, hands_over: None }
+        Scene { line: Line::new(n, motion), grid: None, motion, screen: (0.0, 0.0), flip: 1.0, windows: Vec::new(), layers: (Vec::new(), 1), began: now, opens: at, words: at, none: at, leaves: None, hands_over: None }
     }
 
     /// It is about to show, on a screen this large: the row is where it goes,
@@ -198,6 +216,73 @@ impl Scene {
         let many = layers.iter().max().map_or(1, |most| most + 1);
         (self.screen, self.flip, self.windows, self.layers) = (screen, if rtl { -1.0 } else { 1.0 }, windows, (layers, many.max(2)));
         self.begin(now);
+    }
+
+    /// The same as a grid.
+    pub fn open_all(&mut self, screen: (f32, f32), rtl: bool, windows: Vec<Window>, now: Instant) {
+        let sizes: Vec<(f32, f32)> = windows.iter().map(|w| w.size).collect();
+        self.grid = Some(Grid::new(&sizes, screen, rtl, self.line.order(), self.line.chosen(), self.motion));
+        self.open(screen, rtl, windows, now);
+    }
+
+    pub fn is_grid(&self) -> bool {
+        self.grid.is_some()
+    }
+
+    /// `by` windows further, or back.
+    pub fn go(&mut self, by: i32, now: Instant) {
+        self.line.go(by, now);
+        self.light(now);
+    }
+
+    /// Straight to the window at this place.
+    pub fn go_to(&mut self, place: usize, now: Instant) {
+        self.line.go_to(place, now);
+        self.light(now);
+    }
+
+    /// To the row above, or below. In the row of Alt+Tab that is the window
+    /// before, or after.
+    pub fn go_over(&mut self, down: bool, now: Instant) {
+        let Some(g) = &self.grid else { return self.go(if down { 1 } else { -1 }, now) };
+        let there = self.line.chosen().and_then(|w| g.beside(w, self.line.order(), down));
+        if let Some(place) = there.and_then(|w| self.line.order().iter().position(|o| *o == w)) {
+            self.go_to(place, now);
+        }
+    }
+
+    fn light(&mut self, now: Instant) {
+        let chosen = self.line.chosen();
+        self.grid.iter_mut().for_each(|g| g.light(chosen, now));
+    }
+
+    /// Other windows are there from now on (`Line::reorder`).
+    pub fn reorder(&mut self, order: Vec<usize>, at: usize, numbered: bool, closed: &[usize], now: Instant) {
+        if let Some(g) = &mut self.grid {
+            g.reorder(&order, closed, now);
+        }
+        self.line.reorder(order, at, numbered, closed, now);
+        self.light(now);
+    }
+
+    /// Where window `w` stands now; `None` if it is nowhere.
+    fn stands(&self, w: usize, now: Instant) -> Option<Stands> {
+        if let Some(g) = &self.grid {
+            let s = g.stands(w, now)?;
+            let drawn = RectF { w: s.card.w / s.scale, h: s.card.h / s.scale, ..s.card };
+            let of = |r: RectF| RectF { x: s.card.x + (r.x - s.card.x) * s.scale, y: s.card.y + (r.y - s.card.y) * s.scale, w: r.w * s.scale, h: r.h * s.scale };
+            return Some(Stands { d: 0.0, near: s.lit, bright: 1.0, card: Spot { rect: s.card, scale: s.scale }, room: of(grid::picture(drawn)), shows: s.shows });
+        }
+        let place = self.line.place(w, now)?;
+        let d = place.d * self.flip;
+        let usual = spot(d, self.card(), self.middle());
+        let card = Spot { rect: grown(usual.rect, place.size), scale: usual.scale * place.size };
+        Some(Stands { d, near: near(d), bright: bright(d), card, room: picture(card), shows: place.shows })
+    }
+
+    /// The windows that may show now.
+    fn there(&self) -> Vec<usize> {
+        self.grid.as_ref().map_or_else(|| self.line.windows(), |g| g.windows().collect())
     }
 
     /// The windows set out now: drawing the cards may have taken a while.
@@ -290,7 +375,8 @@ impl Scene {
     }
 
     pub fn moves(&self, now: Instant) -> bool {
-        self.leaves() || self.line.moves(now) || [self.opens, self.words, self.none].iter().any(|w| w.moves(now)) || self.come(now) < 1.0
+        let turns = self.grid.as_ref().map_or_else(|| self.line.moves(now), |g| g.moves(now));
+        self.leaves() || turns || [self.opens, self.words, self.none].iter().any(|w| w.moves(now)) || self.come(now) < 1.0
     }
 
     /// How far the pictures have taken over from the real windows (0 to 1).
@@ -309,8 +395,18 @@ impl Scene {
         smooth(far * *many as f32 - layers.get(w).copied().unwrap_or(0) as f32)
     }
 
+    /// The chosen window's card in the row.
     pub fn card(&self) -> (f32, f32) {
         card_size(self.screen)
+    }
+
+    /// How large the card of window `w` is drawn.
+    pub fn card_of(&self, w: usize) -> (f32, f32) {
+        self.grid.as_ref().map_or_else(|| self.card(), |g| g.size(w))
+    }
+
+    pub fn screen(&self) -> (f32, f32) {
+        self.screen
     }
 
     pub fn middle(&self) -> (f32, f32) {
@@ -333,17 +429,15 @@ impl Scene {
         let (come, stays) = (self.come(now), 1.0 - self.handed(now));
         let mut lit = Vec::new();
         let mut cards: Vec<Seen> = Vec::new();
-        for w in self.line.windows() {
-            let Some(place) = self.line.place(w, now) else { continue };
+        for w in self.there() {
+            let Some(place) = self.stands(w, now) else { continue };
             let flies = home.filter(|(chosen, ..)| *chosen == w);
             if place.shows < 0.004 && flies.is_none() {
                 continue;
             }
-            let (d, win) = (place.d * self.flip, self.windows.get(w).copied().unwrap_or_default());
-            let usual = spot(d, self.card(), self.middle());
-            let usual = Spot { rect: grown(usual.rect, place.size), scale: usual.scale * place.size };
+            let (d, usual, win) = (place.d, place.card, self.windows.get(w).copied().unwrap_or_default());
             let pictured = win.size.0 > 0.0;
-            let room = if pictured { fitted(win.size, picture(usual)) } else { picture(usual) };
+            let room = if pictured { fitted(win.size, place.room) } else { place.room };
             // In its card, on its way between that and its window, or growing
             // out of its place where there is no window to be seen.
             let (mut at, came, dark, mut shows) = match win.at.filter(|_| pictured) {
@@ -352,7 +446,7 @@ impl Scene {
                 Some(window) => (between(window, room, open), smooth((framed_at - 0.5) / 0.45), smooth((opened - 0.92) / 0.08), self.taken_over(w, come)),
                 None => (grown(room, mix(FROM_NOTHING, 1.0, open)), smooth(opened), 1.0, smooth(opened)),
             };
-            let dark = (1.0 - bright(d)) * dark;
+            let dark = (1.0 - place.bright) * dark;
             shows *= place.shows * (1.0 - dark);
             // Back over their windows they go as they came: the last layer first.
             let left = self.taken_over(w, stays);
@@ -375,10 +469,14 @@ impl Scene {
                 (None, None) => shows *= left,
             }
             let card = around(usual, room, at);
-            lit.push((w, near(d) * framed, card));
-            let number = self.line.number(w, now).map(|(n, s)| (n, s * framed));
+            // In the grid the chosen card is lit, not what is behind it: that
+            // would lie under its neighbours.
+            if self.grid.is_none() {
+                lit.push((w, place.near * framed, card));
+            }
+            let number = self.line.number(w, now).filter(|_| self.grid.is_none()).map(|(n, s)| (n, s * framed));
             let (shows, over) = if pictured { (shows, over) } else { (0.0, 0.0) };
-            cards.push(Seen { window: w, d, card, frame: framed, dark, number, picture: at, shows, over });
+            cards.push(Seen { window: w, d, near: place.near, card, frame: framed, dark, number, picture: at, shows, over });
         }
         let before = |c: &Seen| (home.is_some_and(|(chosen, ..)| chosen == c.window), -c.d.abs());
         cards.sort_by(|a, b| before(a).0.cmp(&before(b).0).then(before(a).1.total_cmp(&before(b).1)));
@@ -735,6 +833,73 @@ mod tests {
             s.go_back(at);
             go(&mut s, 800, "esc");
         }
+    }
+
+    /// All windows at once, as they open: the front one is chosen.
+    fn opened_all(motion: Motion, now: Instant) -> Scene {
+        let mut s = Scene::new(windows().len(), motion, now);
+        s.open_all(SCREEN, false, windows(), now);
+        s
+    }
+
+    #[test]
+    fn all_windows_open_from_where_they_are_and_go_back_there() {
+        for motion in [CALM, SPRINGY] {
+            let t = Instant::now();
+            let mut s = opened_all(motion, t);
+            for c in s.moment(t).cards {
+                assert!(windows()[c.window].at.filter(|_| windows()[c.window].size.0 > 0.0).is_none_or(|at| apart(at, c.picture) < 1e-3));
+            }
+            is_smooth(&mut s, t, 900, "opening all");
+            let rest = t + after(1000);
+            let m = s.moment(rest);
+            assert!(!s.moves(rest) && m.light.is_none() && m.cards.iter().all(|c| c.frame == 1.0 && c.dark == 0.0 && c.number.is_none() && (c.card.scale - 1.0).abs() < 1e-4));
+            assert_eq!(m.cards.len(), windows().len(), "also those the row would hide");
+            s.go(2, rest);
+            is_smooth(&mut s, rest, 60, "chosen");
+            s.go_back(rest + after(60));
+            is_smooth(&mut s, rest + after(60), 800, "all go back");
+            assert!(s.is_over(rest + after(860)));
+        }
+    }
+
+    #[test]
+    fn what_is_typed_and_closed_moves_all_windows_together_and_the_chosen_one_flies_home() {
+        for motion in [CALM, SPRINGY] {
+            let t = Instant::now();
+            let mut s = opened_all(motion, t);
+            is_smooth(&mut s, t, 120, "opening all");
+            let mut now = t + after(120);
+            for (order, closed, what) in [(vec![1, 4, 5], vec![], "typed"), ((0..6).collect(), vec![], "taken back"), (vec![0, 1, 2, 4, 5], vec![3], "closed")] {
+                s.reorder(order, 0, true, &closed, now);
+                is_smooth(&mut s, now, 90, what);
+                now += after(90);
+            }
+            s.go_to(1, now);
+            let (chosen, to) = (s.line.chosen().unwrap(), windows()[1].at.unwrap());
+            assert_eq!(chosen, 1);
+            s.go_home(chosen, Some(to), Duration::ZERO, now);
+            is_smooth(&mut s, now, 700, "home from all");
+            assert!(s.is_over(now + after(700)));
+            let c = s.moment(now + after(350)).cards.last().copied().unwrap();
+            assert!(c.window == chosen && apart(c.picture, to) < THERE, "{c:?}");
+        }
+    }
+
+    #[test]
+    fn up_and_down_change_the_row_and_in_alt_tab_the_window() {
+        let t = Instant::now();
+        let mut s = opened_all(STILL, t);
+        s.go_over(true, t);
+        let below = s.line.chosen().unwrap();
+        assert!(s.stands(below, t).unwrap().card.rect.y > s.stands(0, t).unwrap().card.rect.y && s.stands(below, t).unwrap().near == 1.0);
+        s.go_over(false, t);
+        assert_eq!(s.line.chosen(), Some(0));
+        s.go_over(false, t);
+        assert_eq!(s.line.chosen(), Some(0), "nothing is above");
+        let mut row = opened(STILL, t);
+        row.go_over(true, t);
+        assert_eq!(row.line.chosen(), Some(2));
     }
 
     #[test]

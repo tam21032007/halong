@@ -1,6 +1,6 @@
 [package]
 name = "halong"
-version = "2.0.5"
+version = "2.0.6"
 authors = ["PixelPerch and Smooth contributors"]
 description = "A light Dynamic Island and dock for Windows 11, with Smooth's glass and movement"
 license = "GPL-3.0-only"

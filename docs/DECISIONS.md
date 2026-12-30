@@ -145,6 +145,10 @@ So these are the defaults, each of which can be changed in Settings:
   quick settings.
 - **Alt+Tab stays a row, not Smooth's grid**: a digit or a few letters get to a far window. No typing program works while Alt is held, so
   Telex and VNI ("tieengs", "tie6ng1") are read as such only when nothing fits the letters as they stand.
+- **All windows at once are a grid** (`switcher/grid.rs`, 2.0.6), with a key of its own (Ctrl+Alt+W). It is asked for with three fingers up on a
+  touchpad: Windows presses the key for that swipe once somebody chose so in its settings (Touchpad, Advanced gestures). To come before its
+  Task View was tried and is no good: nobody gets in front of that while it is open, and closed the moment it comes it is still seen for
+  0.4 s. Win+Tab stays Windows', who alone has the virtual desktops.
 - **Alt+Tab's windows come from where they are and go back there** (`switcher/scene.rs`, one pure function of time for the screen and the
   films). From three windows on the row is a ring, not from six: held down, Tab made a short row shake between its ends.
 - **One size is one number**: it is in `MonitorInfo::scale`. It grows less where a screen would have no room for the open island. Windows of

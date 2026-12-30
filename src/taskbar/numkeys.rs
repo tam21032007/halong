@@ -21,7 +21,6 @@ use std::sync::mpsc::Sender;
 use std::thread::JoinHandle;
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
-use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::{GetCurrentThread, GetCurrentThreadId, SetThreadPriority, THREAD_PRIORITY_TIME_CRITICAL};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_CONTROL, VK_DOWN, VK_ESCAPE, VK_LWIN,
@@ -29,12 +28,13 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GetMessageW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_INJECTED, LLKHF_UP, MSG, PM_NOREMOVE, PeekMessageW, PostMessageW,
-    PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_QUIT,
+    PostThreadMessageW, WM_QUIT,
 };
 
 use super::standin;
-use crate::events::{AppEvent, EventSender, WM_APP_LAUNCHER, WM_APP_LET_GO, WM_APP_NUMBER, WM_APP_RING};
+use crate::events::{AppEvent, EventSender, WM_APP_HOOK_AGAIN, WM_APP_LAUNCHER, WM_APP_LET_GO, WM_APP_NUMBER, WM_APP_RING};
 use crate::log;
+use crate::window::keyhook::Placed;
 
 /// `WM_APP_LAUNCHER`'s wParam: our own Start, the same by Win+S, or the desktop.
 pub const ASKS_START: usize = 0;
@@ -434,6 +434,18 @@ pub fn ring(taken: bool) {
     RING.store(taken, Ordering::Relaxed);
 }
 
+/// Alt+Tab's hook was not told of its keys: this one may be deaf as well, and is
+/// put in place once more.
+pub fn renew() {
+    OWNER.with_borrow(|o| {
+        if let Some(h) = &o.hook {
+            unsafe {
+                let _ = PostThreadMessageW(h.thread_id, WM_APP_HOOK_AGAIN, WPARAM(0), LPARAM(0));
+            }
+        }
+    });
+}
+
 /// Whether any key is taken now.
 pub fn runs() -> bool {
     OWNER.with_borrow(|o| o.hook.is_some())
@@ -484,8 +496,7 @@ fn run(ready: &Sender<Result<u32, String>>) {
         let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
         GetCurrentThreadId()
     };
-    let hook = unsafe { GetModuleHandleW(None).and_then(|m| SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook_proc), Some(m.into()), 0)) };
-    let hook = match hook {
+    let mut hook = match Placed::new(hook_proc) {
         Ok(h) => h,
         Err(e) => {
             let _ = ready.send(Err(format!("windows keys: {e}")));
@@ -493,9 +504,10 @@ fn run(ready: &Sender<Result<u32, String>>) {
         }
     };
     let _ = ready.send(Ok(id));
-    while unsafe { GetMessageW(&mut msg, None, 0, 0) }.0 > 0 {}
-    unsafe {
-        let _ = UnhookWindowsHookEx(hook);
+    while unsafe { GetMessageW(&mut msg, None, 0, 0) }.0 > 0 {
+        if msg.message == WM_APP_HOOK_AGAIN {
+            hook.renew();
+        }
     }
 }
 

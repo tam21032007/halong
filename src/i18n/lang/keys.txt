@@ -48,6 +48,8 @@ All day
 All done
 All on main
 All shortcuts
+All windows at once
+All windows key
 Allow it in Windows Settings › Privacy & security › Notifications
 Along the apps on the dock, with the arrow keys and Enter
 Along the edge of the glass, while the pointer is on it
@@ -200,7 +202,9 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
 Couldn't save the picture: {}
 Counts an app's new notifications on its icon
+Ctrl+Alt+W
 Ctrl+Print Screen
+Ctrl+Shift+Alt+W
 Ctrl+Shift+S
 Ctrl+Shift+Space
 Ctrl+Space
@@ -323,6 +327,7 @@ GitHub activity
 GitHub couldn't be asked
 GitHub didn't answer
 GitHub has nobody by that name
+Give this swipe the key above, in the touchpad settings of Windows
 Glass
 Go on with its settings, and end it
 Good afternoon
@@ -871,6 +876,7 @@ Show the current line on the closed island while playing
 Show tray icon
 Showers
 Shown when you have more than one; a click switches
+Shows every open window at once, to pick one
 Shows public contributions of this user
 Shows when it's muted or in use
 Shows while an app uses it
@@ -1021,6 +1027,7 @@ This needs Microsoft Office or LibreOffice
 This picture isn't there any more
 This replaces your settings, notes, tasks and reminders.
 This window stays where it is
+Three fingers up on the touchpad
 Thunderstorm
 Ticked ones stay on the dock, the others go under ^. Shift+right-click an icon to move it.
 Time's up

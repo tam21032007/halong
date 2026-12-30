@@ -1,0 +1,7 @@
+Ctrl+Alt+W	Ctrl+Alt+W
+Ctrl+Shift+Alt+W	Ctrl+Shift+Alt+W
+All windows key	מקש לכל החלונות
+Shows every open window at once, to pick one	מציג את כל החלונות הפתוחים בבת אחת, לבחירה
+All windows at once	כל החלונות בבת אחת
+Three fingers up on the touchpad	שלוש אצבעות למעלה על משטח המגע
+Give this swipe the key above, in the touchpad settings of Windows	הקצו למחווה הזו את המקש שלמעלה, בהגדרות משטח המגע של Windows

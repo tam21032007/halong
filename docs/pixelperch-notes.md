@@ -1040,7 +1040,15 @@ New in 1.4.1 (2026-12-27):
   (Task Manager) keeps its keys from us, and Alt+Tab can't be had as a hotkey:
   Windows' own opens, and ours takes its place at once (`take_over`: coming to
   the front closes it, and brings the keys here). Keys a program sends don't
-  reach such a window either, so only a person can try it there. Nothing of ours may be left on the screen as a fullscreen
+  reach such a window either, so only a person can try it there. The same is done
+  over any window once a Tab was missed (`is_missed`): Windows drops a slow hook
+  without a word, and another program's can lie before it. So the hook is put in
+  place once more too (`Placed::renew`), and that of the Windows keys. The sign is
+  the window `ForegroundStaging`, there as Tab goes down: on a busy PC Windows'
+  own comes one to two seconds later, often after Alt was let go. Until 2.0.5
+  keys sent by a program were left to Windows; they count now (a remote desktop,
+  a remapper), but change nothing in a row opened by hand. Not known: which of
+  these it was on the PCs where Windows' own came after an update. Nothing of ours may be left on the screen as a fullscreen
   game comes back, or it minimises itself (`finish`). The live pictures are Windows' (DWM
   thumbnails), so the row's places are worked out here for each frame
   (`carousel.rs` the row, `scene.rs` all else that moves), not by the

@@ -7,7 +7,8 @@ use windows::UI::Composition::CompositionDrawingSurface;
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::core::Result;
 
-use super::carousel::{ASIDE, HEAD, NUMBERS, PAD, Spot, mix, near, picture, smooth};
+use super::carousel::{ASIDE, HEAD, NUMBERS, PAD, Spot, mix, picture, smooth};
+use super::grid;
 use super::scene::Seen;
 use crate::config::{Rgba, Theme};
 use crate::i18n::tr;
@@ -32,6 +33,14 @@ const TITLE_BESIDE: f32 = LEAST_TITLE / ASIDE;
 const ICON: f32 = 24.0;
 /// The icon in place of a picture Windows doesn't have.
 const BIG_ICON: f32 = 84.0;
+
+/// A card in the grid is as large as it is drawn, and has corners for that.
+const GRID_RADIUS: f32 = 16.0;
+const GRID_TITLE: f32 = 13.5;
+const GRID_ICON: f32 = 20.0;
+/// What closes a window from there.
+const CLOSE: f32 = 24.0;
+const CLOSE_GLYPH: char = '\u{E8BB}';
 
 /// The number that jumps to a window: as large on every card (DIP).
 const NUMBER: f32 = 22.0;
@@ -146,10 +155,22 @@ fn kept<'a>(place: &'a mut Option<CompositionDrawingSurface>, t: &Tools, size: (
 
 pub struct Face {
     card: Card,
+    /// Its piece in the app's colour, for the chosen one.
+    lit: usize,
+    kind: Kind,
+}
+
+enum Kind {
+    /// One of the row, which is large in the middle and smaller beside it.
+    Row(Row),
+    /// One of the grid: `close` is the piece that shows on the chosen one.
+    Tile { close: usize },
+}
+
+struct Row {
     w: f32,
     numbered: bool,
-    /// Its pieces: the plate in the app's colour, both titles, the number.
-    lit: usize,
+    /// More of its pieces: both titles, the number.
     titles: [usize; 2],
     number: usize,
     /// The dark over all of them.
@@ -160,33 +181,36 @@ pub struct Face {
     wider: f32,
 }
 
+/// Draws a piece of `card` at `r` (DIP), `fine` as finely as the screen shows.
+/// What is within `edge` of its sides isn't stretched.
+fn drawn(cards: &Cards, t: &Tools, card: &mut Card, r: RectF, fine: f32, edge: Option<f32>, f: &dyn Fn(&mut Painter)) -> Result<usize> {
+    let k = t.scale * fine;
+    // An edge that isn't stretched needs only a little between.
+    let of = edge.map_or((r.w, r.h), |e| (2.0 * e + 4.0, 2.0 * e + 4.0));
+    let px = ((of.0 * k).ceil(), (of.1 * k).ceil());
+    let surface = t.dev.create_surface(px.0, px.1)?;
+    draw_on(&surface, &t.dev.dwrite, t.text, t.theme, k, f)?;
+    let at = scaled(r, t.scale);
+    match edge {
+        Some(e) => cards.piece(card, at, Piece::Framed(&surface, (e * k).round())),
+        // As large as its pixels are, or they would blur.
+        None => cards.piece(card, RectF { w: px.0 / fine, h: px.1 / fine, ..at }, Piece::Drawn(&surface)),
+    }
+}
+
 impl Face {
     /// `pictured`: how large the window's live picture is (DIP), if there is
     /// one; `numbered`: there is a number on it.
     pub fn new(cards: &Cards, t: &Tools, stock: &mut Stock, size: (f32, f32), title: &str, numbered: bool, pictured: Option<(f32, f32)>, (icon, shade): &Look) -> Result<Face> {
         let own = shade.unwrap_or(t.theme.accent);
         let mut card = cards.card()?;
-        // A piece at `r` (DIP), drawn `fine` as finely as the screen shows.
-        let mut drawn = |r: RectF, fine: f32, edge: Option<f32>, f: &dyn Fn(&mut Painter)| -> Result<usize> {
-            let k = t.scale * fine;
-            // An edge that isn't stretched needs only a little between.
-            let of = edge.map_or((r.w, r.h), |e| (2.0 * e + 4.0, 2.0 * e + 4.0));
-            let px = ((of.0 * k).ceil(), (of.1 * k).ceil());
-            let surface = t.dev.create_surface(px.0, px.1)?;
-            draw_on(&surface, &t.dev.dwrite, t.text, t.theme, k, f)?;
-            let at = scaled(r, t.scale);
-            match edge {
-                Some(e) => cards.piece(&mut card, at, Piece::Framed(&surface, (e * k).round())),
-                // As large as its pixels are, or they would blur.
-                None => cards.piece(&mut card, RectF { w: px.0 / fine, h: px.1 / fine, ..at }, Piece::Drawn(&surface)),
-            }
-        };
+        let mut drawn = |r: RectF, fine: f32, edge: Option<f32>, f: &dyn Fn(&mut Painter)| drawn(cards, t, &mut card, r, fine, edge, f);
         let all = RectF { x: 0.0, y: 0.0, w: size.0, h: size.1 };
         let edge = RADIUS + 3.0;
         // Only its corners matter: the rest is stretched.
         let plate = RectF { x: 0.0, y: 0.0, w: 2.0 * edge + 4.0, h: 2.0 * edge + 4.0 };
-        drawn(all, 1.0, Some(edge), &|p| paint_plate(p, plate, own, false))?;
-        let lit = drawn(all, 1.0, Some(edge), &|p| paint_plate(p, plate, own, true))?;
+        drawn(all, 1.0, Some(edge), &|p| paint_plate(p, plate, RADIUS, own, false))?;
+        let lit = drawn(all, 1.0, Some(edge), &|p| paint_plate(p, plate, RADIUS, own, true))?;
         let title = if title.is_empty() { tr("Untitled window") } else { title };
         let wide = |chosen: bool| t.text.width(&t.dev.dwrite, title, title_style(t.theme, chosen).size, title_style(t.theme, chosen).weight);
         let widths = [wide(false), wide(true)];
@@ -215,7 +239,39 @@ impl Face {
         let number = cards.piece(&mut card, scaled(number_place(size.0), t.scale), Piece::Plain(Rgba(0, 0, 0, 0)))?;
         let shade = kept(&mut stock.shade, t, (plate.w, plate.h), |p| p.round_rect(plate, RADIUS, Rgba(0, 0, 0, 0xFF)))?;
         let shade = cards.piece(&mut card, scaled(all, t.scale), Piece::Framed(shade, (edge * t.scale).round()))?;
-        Ok(Face { card, w: size.0, numbered, lit, titles, number, shade, digit: None, wider: wider(widths) })
+        Ok(Face { card, lit, kind: Kind::Row(Row { w: size.0, numbered, titles, number, shade, digit: None, wider: wider(widths) }) })
+    }
+
+    /// One for the grid, as large as it is there.
+    pub fn tile(cards: &Cards, t: &Tools, size: (f32, f32), title: &str, pictured: Option<(f32, f32)>, (icon, shade): &Look) -> Result<Face> {
+        let own = shade.unwrap_or(t.theme.accent);
+        let mut card = cards.card()?;
+        let mut drawn = |r: RectF, edge: Option<f32>, f: &dyn Fn(&mut Painter)| drawn(cards, t, &mut card, r, 1.0, edge, f);
+        let all = RectF { x: 0.0, y: 0.0, w: size.0, h: size.1 };
+        let edge = GRID_RADIUS + 3.0;
+        let plate = RectF { x: 0.0, y: 0.0, w: 2.0 * edge + 4.0, h: 2.0 * edge + 4.0 };
+        drawn(all, Some(edge), &|p| paint_plate(p, plate, GRID_RADIUS, own, false))?;
+        let lit = drawn(all, Some(edge), &|p| paint_plate(p, plate, GRID_RADIUS, own, true))?;
+        let title = if title.is_empty() { tr("Untitled window") } else { title };
+        let r = tile_title(size.0);
+        let wide = t.text.width(&t.dev.dwrite, title, GRID_TITLE, 500) + 2.0;
+        drawn(RectF { w: wide.min(r.w), ..r }, None, &|p| paint_tile_title(p, RectF { x: 0.0, y: 0.0, w: wide.min(r.w), h: r.h }, title))?;
+        let at = tile_icon();
+        drawn(at, None, &|p| paint_icon(p, RectF { x: 0.0, y: 0.0, ..at }, icon.as_ref()))?;
+        let r = grid::picture(all);
+        if pictured.is_none() {
+            let long = BIG_ICON.min(r.h * 0.6).min(r.w * 0.6);
+            let at = RectF { x: r.x + (r.w - long) / 2.0, y: r.y + (r.h - long) / 2.0, w: long, h: long };
+            drawn(at, None, &|p| paint_icon(p, RectF { x: 0.0, y: 0.0, ..at }, icon.as_ref()))?;
+        }
+        let at = close_place(all);
+        let close = drawn(at, None, &|p| paint_close(p, RectF { x: 0.0, y: 0.0, ..at }))?;
+        let (r, look) = match pictured {
+            Some(own) => (fitted(own, r).inset(1.0), Rgba(0, 0, 0, 0xFF)),
+            None => (r, faint(own, 0.10)),
+        };
+        cards.piece(&mut card, scaled(r, t.scale), Piece::Plain(look))?;
+        Ok(Face { card, lit, kind: Kind::Tile { close } })
     }
 
     /// Comes in front of the others.
@@ -230,16 +286,20 @@ impl Face {
     /// Puts it where `c` says: its corner is at `at` (px) and `shows` of it is
     /// to be seen. `still`: it rests there, and its words are to be sharp.
     pub fn place(&mut self, cards: &Cards, t: &Tools, stock: &mut Stock, c: &Seen, at: (f32, f32), shows: f32, still: bool) -> Result<()> {
-        let (near, scale) = (near(c.d), c.card.scale);
+        let (near, scale) = (c.near, c.card.scale);
         self.card.place(at, scale, shows)?;
         self.card.light(self.lit, near)?;
-        self.card.light(self.shade, c.dark)?;
+        let Row { w, numbered, titles: both, number, shade, digit, wider } = match &mut self.kind {
+            Kind::Row(r) => r,
+            Kind::Tile { close } => return self.card.light(*close, near),
+        };
+        self.card.light(*shade, c.dark)?;
         let nudge = |r: RectF, scale_in: (f32, f32), of: (f32, f32)| {
             let first = |at: f32, long: f32, of: f32, k: f32| at + long * of * (1.0 - k);
             if still { (off_whole(at.0, scale, first(r.x, r.w, of.0, scale_in.0)), off_whole(at.1, scale, first(r.y, r.h, of.1, scale_in.1))) } else { (0.0, 0.0) }
         };
-        let (_, most) = title_room(self.w, near, self.numbered);
-        for (i, title) in self.titles.into_iter().zip(titles(near, self.wider)) {
+        let (_, most) = title_room(*w, near, *numbered);
+        for (i, title) in both.iter().copied().zip(titles(near, *wider)) {
             self.card.light(i, title.shows)?;
             if title.shows > 0.0 {
                 let (r, of) = (self.card.at(i), (0.0, 0.5));
@@ -248,14 +308,14 @@ impl Face {
             }
         }
         let shows = c.number.map_or(0.0, |(_, shows)| shows);
-        self.card.light(self.number, (shows / c.frame.max(0.01)).min(1.0))?;
+        self.card.light(*number, (shows / c.frame.max(0.01)).min(1.0))?;
         if let Some((n, _)) = c.number.filter(|_| shows > 0.0) {
-            if self.digit != Some(n) {
-                cards.repaint(&self.card, self.number, Piece::Drawn(kept(&mut stock.digits[n], t, (NUMBER, NUMBER), |p| paint_number(p, n))?))?;
-                self.digit = Some(n);
+            if *digit != Some(n) {
+                cards.repaint(&self.card, *number, Piece::Drawn(kept(&mut stock.digits[n], t, (NUMBER, NUMBER), |p| paint_number(p, n))?))?;
+                *digit = Some(n);
             }
             let (k, of) = (1.0 / large(near), (1.0, 0.5));
-            self.card.turn(self.number, (k, k), of, nudge(self.card.at(self.number), (k, k), of))?;
+            self.card.turn(*number, (k, k), of, nudge(self.card.at(*number), (k, k), of))?;
         }
         Ok(())
     }
@@ -385,15 +445,42 @@ fn paint_glow(p: &mut Painter, (w, h): (f32, f32), own: Rgba) {
     }
 }
 
-fn paint_plate(p: &mut Painter, r: RectF, own: Rgba, lit: bool) {
+fn paint_plate(p: &mut Painter, r: RectF, radius: f32, own: Rgba, lit: bool) {
     let (tint, text) = (p.theme.tint, p.theme.text);
-    p.round_rect(r, RADIUS, Rgba(tint.0, tint.1, tint.2, 0xF4));
-    p.round_rect(r, RADIUS, faint(own, if lit { 0.17 } else { 0.06 }));
+    p.round_rect(r, radius, Rgba(tint.0, tint.1, tint.2, 0xF4));
+    p.round_rect(r, radius, faint(own, if lit { 0.17 } else { 0.06 }));
     if lit {
-        p.round_rect_stroke(r, RADIUS, 2.5, faint(own, 0.80));
+        p.round_rect_stroke(r, radius, 2.5, faint(own, 0.80));
     } else {
-        p.round_rect_stroke(r, RADIUS, 1.0 / ASIDE, faint(text, 0.18));
+        // In the row it is seen smaller than it is drawn.
+        p.round_rect_stroke(r, radius, if radius == RADIUS { 1.0 / ASIDE } else { 1.0 }, faint(text, 0.18));
     }
+}
+
+fn tile_icon() -> RectF {
+    RectF { x: grid::PAD + 3.0, y: (grid::HEAD - GRID_ICON) / 2.0, w: GRID_ICON, h: GRID_ICON }
+}
+
+/// The room for the title on a card `w` wide: up to where it can be closed.
+fn tile_title(w: f32) -> RectF {
+    let x = tile_icon().x + GRID_ICON + 8.0;
+    RectF { x, y: 0.0, w: (w - x - CLOSE - 12.0).max(1.0), h: grid::HEAD }
+}
+
+fn paint_tile_title(p: &mut Painter, r: RectF, title: &str) {
+    let st = TextStyle { size: GRID_TITLE, weight: 500, color: p.theme.text, ..TextStyle::default() };
+    p.text(title, r, &st);
+}
+
+/// Where the window of a card in the grid can be closed.
+pub fn close_place(card: RectF) -> RectF {
+    RectF { x: card.x + card.w - CLOSE - 6.0, y: card.y + (grid::HEAD - CLOSE) / 2.0, w: CLOSE, h: CLOSE }
+}
+
+fn paint_close(p: &mut Painter, r: RectF) {
+    let text = p.theme.text;
+    p.round_rect(r, r.h / 2.0, faint(text, 0.12));
+    p.icon(CLOSE_GLYPH, r, 10.0, text);
 }
 
 fn icon_place() -> RectF {
@@ -445,12 +532,12 @@ pub fn larger(p: &mut Painter, at: (f32, f32), scale: (f32, f32), f: impl FnOnce
 #[cfg(test)]
 pub fn paint_card(p: &mut Painter, size: (f32, f32), title: &str, pictured: Option<(f32, f32)>, c: &Seen, (icon, shade): &Look) {
     let own = shade.unwrap_or(p.theme.accent);
-    let (near, numbered) = (near(c.d), c.number.is_some());
+    let (near, numbered) = (c.near, c.number.is_some());
     let all = RectF { x: 0.0, y: 0.0, w: size.0, h: size.1 };
     larger(p, (c.card.rect.x, c.card.rect.y), (c.card.scale, c.card.scale), |p| {
         p.moved(c.frame, (0.0, 0.0), |p| {
-            paint_plate(p, all, own, false);
-            p.moved(near, (0.0, 0.0), |p| paint_plate(p, all, own, true));
+            paint_plate(p, all, RADIUS, own, false);
+            p.moved(near, (0.0, 0.0), |p| paint_plate(p, all, RADIUS, own, true));
             let widths = [false, true].map(|chosen| p.text_width(title, &title_style(p.theme, chosen)));
             for (chosen, look) in [false, true].into_iter().zip(titles(near, wider(widths))) {
                 let (x, most) = title_room(size.0, f32::from(u8::from(chosen)), numbered);
@@ -482,6 +569,33 @@ pub fn paint_card(p: &mut Painter, size: (f32, f32), title: &str, pictured: Opti
     });
 }
 
+/// The same of one in the grid.
+#[cfg(test)]
+pub fn paint_tile(p: &mut Painter, size: (f32, f32), title: &str, pictured: Option<(f32, f32)>, c: &Seen, (icon, shade): &Look) {
+    let own = shade.unwrap_or(p.theme.accent);
+    let all = RectF { x: 0.0, y: 0.0, w: size.0, h: size.1 };
+    larger(p, (c.card.rect.x, c.card.rect.y), (c.card.scale, c.card.scale), |p| {
+        p.moved(c.frame, (0.0, 0.0), |p| {
+            paint_plate(p, all, GRID_RADIUS, own, false);
+            p.moved(c.near, (0.0, 0.0), |p| {
+                paint_plate(p, all, GRID_RADIUS, own, true);
+                paint_close(p, close_place(all));
+            });
+            paint_tile_title(p, tile_title(size.0), title);
+            paint_icon(p, tile_icon(), icon.as_ref());
+            let r = grid::picture(all);
+            match pictured {
+                Some(own) => p.round_rect(fitted(own, r).inset(1.0), 0.0, Rgba(0, 0, 0, 0xFF)),
+                None => {
+                    p.round_rect(r, 0.0, faint(own, 0.10));
+                    let long = BIG_ICON.min(r.h * 0.6).min(r.w * 0.6);
+                    paint_icon(p, RectF { x: r.x + (r.w - long) / 2.0, y: r.y + (r.h - long) / 2.0, w: long, h: long }, icon.as_ref());
+                }
+            }
+        });
+    });
+}
+
 /// The light behind the cards, the same way.
 #[cfg(test)]
 pub fn paint_light(p: &mut Painter, size: (f32, f32), card: Spot, c: Rgba, shows: f32) {
@@ -491,6 +605,7 @@ pub fn paint_light(p: &mut Painter, size: (f32, f32), card: Spot, c: Rgba, shows
 
 #[cfg(test)]
 mod tests {
+    use super::super::carousel::near;
     use super::*;
 
     #[test]
@@ -524,6 +639,16 @@ mod tests {
         assert!((a.scale.0 - 1.0).abs() < 1e-4 && (a.scale.1 - 1.0).abs() < 1e-4 && (d.scale.0 - 1.0).abs() < 1e-4 && (d.scale.1 - 1.0).abs() < 1e-4);
         assert_eq!((a.shows, b.shows, c.shows, d.shows), (1.0, 0.0, 0.0, 1.0));
         assert_eq!(wider([0.0, 0.0]), 1.0);
+    }
+
+    #[test]
+    fn what_closes_a_window_lies_on_its_card_and_beside_the_title() {
+        for w in [120.0, 260.0, 700.0] {
+            let card = RectF { x: 40.0, y: 60.0, w, h: 200.0 };
+            let (close, title) = (close_place(card), tile_title(w));
+            assert!(close.x > card.x + title.x + title.w && close.x + close.w < card.x + card.w, "{w}");
+            assert!(close.y > card.y && close.y + close.h < grid::picture(card).y, "{w}");
+        }
     }
 
     #[test]
@@ -565,16 +690,19 @@ mod tests {
         let t = Tools { dev: &dev, text: &text, theme: &theme, scale: 1.25 };
         let size = (600.0, 416.0);
         let mut stock = Stock::default();
-        let mut c = Seen { window: 0, d: 0.4, card: Spot { rect: RectF { x: 10.0, y: 20.0, w: 480.0, h: 333.0 }, scale: 0.8 }, frame: 0.9, dark: 0.1, number: Some((2, 0.5)), picture: RectF::default(), shows: 1.0, over: 0.0 };
+        let mut c = Seen { window: 0, d: 0.4, near: near(0.4), card: Spot { rect: RectF { x: 10.0, y: 20.0, w: 480.0, h: 333.0 }, scale: 0.8 }, frame: 0.9, dark: 0.1, number: Some((2, 0.5)), picture: RectF::default(), shows: 1.0, over: 0.0 };
         for pictured in [Some((1500.0, 800.0)), None] {
             let mut f = Face::new(&cards, &t, &mut stock, size, "Ảnh đám cưới", true, pictured, &(None, None)).unwrap();
             for (d, number) in [(0.4, Some((2, 0.5))), (0.0, Some((8, 1.0))), (-1.0, None)] {
-                (c.d, c.number) = (d, number);
+                (c.d, c.near, c.number) = (d, near(d), number);
                 f.place(&cards, &t, &mut stock, &c, (100.0, 50.0), 1.0, d == 0.0).unwrap();
             }
-            assert_eq!(f.digit, Some(8));
+            assert!(matches!(&f.kind, Kind::Row(r) if r.digit == Some(8)));
             f.raise(&cards).unwrap();
             f.hide().unwrap();
+            // The same in the grid, where a card has no number.
+            let mut f = Face::tile(&cards, &t, (240.0, 180.0), "", pictured, &(None, None)).unwrap();
+            f.place(&cards, &t, &mut stock, &c, (100.0, 50.0), 1.0, true).unwrap();
         }
         assert_eq!(stock.digits.iter().filter(|d| d.is_some()).count(), 2, "each number is drawn once");
         let light = lamp(&cards, &t, &mut stock, size).unwrap();

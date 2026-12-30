@@ -9,10 +9,61 @@ use windows::Win32::Foundation::{HANDLE, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::{GetCurrentThreadId, INFINITE, WaitForSingleObject};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetMessageW, MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_QUIT,
+    GetMessageW, HHOOK, MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_QUIT,
 };
 
 pub type HookProc = unsafe extern "system" fn(i32, WPARAM, LPARAM) -> LRESULT;
+
+/// A low-level keyboard hook on this thread, whose messages must be read.
+pub struct Placed {
+    hook: Option<HHOOK>,
+    proc: HookProc,
+}
+
+impl Placed {
+    pub fn new(proc: HookProc) -> windows::core::Result<Placed> {
+        Ok(Placed { hook: Some(put(proc)?), proc })
+    }
+
+    /// Not in place yet: `renew` tries.
+    pub fn none(proc: HookProc) -> Placed {
+        Placed { hook: None, proc }
+    }
+
+    /// Puts it in place once more, before all others. Windows takes a hook away
+    /// that answered late a few times, and tells nobody; and another program's,
+    /// put in place after ours, can keep the keys to itself.
+    pub fn renew(&mut self) {
+        match put(self.proc) {
+            Ok(new) => take_away(self.hook.replace(new)),
+            Err(e) => crate::log::debug(&format!("a keyboard hook couldn't be renewed: {e}")),
+        }
+    }
+
+    /// As when Windows has taken it away: nothing here knows.
+    #[cfg(test)]
+    pub fn lose(&self) {
+        take_away(self.hook);
+    }
+}
+
+impl Drop for Placed {
+    fn drop(&mut self) {
+        take_away(self.hook.take());
+    }
+}
+
+fn put(proc: HookProc) -> windows::core::Result<HHOOK> {
+    unsafe { GetModuleHandleW(None).and_then(|m| SetWindowsHookExW(WH_KEYBOARD_LL, Some(proc), Some(m.into()), 0)) }
+}
+
+fn take_away(hook: Option<HHOOK>) {
+    if let Some(h) = hook {
+        unsafe {
+            let _ = UnhookWindowsHookEx(h);
+        }
+    }
+}
 
 /// The hook and its thread; dropping it ends both.
 pub struct KeyHook {
@@ -50,8 +101,7 @@ fn run(proc: HookProc, ready: &Sender<windows::core::Result<u32>>) {
         let _ = PeekMessageW(&mut msg, None, 0, 0, PM_NOREMOVE);
         GetCurrentThreadId()
     };
-    let hook = unsafe { GetModuleHandleW(None).and_then(|m| SetWindowsHookExW(WH_KEYBOARD_LL, Some(proc), Some(m.into()), 0)) };
-    let hook = match hook {
+    let _hook = match Placed::new(proc) {
         Ok(h) => h,
         Err(e) => {
             let _ = ready.send(Err(e));
@@ -60,9 +110,6 @@ fn run(proc: HookProc, ready: &Sender<windows::core::Result<u32>>) {
     };
     let _ = ready.send(Ok(id));
     while unsafe { GetMessageW(&mut msg, None, 0, 0) }.0 > 0 {}
-    unsafe {
-        let _ = UnhookWindowsHookEx(hook);
-    }
 }
 
 /// Waits until a thread that was told to stop has done so. Windows may have

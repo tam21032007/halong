@@ -1,0 +1,7 @@
+Ctrl+Alt+W	Ctrl+Alt+W
+Ctrl+Shift+Alt+W	Ctrl+Maj+Alt+W
+All windows key	Touche de toutes les fenêtres
+Shows every open window at once, to pick one	Affiche toutes les fenêtres ouvertes à la fois, pour en choisir une
+All windows at once	Toutes les fenêtres à la fois
+Three fingers up on the touchpad	Trois doigts vers le haut sur le pavé tactile
+Give this swipe the key above, in the touchpad settings of Windows	Associez à ce geste la touche ci-dessus, dans les paramètres du pavé tactile de Windows

@@ -57,7 +57,9 @@ pub const WM_APP_FRONT: u32 = WM_APP + 21;
 pub const WM_APP_LET_GO: u32 = WM_APP + 22;
 /// Win+T: the keyboard goes along the dock's apps.
 pub const WM_APP_RING: u32 = WM_APP + 23;
-// The next free one is WM_APP + 24. A message posted while the App is busy (a
+/// To the thread of the Windows keys' hook: puts it in place once more.
+pub const WM_APP_HOOK_AGAIN: u32 = WM_APP + 24;
+// The next free one is WM_APP + 25. A message posted while the App is busy (a
 // menu, a drag) is lost; what must arrive is an `AppEvent` (`EventSender`).
 
 #[derive(Debug)]

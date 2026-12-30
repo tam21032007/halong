@@ -335,7 +335,6 @@ impl Show {
         let (m, still, k) = (scene.moment(now), !self.moves(scene, now), self.monitor.scale);
         let dev = self.dev.clone();
         let tools = Tools { dev: &dev, text, theme, scale: k };
-        let size = scene.card();
         for (i, item) in self.items.iter_mut().enumerate() {
             let c = m.cards.iter().find(|c| c.window == i);
             let r = c.map_or(RECT::default(), |c| whole(c.picture, k));
@@ -366,7 +365,12 @@ impl Show {
                 let look = looks.get(&item.icon).cloned().flatten().unwrap_or_default();
                 item.own = look.1.unwrap_or(theme.accent);
                 let pictured = item.thumb.is_some().then_some((item.size.0 / k, item.size.1 / k));
-                item.face = Some(Face::new(&self.cards, &tools, &mut self.stock, size, &item.title, c.number.is_some(), pictured, &look)?);
+                let size = scene.card_of(c.window);
+                item.face = Some(if scene.is_grid() {
+                    Face::tile(&self.cards, &tools, size, &item.title, pictured, &look)?
+                } else {
+                    Face::new(&self.cards, &tools, &mut self.stock, size, &item.title, c.number.is_some(), pictured, &look)?
+                });
                 restack = true;
             }
             let at = corner(c, k, item.thumb.is_some(), still);
@@ -380,8 +384,10 @@ impl Show {
             }
             item.shown = true;
         }
-        self.drop_far_faces(scene, now);
-        self.put_light(&m, size, &tools, now)?;
+        if !scene.is_grid() {
+            self.drop_far_faces(scene, now);
+            self.put_light(&m, scene.card(), &tools, now)?;
+        }
         // The nearest is in front of all others.
         for c in m.cards.iter().filter(|_| restack) {
             let item = &self.items[c.window];
@@ -391,7 +397,9 @@ impl Show {
         }
         let middle = scene.middle();
         if let Some(w) = &self.words {
-            w.place(middle, size.1, k, m.words)?;
+            // Over the card in the middle; over all of them in the grid.
+            let below = if scene.is_grid() { scene.screen().1 } else { scene.card().1 };
+            w.place(middle, below, k, m.words)?;
             if restack {
                 w.raise(&self.cards)?;
             }
@@ -463,6 +471,7 @@ mod tests {
         let c = |x: f32| Seen {
             window: 0,
             d: 0.3,
+            near: 0.7,
             card: Spot { rect: RectF { x, y: 50.0, w: 500.0, h: 350.0 }, scale: 0.8 },
             frame: 1.0,
             dark: 0.1,

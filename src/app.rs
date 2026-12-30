@@ -2652,6 +2652,7 @@ impl App {
                     Some(Job::Search) if self.picker.is_none() => self.toggle_search(),
                     Some(Job::Screenshot) => self.take_shot(),
                     Some(Job::ToggleIsland) if self.picker.is_none() => self.toggle_island(),
+                    Some(Job::AllWindows) if self.picker.is_none() => crate::switcher::all_windows(),
                     _ => {}
                 }
                 Some(LRESULT(0))

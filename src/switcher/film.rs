@@ -332,7 +332,7 @@ fn row(n: usize, pos: f32, card: (f32, f32), middle: (f32, f32), numbered: bool)
         .filter(|(_, d)| d.abs() < 2.5)
         .map(|(i, d)| {
             let c = spot(d, card, middle);
-            (Seen { window: i, d, card: c, frame: 1.0, dark: 1.0 - bright(d), number: numbered.then_some((i, 1.0)), picture: fitted((1600.0, 1000.0), picture(c)), shows: bright(d), over: 0.0 }, c)
+            (Seen { window: i, d, near: near(d), card: c, frame: 1.0, dark: 1.0 - bright(d), number: numbered.then_some((i, 1.0)), picture: fitted((1600.0, 1000.0), picture(c)), shows: bright(d), over: 0.0 }, c)
         })
         .collect();
     all.sort_by(|a, b| b.0.d.abs().total_cmp(&a.0.d.abs()));
@@ -389,6 +389,43 @@ fn picture_alt_tab() {
             p.moved(c.shows, (0.0, 0.0), |p| p.image(&views[c.window], c.picture, 4.0));
         }
     });
+}
+
+/// All windows at once, few and many of them, as they open and at rest. Run with
+/// NP_SHOTS set.
+#[test]
+#[ignore = "pictures to look at"]
+fn picture_all_windows() {
+    for name in ["glass", LIGHT] {
+        for (n, chosen) in [(3usize, 1usize), (6, 3), (17, 9)] {
+            for (when, ms) in [("opens", 110u64), ("rest", 1500)] {
+                shot::take(&format!("all-windows-{name}-{n}-{when}"), 1920, 1080, |p| {
+                    p.theme = theme(name);
+                    let made: Vec<Made> = (0..n).map(|i| all_windows().swap_remove(i % 6)).collect();
+                    let set = Set::new(p, made);
+                    let order: Vec<usize> = (0..n.min(6)).collect();
+                    let screen = set.screen(p, &order);
+                    let t = Instant::now();
+                    let mut s = Scene::new(n, CALM, t);
+                    s.open_all(SCREEN, false, set.windows(), t);
+                    s.go_to(chosen, t);
+                    let m = s.moment(t + Duration::from_millis(ms));
+                    face::larger(p, (0.0, 0.0), (1.25, 1.25), |p| {
+                        p.image(&screen, WHOLE, 0.0);
+                        p.moved(m.dim, (0.0, 0.0), |p| p.round_rect(WHOLE, 0.0, Rgba(0x20, 0x20, 0x28, 0xC0)));
+                        p.moved(m.dim, (0.0, 0.0), |p| p.round_rect(WHOLE, 0.0, DARK_ON_BLUR));
+                        for c in &m.cards {
+                            let w = &set.windows[c.window];
+                            face::paint_tile(p, s.card_of(c.window), w.title, (w.size.0 > 0.0).then_some(w.size), c, &set.looks[c.window]);
+                        }
+                        for c in m.cards.iter().rev() {
+                            p.moved(c.shows, (0.0, 0.0), |p| p.image(&set.views[c.window], c.picture, 0.0));
+                        }
+                    });
+                });
+            }
+        }
+    }
 }
 
 /// Alt+Tab for scripts/film.py: the windows glide past, 50 pictures a
