@@ -84,6 +84,10 @@ So these are the defaults, each of which can be changed in Settings:
 - **Where it isn't certain whose banner it is, Windows gets it back** (`notifications/whose.rs`), after 1.3 seconds: a message said twice is
   better than one that is lost. So of two that come at the very same time both may be said twice. A login code that is seen in Windows' own
   banner gets no popup here; it can be copied in the tab and on the closed island.
+- **Windows' banner stays away while the island is open too** (2.0.7): the message is counted on the bell at once and said as the island closes
+  (`popups::Later`: for two minutes, the last four). Before, it was Windows' to say, and the person who uses this one saw it every time they were
+  at the music. And a website's message that asks to stay until it was seen (Chrome makes a "reminder" of it) is said like any other: only what
+  can be put off or has something to choose is left to Windows (`toast::wants_answer`).
 - **A click on a message goes to the chat it is about where that is certain to be safe** (`notifications/activator.rs`): its own address, or,
   for a program that Electron has registered for it, the name it gave the message, passed to that program alone and never as a command.
   Any other app only comes to the front.
@@ -146,9 +150,13 @@ So these are the defaults, each of which can be changed in Settings:
 - **Alt+Tab stays a row, not Smooth's grid**: a digit or a few letters get to a far window. No typing program works while Alt is held, so
   Telex and VNI ("tieengs", "tie6ng1") are read as such only when nothing fits the letters as they stand.
 - **All windows at once are a grid** (`switcher/grid.rs`, 2.0.6), with a key of its own (Ctrl+Alt+W). It is asked for with three fingers up on a
-  touchpad: Windows presses the key for that swipe once somebody chose so in its settings (Touchpad, Advanced gestures). To come before its
+  touchpad: Windows presses the key for that swipe, as its settings offer it (Touchpad, Advanced gestures). To come before its
   Task View was tried and is no good: nobody gets in front of that while it is open, and closed the moment it comes it is still seen for
   0.4 s. Win+Tab stays Windows', who alone has the virtual desktops.
+- **The program makes that setting of Windows by itself** (`switcher/touchpad.rs`, 2.0.7), as nobody would find it. It is the one setting of
+  Windows changed without being asked, so: only where the swipe opens Task View, never over somebody's own choice; what was there is noted
+  first and comes back when the program ends, crashes or is removed; what is changed in Windows meanwhile is left alone. Explorer is told by
+  an interface that isn't documented; where that fails nothing is changed.
 - **Alt+Tab's windows come from where they are and go back there** (`switcher/scene.rs`, one pure function of time for the screen and the
   films). From three windows on the row is a ring, not from six: held down, Tab made a short row shake between its ends.
 - **One size is one number**: it is in `MonitorInfo::scale`. It grows less where a screen would have no room for the open island. Windows of

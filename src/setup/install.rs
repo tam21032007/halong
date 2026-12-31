@@ -357,6 +357,7 @@ pub fn uninstall(dir: &Path, data: bool) -> Result<(), String> {
         return Err(trf("Halong is still in use: {}", &[&e]));
     }
     crate::ai::claude_line::undo(dir);
+    crate::switcher::touchpad::give_back_for(&data_dir);
     identity::unregister();
     if let Err(e) = crate::autostart::remove() {
         log::debug(&format!("setup: {e}"));

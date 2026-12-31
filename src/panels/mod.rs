@@ -388,6 +388,10 @@ pub trait Panel {
     fn fate(&self, _popup: &crate::popups::PopupKind) -> crate::popups::Fate {
         crate::popups::Fate::Same
     }
+    /// Whether nobody has seen this message of its yet.
+    fn is_unread(&self, _message: crate::notifications::store::Key) -> bool {
+        true
+    }
     /// What comes next, for the closed island while nothing plays.
     fn closed_line(&self) -> Option<ClosedLine> {
         None

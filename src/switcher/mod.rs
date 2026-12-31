@@ -5,7 +5,7 @@
 //! to one, Enter chooses.
 //!
 //! A key of its own shows all windows at once instead (`grid`), and three fingers
-//! up on a touchpad where Windows was told to press that key for them. That has
+//! up on a touchpad, as Windows is told to press it for them (`touchpad`). That has
 //! the keyboard, and stays until a window is chosen. (To take the place of
 //! Windows' Task View once it has opened doesn't do: nobody gets in front of it,
 //! and it is seen for half a second however soon it is closed.)
@@ -27,6 +27,7 @@ mod keys;
 mod places;
 mod scene;
 mod show;
+pub mod touchpad;
 
 use std::cell::RefCell;
 use std::collections::HashMap;

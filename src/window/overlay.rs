@@ -123,6 +123,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         // Signing out: only what Windows would keep of the hidden taskbar.
         if msg == WM_ENDSESSION && wparam.0 != 0 && !is_being_closed(msg, wparam, lparam) {
             crate::taskbar::explorer::sign_out();
+            crate::switcher::touchpad::sign_out();
         }
 
         if msg == WM_APP_QUIT || is_being_closed(msg, wparam, lparam) {

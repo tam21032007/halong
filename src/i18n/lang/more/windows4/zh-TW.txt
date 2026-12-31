@@ -4,4 +4,4 @@ All windows key	所有視窗的按鍵
 Shows every open window at once, to pick one	一次顯示所有開啟的視窗，供您選擇
 All windows at once	一次顯示所有視窗
 Three fingers up on the touchpad	在觸控板上用三指向上撥動
-Give this swipe the key above, in the touchpad settings of Windows	在 Windows 的觸控板設定中，將此手勢指定為上面的按鍵
+All windows as well, instead of the view Windows has for it	同樣顯示所有視窗，取代 Windows 內建的檢視

@@ -4,4 +4,4 @@ All windows key	Taste für alle Fenster
 Shows every open window at once, to pick one	Zeigt alle offenen Fenster auf einmal, zum Auswählen
 All windows at once	Alle Fenster auf einmal
 Three fingers up on the touchpad	Drei Finger nach oben auf dem Touchpad
-Give this swipe the key above, in the touchpad settings of Windows	Dieser Geste in den Touchpad-Einstellungen von Windows die Taste oben zuweisen
+All windows as well, instead of the view Windows has for it	Ebenfalls alle Fenster, statt der Ansicht von Windows

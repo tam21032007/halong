@@ -233,6 +233,8 @@ trait World {
     fn restore(&self) -> bool;
     fn settle(&self);
     fn wait_for_smooth(&self);
+    /// What else of Windows' was changed for as long as the program runs.
+    fn give_rest_back(&self);
     fn note_crash(&self, end: &End);
     fn start_program(&self);
     fn pause(&self, time: Duration);
@@ -269,6 +271,7 @@ fn after(w: &impl World, end: Option<End>) {
         // It takes over the note as well.
         return;
     }
+    w.give_rest_back();
     if back {
         return;
     }
@@ -321,6 +324,10 @@ impl World for Here {
         if smooth::state() == State::HasTaskbar {
             smooth::wait_until_gone();
         }
+    }
+
+    fn give_rest_back(&self) {
+        crate::switcher::touchpad::give_back_now();
     }
 
     fn note_crash(&self, end: &End) {
@@ -404,6 +411,8 @@ mod tests {
         }
 
         fn wait_for_smooth(&self) {}
+
+        fn give_rest_back(&self) {}
 
         fn note_crash(&self, _: &End) {
             self.did.borrow_mut().push("crash");

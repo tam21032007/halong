@@ -245,7 +245,7 @@ pub struct App {
     text_cursor: crate::ui::ime::Cursor,
     popups: PopupQueue,
     /// Popups that wait until the island can show them.
-    waiting: Vec<PopupKind>,
+    waiting: popup::Later,
     audio: Option<AudioWatch>,
     bluetooth: Option<BluetoothWatch>,
     /// Wi-Fi networks joined and left, while their popup is on (#74).
@@ -459,7 +459,7 @@ impl App {
             ime_typed: String::new(),
             text_cursor: Default::default(),
             popups: PopupQueue::default(),
-            waiting: Vec::new(),
+            waiting: popup::Later::default(),
             audio: None,
             bluetooth: None,
             wifi: None,
@@ -647,9 +647,10 @@ impl App {
             && self.size != SizeClass::Expanded;
         volume_keys::set_taking(shows && self.volume_keys.is_some());
         // And whether a message is said on the island, not in Windows' corner:
-        // not in a time of focus, when none is.
+        // not in a time of focus, when none is. While the island is open one
+        // waits until it is closed (`let_wait`).
         let says = self.cfg.current.popups.notifications && !crate::widgets::timer::focusing();
-        banner::set_taking(says && allows_island_action(self.paused, self.presence) && self.size != SizeClass::Expanded);
+        banner::set_taking(says && allows_island_action(self.paused, self.presence));
     }
 
     fn now_ms() -> u64 {
@@ -662,8 +663,8 @@ impl App {
             return;
         }
         if !allows_island_action(self.paused, self.presence) || self.size == SizeClass::Expanded {
-            if k.can_wait() {
-                self.waiting.push(k);
+            if k.can_wait() || k.is_words() && allows_island_action(self.paused, self.presence) {
+                self.let_wait(vec![k]);
             } else if matches!(k, PopupKind::Shot { .. }) {
                 // It is saved; only its picture here is of no use any more.
                 tools::waiting::forget();
@@ -683,9 +684,37 @@ impl App {
         self.shot_takes_off();
     }
 
-    /// The island can be seen again, closed: what has waited for that.
+    /// The island is open, or just opens: these are said once it is closed. One in
+    /// the list that is open now can be read there.
+    fn let_wait(&mut self, all: Vec<PopupKind>) {
+        for k in all {
+            if let Some(key) = k.message() {
+                // So Windows needn't say it.
+                banner::shown(key);
+                if self.shows_tab(PanelId::Notifications) {
+                    continue;
+                }
+            }
+            self.waiting.push(k, Self::now_ms());
+        }
+    }
+
+    /// The island can be seen again, closed: what has waited for that. A message
+    /// that was read meanwhile, or is gone, is no news; it says what it says by now.
     fn show_waiting(&mut self) {
-        for k in std::mem::take(&mut self.waiting) {
+        for k in self.waiting.take(Self::now_ms()) {
+            let tab = self.panels.iter().find(|p| p.id() == PanelId::Notifications);
+            let Some(k) = (match (k.message(), tab) {
+                (Some(key), Some(tab)) if tab.is_unread(key) => match tab.fate(&k) {
+                    popup::Fate::Same => Some(k),
+                    popup::Fate::Now(now) => Some(now),
+                    popup::Fate::Gone => None,
+                },
+                (Some(_), _) => None,
+                (None, _) => Some(k),
+            }) else {
+                continue;
+            };
             self.push_popup(k);
         }
     }
@@ -1333,8 +1362,9 @@ impl App {
         }
         // One tab is open in one place.
         self.close_desk();
-        // Reminders behind the one showing come once it is closed again.
-        self.waiting.extend(self.popups.clear());
+        // Those behind the one showing come once it is closed again.
+        let behind = self.popups.clear();
+        self.let_wait(behind);
         unsafe {
             let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
         }
@@ -1920,6 +1950,7 @@ impl App {
             cfg.general.alt_tab = config::Opens::Windows;
         }
         crate::switcher::sync(&cfg, &self.dev);
+        crate::switcher::touchpad::sync(&cfg);
     }
 
     fn set_paused(&mut self, paused: bool) {
@@ -2014,7 +2045,9 @@ impl App {
             self.dwell = HoverDwell::default();
         } else if new == Presence::FullscreenClock {
             self.collapse();
-            self.waiting.extend(self.popups.clear());
+            // The messages among them are Windows' to say here.
+            let must = self.popups.clear().into_iter().filter(PopupKind::can_wait).collect();
+            self.let_wait(must);
             unsafe {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
             }
@@ -2965,6 +2998,7 @@ impl Drop for App {
         // drawing to be saved or for Do Not Disturb, waits behind it.
         keys::stop();
         crate::switcher::stop();
+        crate::switcher::touchpad::give_back();
         crate::ui::menu::finish();
         taskbar::shutdown();
         alerts::stop();

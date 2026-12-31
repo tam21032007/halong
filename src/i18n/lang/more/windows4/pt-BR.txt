@@ -4,4 +4,4 @@ All windows key	Tecla de todas as janelas
 Shows every open window at once, to pick one	Mostra todas as janelas abertas de uma vez, para escolher uma
 All windows at once	Todas as janelas de uma vez
 Three fingers up on the touchpad	Três dedos para cima no touchpad
-Give this swipe the key above, in the touchpad settings of Windows	Atribua a este gesto a tecla acima, nas configurações de touchpad do Windows
+All windows as well, instead of the view Windows has for it	Também todas as janelas, em vez da visão do Windows

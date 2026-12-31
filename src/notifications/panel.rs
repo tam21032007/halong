@@ -1021,6 +1021,10 @@ impl Panel for NotifPanel {
         if now == *k { Fate::Same } else { Fate::Now(now) }
     }
 
+    fn is_unread(&self, message: Key) -> bool {
+        self.unread.contains(&message.id) && self.store.find(message).is_some()
+    }
+
     /// Until the tick by a copied code is a copy sign again.
     fn tick_ms(&self) -> Option<u32> {
         self.copied.filter(|(_, at)| tick_ms().saturating_sub(*at) < COPIED_MS).map(|_| COPIED_MS as u32 / 4)

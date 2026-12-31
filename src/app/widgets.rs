@@ -81,6 +81,6 @@ impl App {
         let (glyph, title) = if t.focus { (GLYPH_FOCUS, tr("Focus")) } else { (GLYPH_TIMER, tr("Timer")) };
         let k = PopupKind::Note { glyph, title: title.into(), detail };
         // The open island shows none: this one comes once it has closed.
-        if self.size == SizeClass::Expanded { self.waiting.push(k) } else { self.push_popup(k) }
+        if self.size == SizeClass::Expanded { self.let_wait(vec![k]) } else { self.push_popup(k) }
     }
 }

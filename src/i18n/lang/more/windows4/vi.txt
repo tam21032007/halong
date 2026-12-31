@@ -4,4 +4,4 @@ All windows key	Phím hiện mọi cửa sổ
 Shows every open window at once, to pick one	Hiện tất cả cửa sổ đang mở cùng lúc để chọn
 All windows at once	Mọi cửa sổ cùng lúc
 Three fingers up on the touchpad	Vuốt 3 ngón lên trên bàn di chuột
-Give this swipe the key above, in the touchpad settings of Windows	Gán cử chỉ này cho phím ở trên, trong cài đặt bàn di chuột của Windows
+All windows as well, instead of the view Windows has for it	Cũng hiện mọi cửa sổ, thay cho bảng của Windows

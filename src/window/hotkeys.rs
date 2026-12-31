@@ -76,6 +76,11 @@ impl Hotkey {
         (mods & !MOD_SHIFT.0 != 0).then_some(Hotkey(Some((mods, vk))))
     }
 
+    /// What is held (`MOD_...`), and the key.
+    pub fn parts(&self) -> Option<(u32, u16)> {
+        self.0
+    }
+
     /// As written in the settings file.
     pub fn is(&self, s: &str) -> bool {
         Hotkey::parse(s) == Some(*self)

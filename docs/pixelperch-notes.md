@@ -749,7 +749,8 @@ When trying things in the running app on somebody's PC:
 - Bash heredocs here drop a backslash before `,`, `;` and `u` in some scripts:
   write code with backslashes through the editor, not `cat <<EOF` or `python -c`.
 - A popup pushed while the island is open, hidden or paused is dropped. One that
-  must be seen says so in `PopupKind::can_wait` and is shown afterwards. Which of
+  must be seen says so in `PopupKind::can_wait` and is shown afterwards; a message
+  too, but only where the island was open (`App::let_wait`). Which of
   two comes first is `PopupKind::rank`: only the first two ranks interrupt.
 - A click that takes a popup away must also close the island, or open it on a
   tab: with no popup left it would stay as large, and empty (`click_popup`).

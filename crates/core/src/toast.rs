@@ -90,7 +90,20 @@ pub fn tag_words(tag: &str) -> Option<String> {
 /// A call, an alarm or a reminder: it stays until somebody answers with one of its buttons.
 pub fn wants_answer(xml: &str) -> bool {
     let kind = toast(xml).and_then(|t| attr(t, "scenario"));
-    kind.is_some_and(|k| ["incomingCall", "alarm", "reminder"].iter().any(|n| k.eq_ignore_ascii_case(n)))
+    kind.is_some_and(|k| ["incomingCall", "alarm"].iter().any(|n| k.eq_ignore_ascii_case(n)) || k.eq_ignore_ascii_case("reminder") && can_be_put_off(xml))
+}
+/// Whether there is something to choose, or Windows itself brings it up again later ("Snooze"). A website in a
+/// browser is a reminder as well once it wants its message to stay until it was seen: all it has is a button to close it.
+fn can_be_put_off(xml: &str) -> bool {
+    let is_system = |t| attr(t, "activationType").is_some_and(|a| a.eq_ignore_ascii_case("system"));
+    tags(xml, "<input").next().is_some() || tags(xml, "<action").any(is_system)
+}
+/// What stands in each tag that begins like this.
+fn tags<'a>(xml: &'a str, begins: &'a str) -> impl Iterator<Item = &'a str> {
+    xml.match_indices(begins).filter_map(move |(i, _)| {
+        let rest = &xml[i + begins.len()..];
+        Some(&rest[..end_of_tag(rest)?]).filter(|t| t.is_empty() || t.starts_with(|c: char| c.is_whitespace() || c == '/'))
+    })
 }
 /// What its first tag says about all of it.
 fn toast(xml: &str) -> Option<&str> {
@@ -266,10 +279,16 @@ mod tests {
 
     #[test]
     fn calls_alarms_and_reminders_want_an_answer() {
-        for kind in ["incomingCall", "alarm", "reminder", "Reminder"] {
+        for kind in ["incomingCall", "alarm", "Alarm"] {
             assert!(wants_answer(&format!("<toast launch='a>b' scenario=\"{kind}\"><visual/></toast>")), "{kind}");
         }
+        for actions in ["<input id='time' type='selection'/>", "<action content='b' arguments='a>b'/><action activationType=\"system\" arguments='snooze' content=''/>"] {
+            assert!(wants_answer(&format!("<toast scenario='Reminder'><visual/><actions>{actions}</actions></toast>")), "{actions}");
+        }
         assert!(!wants_answer("<toast scenario='urgent'/>") && !wants_answer("<toast><visual/></toast>"));
+        // As a website in Chrome sends it.
+        let close = "<action activationType='background' content='Close' arguments='system'/><action placement='contextMenu' activationType='foreground' content='Settings' arguments='1'/>";
+        assert!(!wants_answer(&format!("<toast launch='0' scenario='reminder'><visual/><actions>{close}</actions></toast>")) && !wants_answer("<toast scenario='reminder'/>"));
         assert!(!wants_answer("<toast launch='scenario=alarm'><visual scenario='alarm'/></toast>") && !wants_answer(""));
     }
 }

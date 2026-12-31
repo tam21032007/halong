@@ -2,10 +2,16 @@
 
 What changed in each version, newest first. Up to 1.4.2 these are the notes of the original PixelPerch's releases on GitHub. The app shows them in Settings, Data & about, What's new.
 
+# 2.0.7 (2026-12-31)
+
+- **Windows' own messages stay away while the island is open too.** One that comes meanwhile is counted on the bell and said as the island closes. Before, Windows showed it in its corner, and the island never said it
+- **Messages of websites that ask to stay until they were seen**, as Chrome's sometimes do, are said on the island like any other. Windows' banner stood in the corner until somebody closed it. Calls, alarms and reminders that can be put off are still Windows', with their buttons
+- **Three fingers up on the touchpad show all windows at once**, by themselves: Halong tells Windows to press Ctrl+Alt+W for that swipe. If you have chosen something else for it in Windows, that stays. When Halong ends or is removed the swipe is Windows' again; the switch is in Settings, Shortcuts
+
 # 2.0.6 (2026-12-30)
 
 - **Alt+Tab is Halong's on every PC.** On some, Windows' own came instead: where another program passes the keys on (remote control, one that gives keys another meaning, the driver of a keyboard or a touchpad), and where Windows had quietly stopped telling Halong of the keys, as it does on a PC that is busy. Halong now takes those keys too, takes the place of Windows' own when that has opened all the same, and listens anew from then on
-- **All windows at once**: Ctrl+Alt+W shows every open window in rows, each as large as there is room for. Click one, or go there with the arrows and Enter; type to find it, Del or the X closes it, Esc leaves. For three fingers up on the touchpad, give that swipe this key in the settings of Windows (Settings, Shortcuts has the way there)
+- **All windows at once**: Ctrl+Alt+W shows every open window in rows, each as large as there is room for. Click one, or go there with the arrows and Enter; type to find it, Del or the X closes it, Esc leaves. For three fingers up on the touchpad, give that swipe this key in the settings of Windows
 - **Over apps run as administrator**, such as Task Manager, it opens sooner, and also while the PC is busy
 
 # 2.0.5 (2026-12-30)

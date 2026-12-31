@@ -4,4 +4,4 @@ All windows key	Tüm pencereler tuşu
 Shows every open window at once, to pick one	Açık olan tüm pencereleri aynı anda gösterir, birini seçmeniz için
 All windows at once	Tüm pencereler aynı anda
 Three fingers up on the touchpad	Dokunmatik yüzeyde üç parmak yukarı
-Give this swipe the key above, in the touchpad settings of Windows	Windows'un dokunmatik yüzey ayarlarında bu harekete yukarıdaki tuşu verin
+All windows as well, instead of the view Windows has for it	Windows'un kendi görünümü yerine yine tüm pencereler

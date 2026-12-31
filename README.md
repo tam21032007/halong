@@ -49,7 +49,7 @@ và chạy `halong.exe --restore` trong thư mục đã cài.
 | **Dock** | Icon ứng dụng, CPU, RAM, mạng, pin, đồng hồ. Bấm vào Wi-Fi, âm thanh hay đồng hồ thì chính miếng kính đó mở ra thành bảng. Tự ẩn được. |
 | **Bắt đầu và tìm kiếm** | Mở cạnh các icon, tìm ứng dụng, file, tính toán, đổi đơn vị. |
 | **Alt+Tab** | Cửa sổ thu nhỏ từ đúng chỗ của nó, lướt qua thành thẻ, thả tay thì bay về. |
-| **Mọi cửa sổ** | Ctrl+Alt+W hiện hết cửa sổ thành lưới, chạm để chọn. Gán được cho vuốt 3 ngón trên bàn di chuột. |
+| **Mọi cửa sổ** | Ctrl+Alt+W hiện hết cửa sổ thành lưới, chạm để chọn. Vuốt 3 ngón lên trên bàn di chuột cũng ra. |
 | **Bảng nhớ tạm** | Win+V: chữ, ảnh, file đã chép. Mục từ trình quản lý mật khẩu được giữ kín. |
 | **Kính** | Kính mờ hoặc kính lỏng, sáng hoặc tối. |
 

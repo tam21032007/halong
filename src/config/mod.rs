@@ -245,9 +245,11 @@ pub struct General {
     pub accent: Option<Rgba>,
     /// Whose Alt+Tab shows (`switcher`).
     pub alt_tab: Opens,
-    /// Shows all windows at once (`switcher::grid`). Windows can press it for three
-    /// fingers up on a touchpad.
+    /// Shows all windows at once (`switcher::grid`).
     pub all_windows_key: Hotkey,
+    /// Whether Windows presses it for three fingers up on a touchpad
+    /// (`switcher::touchpad`).
+    pub three_fingers: bool,
     pub movement: Movement,
     pub size: UiSize,
     /// What the greeting calls one; "" = by the account's name.
@@ -269,7 +271,7 @@ pub struct General {
 
 impl Default for General {
     fn default() -> Self {
-        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false, accent: None, alt_tab: Opens::Own, all_windows_key: Hotkey::parse("ctrl+alt+w").unwrap_or_default(), movement: Movement::Calm, size: UiSize::Normal, name: String::new(), clock: Hours::Auto, week: WeekStart::Monday, font: String::new(), glass: Behind::Live, glass_edge: true, glass_light: true, welcomed: false }
+        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false, accent: None, alt_tab: Opens::Own, all_windows_key: Hotkey::parse("ctrl+alt+w").unwrap_or_default(), three_fingers: true, movement: Movement::Calm, size: UiSize::Normal, name: String::new(), clock: Hours::Auto, week: WeekStart::Monday, font: String::new(), glass: Behind::Live, glass_edge: true, glass_light: true, welcomed: false }
     }
 }
 

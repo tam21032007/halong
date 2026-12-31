@@ -232,7 +232,8 @@ impl PopupKind {
         discriminant(self) == discriminant(other) && (!self.can_wait() || self == other)
     }
 
-    fn is_words(&self) -> bool {
+    /// What somebody else has written, or an app.
+    pub fn is_words(&self) -> bool {
         matches!(self, PopupKind::Notification { .. })
     }
 }
@@ -389,10 +390,46 @@ impl PopupQueue {
         self.showing() != before.as_ref()
     }
 
-    /// Empties it; those that hadn't shown yet and must be seen come back.
+    /// Empties it; those that hadn't shown yet and must be seen come back, and what
+    /// others have written.
     pub fn clear(&mut self) -> Vec<PopupKind> {
         self.showing = None;
-        self.waiting.drain(..).filter(|w| !w.seen && w.kind.can_wait()).map(|w| w.kind).collect()
+        self.waiting.drain(..).filter(|w| !w.seen && (w.kind.can_wait() || w.kind.is_words())).map(|w| w.kind).collect()
+    }
+}
+
+/// What can't be said while the island is open, and is as soon as it is closed.
+///
+/// A message is only for so long, and only the last few: it is in the list all the
+/// same, and counted on the island.
+#[derive(Default)]
+pub struct Later(Vec<(PopupKind, u64)>);
+
+/// So long after it came a message is still news.
+const NEWS_MS: u64 = 120_000;
+/// So many messages are said one after the other as the island closes.
+const MOST_NEWS: usize = 4;
+
+impl Later {
+    pub fn push(&mut self, k: PopupKind, now_ms: u64) {
+        self.0.retain(|(o, _)| !(o.is_words() && o.same_variant(&k)));
+        self.0.push((k, now_ms));
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// It is time for them.
+    pub fn take(&mut self, now_ms: u64) -> Vec<PopupKind> {
+        let mut all = std::mem::take(&mut self.0);
+        all.retain(|(k, at)| !k.is_words() || now_ms.saturating_sub(*at) <= NEWS_MS);
+        let mut left = all.iter().filter(|(k, _)| k.is_words()).count();
+        all.retain(|(k, _)| {
+            left -= usize::from(k.is_words());
+            !k.is_words() || left < MOST_NEWS
+        });
+        all.into_iter().map(|(k, _)| k).collect()
     }
 }
 
@@ -737,6 +774,39 @@ mod tests {
         q.push(r("next"), 0, 1000);
         assert_eq!(q.clear(), [r("next")]);
         assert_eq!(q.current(0), None);
+    }
+
+    fn words(id: u32) -> PopupKind {
+        PopupKind::Notification { key: Key::nth(id), app: "Chat".into(), title: id.to_string(), body: "Hi".into(), aumid: "a.b".into(), face: None }
+    }
+
+    #[test]
+    fn opening_the_island_keeps_the_messages_not_shown_yet_too() {
+        let mut q = PopupQueue::default();
+        [1, 2, 3].into_iter().for_each(|i| q.push(words(i), 0, 5000));
+        assert_eq!(q.clear(), [words(2), words(3)], "the first was there to be read");
+    }
+
+    #[test]
+    fn what_came_while_the_island_was_open_is_said_once_it_is_closed() {
+        let r = PopupKind::Reminder { what: "Call".into(), when: "Today, 18:00".into() };
+        let mut l = Later::default();
+        assert!(l.is_empty() && l.take(0).is_empty());
+        l.push(words(1), 0);
+        l.push(r.clone(), 10);
+        l.push(words(2), 20);
+        l.push(words(1), 30);
+        assert_eq!(l.take(5000), [r.clone(), words(2), words(1)], "each message once");
+        assert!(l.is_empty());
+        // The island was open for long: they are no news any more, a reminder is.
+        l.push(words(1), 0);
+        l.push(r.clone(), 0);
+        l.push(words(2), NEWS_MS);
+        assert_eq!(l.take(NEWS_MS + 1), [r.clone(), words(2)]);
+        // Of many only the last few.
+        l.push(r.clone(), 0);
+        (0..9).for_each(|i| l.push(words(i), 100));
+        assert_eq!(l.take(200), [r, words(5), words(6), words(7), words(8)]);
     }
 
     #[test]

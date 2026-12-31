@@ -596,12 +596,10 @@ fn shortcuts() -> Vec<Row> {
         row(k!("Open island key"), k!("Opens or closes the island from any app"), choice("island", "key", ISLAND_KEYS, |c| chosen_key(ISLAND_KEYS, c.island.key))).under(k!("Keys of its own")),
         row(k!("Search key"), k!("Opens the Search tab from any app"), choice("search", "key", SEARCH_KEYS, |c| chosen_key(SEARCH_KEYS, c.search.key))),
         row(k!("All windows key"), k!("Shows every open window at once, to pick one"), choice("general", "all_windows_key", WINDOWS_KEYS, |c| chosen_key(WINDOWS_KEYS, c.general.all_windows_key))),
-        // Nobody gets in front of Windows' own view (`switcher`), so Windows has to
-        // press our key.
         row(
             k!("Three fingers up on the touchpad"),
-            k!("Give this swipe the key above, in the touchpad settings of Windows"),
-            Control::Button { words: k!("Open settings"), does: Does::Open("ms-settings:devices-touchpad") },
+            k!("All windows as well, instead of the view Windows has for it"),
+            toggle("general", "three_fingers", |c| c.general.three_fingers),
         )
         .only(|c| crate::winver::is_11() && !c.general.all_windows_key.is("off")),
         row(k!("Screenshot key"), k!("Pick an area or a window, from any app"), choice("screenshots", "key", SHOT_KEYS, |c| chosen_key(SHOT_KEYS, c.screenshots.key))),

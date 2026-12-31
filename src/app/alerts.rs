@@ -216,7 +216,8 @@ impl App {
 
     /// The popup was dealt with; those that must be seen come later.
     pub(super) fn popup_done(&mut self) {
-        self.waiting.extend(self.popups.clear());
+        let behind = self.popups.clear();
+        self.let_wait(behind);
         unsafe {
             let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
         }

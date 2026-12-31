@@ -48,6 +48,7 @@ All day
 All done
 All on main
 All shortcuts
+All windows as well, instead of the view Windows has for it
 All windows at once
 All windows key
 Allow it in Windows Settings › Privacy & security › Notifications
@@ -327,7 +328,6 @@ GitHub activity
 GitHub couldn't be asked
 GitHub didn't answer
 GitHub has nobody by that name
-Give this swipe the key above, in the touchpad settings of Windows
 Glass
 Go on with its settings, and end it
 Good afternoon

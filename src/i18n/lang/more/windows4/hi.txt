@@ -4,4 +4,4 @@ All windows key	सभी विंडो की कुंजी
 Shows every open window at once, to pick one	सभी खुली विंडो एक साथ दिखाता है, ताकि आप एक चुन सकें
 All windows at once	सभी विंडो एक साथ
 Three fingers up on the touchpad	टचपैड पर तीन उँगलियाँ ऊपर
-Give this swipe the key above, in the touchpad settings of Windows	Windows की टचपैड सेटिंग में इस जेस्चर को ऊपर वाली कुंजी दें
+All windows as well, instead of the view Windows has for it	सभी विंडो यहाँ भी, Windows के अपने दृश्य के बजाय
